@@ -1,0 +1,15 @@
+# Changelog
+
+## Unreleased
+
+- Fixed: a shared change that keeps a negative number of events is ignored instead of throwing.
+- Fixed: the home menu scrolls, and the input pad stops growing past 1.3 times the text size, so a small phone or large text no longer overflows.
+- Framework labels and menus are in French (back tooltip, text selection, dates).
+- iOS: bundle id `com.godart.darts`, display name `Darts`, privacy manifest.
+- Web: privacy page, link previews, sitemap.
+- CI on pull requests: format, analysis, tests, secret scan, Android bundle build.
+- Store listings: ten games, English version, App Store draft, submission checklist.
+
+## 1.0.0
+
+First Android release (see `docs/release/android-1.0.0.md`).

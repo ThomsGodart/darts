@@ -143,6 +143,8 @@ Une valeur vide donne une appli sans partage.
 
 Le site est publié sur GitHub Pages par `.github/workflows/pages.yml` : à chaque poussée sur `main`, le workflow lance les tests, compile le site et le déploie.
 
+Chaque demande de fusion passe par `.github/workflows/ci.yml` : format, analyse, tests, recherche de secrets (`.gitleaks.toml`) et compilation du bundle Android.
+
 Dans un navigateur, SQLite tourne en WebAssembly. Deux fichiers de `web/` en dépendent :
 
 | Fichier | Vient de | Version à suivre |
@@ -172,7 +174,8 @@ Le test du partage à travers le vrai projet Supabase n'est lancé que sur deman
 |---|---|
 | `CONTEXT.md` | Le vocabulaire du domaine : termes du code et de l'interface. |
 | `docs/adr/` | Les décisions difficiles à défaire, avec leur raison. |
-| `docs/release/` | Fiche Play Store, formulaire Data safety, étapes de publication Android. |
+| `docs/release/` | Fiches Play Store (fr, en) et App Store, formulaire Data safety, étapes de publication Android, liste de ce qui reste à faire pour publier. |
+| `CHANGELOG.md` | Ce qui change d'une version à l'autre. |
 | `.scratch/<fonctionnalité>/` | Spécifications et tickets, en markdown (`docs/agents/issue-tracker.md`). |
 | `CLAUDE.md` | Les consignes données à l'assistant de code qui travaille sur le projet. |
 
