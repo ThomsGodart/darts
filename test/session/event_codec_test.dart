@@ -57,6 +57,10 @@ void main() {
       BeerTapConfig(rounds: 15),
       CombatConfig(lives: 10),
       RadarConfig(rounds: 15, seed: 42),
+      MinigolfConfig(holes: 9),
+      FootballConfig(rounds: 5),
+      WarlordConfig(rounds: 20),
+      HorsesConfig(pieces: 4, seed: 7),
     ];
     expect({for (final c in configs) c.kind}, GameKind.values.toSet());
     for (final config in configs) {

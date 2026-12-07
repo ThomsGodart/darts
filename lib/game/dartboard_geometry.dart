@@ -2,12 +2,6 @@ import 'dart:math';
 
 import '../session/session.dart';
 
-/// The numbers of a dartboard, clockwise from the top.
-const boardNumbers = [
-  20, 1, 18, 4, 13, 6, 10, 15, 2, 17, //
-  3, 19, 7, 16, 8, 11, 14, 9, 12, 5,
-];
-
 /// Where the rings of the on-screen board sit, as fractions of its
 /// radius. Close to a real board's, so that players recognise where they
 /// touch: the bull, the treble and the double are only twice as wide as

@@ -290,7 +290,8 @@ bool hasTeamGames(Iterable<PlayedGame> games) =>
     games.any((played) => played.game.players.any((side) => side.isTeam));
 
 /// Whether lower scores win the games of [kind].
-bool lowerScoreWins(GameKind kind) => kind == GameKind.golf;
+bool lowerScoreWins(GameKind kind) =>
+    kind == GameKind.golf || kind == GameKind.minigolf;
 
 /// What [side] ended a finished game on, when the game ends on a score.
 int? _finalScore(Game game, Player side) {
@@ -309,13 +310,17 @@ int? _finalScore(Game game, Player side) {
     BeerTapGame(:final scores) =>
       scores.firstWhere((s) => mine(s.player)).beers,
     RadarGame() => game.scoreOf(side).damage,
+    MinigolfGame() => game.scoreOf(side).strokes,
+    FootballGame() => game.scoreOf(side).goals,
     X01Game() ||
     CricketGame() ||
     KillerGame() ||
     AroundTheClockGame() ||
     HitAndBeatGame() ||
     PowersOfTwoGame() ||
-    CombatGame() => null,
+    CombatGame() ||
+    WarlordGame() ||
+    HorsesGame() => null,
   };
 }
 

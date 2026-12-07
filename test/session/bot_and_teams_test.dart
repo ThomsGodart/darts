@@ -35,7 +35,8 @@ void main() {
       for (final kind in GameKind.values) {
         final config = defaultConfigOf(kind);
         if (config.takesTotals) continue;
-        final sides = [alice, bob, bot];
+        // Football takes two sides only.
+        final sides = config.maxSides < 3 ? [alice, bot] : [alice, bob, bot];
         expect(
           newSession().startGame(sides, config: config),
           isA<Rejected>(),

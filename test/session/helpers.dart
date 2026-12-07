@@ -66,6 +66,25 @@ List<Object?> scoreboardOf(Session session) {
         roundIndex,
         for (final s in scores) (s.player, s.beers, s.glass, s.spilled),
       ],
+      MinigolfGame(:final scores, :final holeIndex) => [
+        holeIndex,
+        for (final s in scores)
+          (s.player, s.position, s.holeStrokes, s.strokes),
+      ],
+      FootballGame(:final scores, :final ball, :final roundIndex) => [
+        ball,
+        roundIndex,
+        for (final s in scores) (s.player, s.goals),
+      ],
+      WarlordGame(:final owners, :final forts, :final phase) => [
+        phase,
+        owners,
+        forts,
+      ],
+      HorsesGame(:final scores, :final diceUsed) => [
+        diceUsed,
+        for (final s in scores) (s.player, s.pieces),
+      ],
       RadarGame(:final scores, :final roundIndex) => [
         roundIndex,
         for (final s in scores) (s.player, s.damage, s.spotsHit),

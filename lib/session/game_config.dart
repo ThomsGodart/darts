@@ -74,6 +74,10 @@ enum GameKind {
   beerTap,
   combat,
   radar,
+  minigolf,
+  football,
+  warlord,
+  horses,
 }
 
 /// Rules of a game, recorded with it so replays stay exact. Its type says
@@ -92,6 +96,9 @@ sealed class GameConfig {
   /// Whether a visit can be entered as its total, without its darts: what
   /// a virtual opponent needs to play.
   bool get takesTotals => false;
+
+  /// The most sides the game takes.
+  int get maxSides => maxPlayers;
 
   /// These rules with what they leave to chance drawn from [random], as
   /// the game starting with them will be played and stored.
@@ -566,6 +573,10 @@ GameConfig defaultConfigOf(GameKind kind) => switch (kind) {
   GameKind.beerTap => const BeerTapConfig(),
   GameKind.combat => const CombatConfig(),
   GameKind.radar => const RadarConfig(),
+  GameKind.minigolf => const MinigolfConfig(),
+  GameKind.football => const FootballConfig(),
+  GameKind.warlord => const WarlordConfig(),
+  GameKind.horses => const HorsesConfig(),
 };
 
 /// What a game starts from: who plays, in throwing order, and the rules.
@@ -720,15 +731,7 @@ final class RadarConfig extends GameConfig {
 /// single, a double and a treble, on three different numbers. The same
 /// seed and round always give the same spots, on every device.
 List<Dart> radarSpots(int seed, int round) {
-  // A Lehmer generator: its products stay exact in a browser's doubles,
-  // unlike dart:math's Random, whose sequence is not promised to stay.
-  const modulus = 2147483647;
-  var state = (seed + round * 7919) % (modulus - 1) + 1;
-  int next(int bound) {
-    state = state * 48271 % modulus;
-    return state % bound;
-  }
-
+  final next = _luck(seed, round);
   final sectors = <int>[];
   while (sectors.length < 3) {
     final sector = next(lastSector) + 1;
@@ -739,4 +742,282 @@ List<Dart> radarSpots(int seed, int round) {
     Dart.double(sectors[1]),
     Dart.treble(sectors[2]),
   ];
+}
+
+/// Draws from [seed] for one [key] (a round, a visit): each call gives a
+/// number from 0 to its bound, excluded. The same seed and key always give
+/// the same numbers, on every device.
+int Function(int bound) _luck(int seed, int key) {
+  // A Lehmer generator: its products stay exact in a browser's doubles,
+  // unlike dart:math's Random, whose sequence is not promised to stay.
+  const modulus = 2147483647;
+  var state = (seed + key * 7919) % (modulus - 1) + 1;
+  return (bound) {
+    state = state * 48271 % modulus;
+    return state % bound;
+  };
+}
+
+/// The numbers of a dartboard, clockwise from the top.
+const boardNumbers = [
+  20, 1, 18, 4, 13, 6, 10, 15, 2, 17, //
+  3, 19, 7, 16, 8, 11, 14, 9, 12, 5,
+];
+
+/// The numbers beside [sector] on the board: anticlockwise, then
+/// clockwise.
+(int, int) boardNeighbours(int sector) {
+  final i = boardNumbers.indexOf(sector);
+  return (boardNumbers[(i + 19) % 20], boardNumbers[(i + 1) % 20]);
+}
+
+/// Rules of a Minigolf game: a course of holes played by aiming.
+final class MinigolfConfig extends GameConfig {
+  const MinigolfConfig({this.holes = 6});
+
+  static const holesOptions = [3, 6, 9];
+
+  /// Holes played, one of [holesOptions], from the first of
+  /// [minigolfHoles].
+  final int holes;
+
+  @override
+  GameKind get kind => GameKind.minigolf;
+
+  @override
+  bool get isValid => holesOptions.contains(holes);
+
+  @override
+  bool operator ==(Object other) =>
+      other is MinigolfConfig && other.holes == holes;
+
+  @override
+  int get hashCode => holes.hashCode;
+}
+
+/// Where each Minigolf hole is from the tee, in tenths of a metre: right
+/// and up, as on the board.
+const minigolfHoles = [
+  (0, 50), (40, 40), (-60, 30), (30, -50), (-40, -40), //
+  (70, 10), (-20, 70), (60, -30), (-70, -20),
+];
+
+/// Within this distance of the hole, in tenths of a metre, a ball drops.
+const minigolfCup = 5;
+
+/// Within this distance, a putt (the bull) drops the ball.
+const minigolfPutt = 20;
+
+/// Visits a player has on a hole; a ball still out after them counts
+/// [minigolfMaxStrokes].
+const minigolfVisitsPerHole = 3;
+const minigolfMaxStrokes = 10;
+
+/// Each number's direction, a metre long in tenths: the 20 is up, the 6
+/// right, the 3 down, the 11 left.
+const _directions = [
+  (0, 10), (3, 10), (6, 8), (8, 6), (10, 3), (10, 0), (10, -3), (8, -6), //
+  (6, -8), (3, -10), (0, -10), (-3, -10), (-6, -8), (-8, -6), (-10, -3),
+  (-10, 0), (-10, 3), (-8, 6), (-6, 8), (-3, 10),
+];
+
+/// How far and which way [dart] sends the ball, in tenths of a metre: the
+/// number gives the direction, the ring the length (treble 1 m, single
+/// 2 m, double 3 m). Null for the bull, a putt, and for a miss.
+(int, int)? minigolfShot(Dart dart) {
+  if (dart.sector < 1 || dart.sector > lastSector) return null;
+  final (dx, dy) = _directions[boardNumbers.indexOf(dart.sector)];
+  final length = switch (dart.multiplier) {
+    3 => 1,
+    2 => 3,
+    _ => 2,
+  };
+  return (dx * length, dy * length);
+}
+
+/// The number whose direction points closest to ([dx], [dy]).
+int minigolfAim(int dx, int dy) {
+  var best = 0;
+  for (var i = 1; i < 20; i++) {
+    final (x, y) = _directions[i];
+    final (bx, by) = _directions[best];
+    if (x * dx + y * dy > bx * dx + by * dy) best = i;
+  }
+  return boardNumbers[best];
+}
+
+/// Rules of a Football game: two sides push a ball toward each other's
+/// goal.
+final class FootballConfig extends GameConfig {
+  const FootballConfig({this.rounds = 10});
+
+  static const roundsOptions = [5, 10, 15];
+
+  /// Visits each side throws before the final whistle, one of
+  /// [roundsOptions]; a draw then plays on to the next goal.
+  final int rounds;
+
+  @override
+  GameKind get kind => GameKind.football;
+
+  @override
+  bool get isValid => roundsOptions.contains(rounds);
+
+  @override
+  int get minPlayers => 2;
+
+  @override
+  int get maxSides => 2;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FootballConfig && other.rounds == rounds;
+
+  @override
+  int get hashCode => rounds.hashCode;
+}
+
+/// Steps from the centre spot to either goal.
+const footballGoal = 6;
+
+/// The numbers of the top half of the board, which push the ball up; the
+/// bottom half pushes it down; the 6 and the 11, level with the bull, do
+/// not move it.
+const footballTop = {14, 9, 12, 5, 20, 1, 18, 4, 13};
+const footballBottom = {10, 15, 2, 17, 3, 19, 7, 16, 8};
+
+/// Rules of a Warlord game: numbers are territories to take from your
+/// neighbours.
+final class WarlordConfig extends GameConfig {
+  const WarlordConfig({this.rounds = 15});
+
+  static const roundsOptions = [10, 15, 20];
+
+  /// Visits each player throws at most, one of [roundsOptions].
+  final int rounds;
+
+  @override
+  GameKind get kind => GameKind.warlord;
+
+  @override
+  bool get isValid => roundsOptions.contains(rounds);
+
+  @override
+  int get minPlayers => 2;
+
+  @override
+  bool operator ==(Object other) =>
+      other is WarlordConfig && other.rounds == rounds;
+
+  @override
+  int get hashCode => rounds.hashCode;
+}
+
+/// Numbers that win a Warlord game at once: more than half the board.
+const warlordMajority = 11;
+
+/// Rules of a Petits chevaux game: dice say which numbers move a piece.
+final class HorsesConfig extends GameConfig {
+  const HorsesConfig({this.pieces = 2, this.seed});
+
+  static const piecesOptions = [2, 4];
+
+  /// Pieces each player brings home, one of [piecesOptions].
+  final int pieces;
+
+  /// What the dice of every visit are drawn from; null until the game
+  /// starts, which draws it.
+  final int? seed;
+
+  @override
+  GameKind get kind => GameKind.horses;
+
+  @override
+  bool get isValid => piecesOptions.contains(pieces);
+
+  @override
+  int get minPlayers => 2;
+
+  @override
+  int get maxSides => 4;
+
+  @override
+  HorsesConfig drawn(Random random) => seed == null
+      ? HorsesConfig(pieces: pieces, seed: random.nextInt(1 << 30))
+      : this;
+
+  @override
+  HorsesConfig get undrawn => HorsesConfig(pieces: pieces);
+
+  @override
+  bool operator ==(Object other) =>
+      other is HorsesConfig && other.pieces == pieces && other.seed == seed;
+
+  @override
+  int get hashCode => Object.hash(pieces, seed);
+}
+
+/// Squares of the Petits chevaux track, round the board.
+const horsesTrack = 20;
+
+/// Where a piece is once home: past the last square.
+const horsesHome = horsesTrack + 1;
+
+/// The two dice of visit [visit] (from 0) of a game drawn from [seed].
+List<int> horsesDice(int seed, int visit) {
+  final next = _luck(seed, visit);
+  return [next(6) + 1, next(6) + 1];
+}
+
+/// [player] plays [die]: a 6 brings a piece out of the stable when one is
+/// there; otherwise the leading piece on the track moves on, home once
+/// past the last square. A piece landing where another player's piece
+/// stands sends it back to its stable. [pieces] holds each player's
+/// pieces: 0 in the stable, 1 to [horsesTrack] on the track counted from
+/// their start, [horsesHome] home. [starts] is where each player's track
+/// starts. Returns the pieces after the move and how many were sent back.
+(List<List<int>>, int) horsesMove(
+  List<List<int>> pieces,
+  List<int> starts,
+  int player,
+  int die,
+) {
+  final mine = [...pieces[player]];
+  final stable = mine.indexOf(0);
+  int? moved;
+  if (die == 6 && stable != -1) {
+    mine[stable] = 1;
+    moved = stable;
+  } else {
+    var lead = -1;
+    for (final (i, p) in mine.indexed) {
+      if (p >= 1 && p <= horsesTrack && (lead == -1 || p > mine[lead])) {
+        lead = i;
+      }
+    }
+    if (lead != -1) {
+      mine[lead] = mine[lead] + die > horsesTrack
+          ? horsesHome
+          : mine[lead] + die;
+      moved = lead;
+    }
+  }
+  final result = [
+    for (final (i, theirs) in pieces.indexed) i == player ? mine : [...theirs],
+  ];
+  if (moved == null || mine[moved] == horsesHome) return (result, 0);
+  int square(int who, int progress) =>
+      (starts[who] + progress - 1) % horsesTrack;
+  final landing = square(player, mine[moved]);
+  var captured = 0;
+  for (final (who, theirs) in result.indexed) {
+    if (who == player) continue;
+    for (final (i, p) in theirs.indexed) {
+      if (p >= 1 && p <= horsesTrack && square(who, p) == landing) {
+        theirs[i] = 0;
+        captured++;
+      }
+    }
+  }
+  return (result, captured);
 }

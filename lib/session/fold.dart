@@ -41,6 +41,7 @@ SessionState applyEvent(SessionState state, SessionEvent event) {
       switch (state.game) {
         final KillerGame game => _assignNumber(game, sector),
         final CombatGame game => _assignCombatNumber(game, sector),
+        final WarlordGame game => _assignWarlordHome(game, sector),
         _ => throw const FormatException('A number outside a Killer game'),
       },
     ),
@@ -140,6 +141,32 @@ Game _newGame(List<Player> players, GameConfig config) => switch (config) {
     scores: [for (final player in players) BeerTapScore(player: player)],
     activeIndex: 0,
   ),
+  MinigolfConfig() => MinigolfGame(
+    config: config,
+    scores: [for (final player in players) MinigolfScore(player: player)],
+    activeIndex: 0,
+  ),
+  FootballConfig() => FootballGame(
+    config: config,
+    scores: [for (final player in players) FootballScore(player: player)],
+    activeIndex: 0,
+  ),
+  WarlordConfig() => WarlordGame(
+    config: config,
+    scores: [for (final player in players) WarlordScore(player: player)],
+    activeIndex: 0,
+  ),
+  HorsesConfig() => HorsesGame(
+    config: config,
+    scores: [
+      for (final player in players)
+        HorsesScore(
+          player: player,
+          pieces: List.unmodifiable(List.filled(config.pieces, 0)),
+        ),
+    ],
+    activeIndex: 0,
+  ),
   RadarConfig() => RadarGame(
     config: config,
     scores: [for (final player in players) RadarScore(player: player)],
@@ -200,6 +227,10 @@ Game _addDart(Game game, Dart dart) => switch (game) {
   BeerTapGame() => _beerTapDart(game, dart),
   CombatGame() => _combatDart(game, dart),
   RadarGame() => _radarDart(game, dart),
+  MinigolfGame() => _minigolfDart(game, dart),
+  FootballGame() => _footballDart(game, dart),
+  WarlordGame() => _warlordDart(game, dart),
+  HorsesGame() => _horsesDart(game, dart),
 };
 
 /// Ends the visit and passes the turn. In Golf the last dart thrown
@@ -226,6 +257,10 @@ Game _visitEnded(Game game) => switch (game) {
   BeerTapGame() => _beerTapEndVisit(game),
   CombatGame() => _combatCompleteVisit(game),
   RadarGame() => _radarEndVisit(game),
+  MinigolfGame() => _minigolfEndVisit(game),
+  FootballGame() => _footballEndVisit(game),
+  WarlordGame() => _warlordEndVisit(game),
+  HorsesGame() => _horsesEndVisit(game),
 };
 
 // Each game below is rebuilt through its `_next`: the visit is over unless
@@ -1119,3 +1154,333 @@ RadarGame _radarEndVisit(RadarGame game) {
         : null,
   );
 }
+
+/// A Minigolf stroke: the ball moves as [minigolfShot] says, and drops
+/// when it stops by the hole; the bull putts it in from close enough.
+MinigolfGame _minigolfDart(MinigolfGame game, Dart dart) {
+  final me = game.activeScore;
+  int distance2((int, int) at) {
+    final dx = game.holeAt.$1 - at.$1;
+    final dy = game.holeAt.$2 - at.$2;
+    return dx * dx + dy * dy;
+  }
+
+  var position = me.position;
+  var sunk = false;
+  final shot = minigolfShot(dart);
+  if (dart.sector == Dart.bullSector) {
+    sunk = distance2(position) <= minigolfPutt * minigolfPutt;
+  } else if (shot != null) {
+    position = (position.$1 + shot.$1, position.$2 + shot.$2);
+    sunk = distance2(position) <= minigolfCup * minigolfCup;
+  }
+  final scores = [...game.scores];
+  scores[game.activeIndex] = me.copyWith(
+    position: sunk ? game.holeAt : position,
+    holeStrokes: me.holeStrokes + 1,
+    holesSunk: me.holesSunk + (sunk ? 1 : 0),
+    done: sunk,
+  );
+  return MinigolfGame(
+    config: game.config,
+    scores: List.unmodifiable(scores),
+    activeIndex: game.activeIndex,
+    holeIndex: game.holeIndex,
+    visitsPlayed: game.visitsPlayed,
+    dartsInVisit: List.unmodifiable([...game.dartsInVisit, dart]),
+  );
+}
+
+/// Darts not thrown count as strokes; a ball still out after its last
+/// visit on the hole counts [minigolfMaxStrokes]. Once everyone is
+/// through, the next hole starts; after the last, the fewest strokes win.
+MinigolfGame _minigolfEndVisit(MinigolfGame game) {
+  final scores = [...game.scores];
+  final me = game.activeScore;
+  if (!me.done) {
+    final visits = me.holeVisits + 1;
+    final out = visits >= minigolfVisitsPerHole;
+    scores[game.activeIndex] = me.copyWith(
+      holeVisits: visits,
+      holeStrokes: out
+          ? minigolfMaxStrokes
+          : me.holeStrokes + dartsPerVisit - game.dartsInVisit.length,
+      done: out,
+    );
+  }
+  if (scores.every((s) => s.done)) {
+    final finished = [
+      for (final s in scores)
+        MinigolfScore(
+          player: s.player,
+          strokes: s.strokes + s.holeStrokes,
+          holesSunk: s.holesSunk,
+        ),
+    ];
+    final last = game.hole >= game.config.holes;
+    return MinigolfGame(
+      config: game.config,
+      scores: List.unmodifiable(finished),
+      activeIndex: last ? game.activeIndex : 0,
+      holeIndex: last ? game.holeIndex : game.holeIndex + 1,
+      visitsPlayed: game.visitsPlayed + 1,
+      winner: last
+          ? _firstBest(finished, (a, b) => a.strokes < b.strokes).player
+          : null,
+    );
+  }
+  return MinigolfGame(
+    config: game.config,
+    scores: List.unmodifiable(scores),
+    activeIndex:
+        _nextIn(game.activeIndex, scores.length, (i) => !scores[i].done) ??
+        game.activeIndex,
+    holeIndex: game.holeIndex,
+    visitsPlayed: game.visitsPlayed + 1,
+  );
+}
+
+/// A Football dart pushes the ball toward the half of the board it lands
+/// in, the bull toward the goal the thrower attacks; a ball reaching a
+/// goal scores and goes back to the centre spot.
+FootballGame _footballDart(FootballGame game, Dart dart) {
+  final attacksUp = game.activeIndex == 0;
+  final push = switch (dart.sector) {
+    Dart.bullSector => (attacksUp ? 1 : -1) * dart.multiplier,
+    final n when footballTop.contains(n) => dart.multiplier,
+    final n when footballBottom.contains(n) => -dart.multiplier,
+    _ => 0,
+  };
+  var ball = game.ball + push;
+  final scores = [...game.scores];
+  if (ball.abs() >= footballGoal) {
+    final scorer = ball > 0 ? 0 : 1;
+    final before = scores[scorer];
+    scores[scorer] = FootballScore(
+      player: before.player,
+      goals: before.goals + 1,
+      ownGoals: before.ownGoals,
+    );
+    if (scorer != game.activeIndex) {
+      final me = scores[game.activeIndex];
+      scores[game.activeIndex] = FootballScore(
+        player: me.player,
+        goals: me.goals,
+        ownGoals: me.ownGoals + 1,
+      );
+    }
+    ball = 0;
+    if (game.isGoldenGoal) {
+      return FootballGame(
+        config: game.config,
+        scores: List.unmodifiable(scores),
+        activeIndex: game.activeIndex,
+        roundIndex: game.roundIndex,
+        visitsPlayed: game.visitsPlayed + 1,
+        winner: scores[scorer].player,
+      );
+    }
+  }
+  return FootballGame(
+    config: game.config,
+    scores: List.unmodifiable(scores),
+    activeIndex: game.activeIndex,
+    ball: ball,
+    roundIndex: game.roundIndex,
+    visitsPlayed: game.visitsPlayed,
+    dartsInVisit: List.unmodifiable([...game.dartsInVisit, dart]),
+  );
+}
+
+/// Passes the ball's turn; after the last round, the most goals win, and
+/// a draw plays on to the next goal.
+FootballGame _footballEndVisit(FootballGame game) {
+  final roundIsOver = game.nextIndex == 0;
+  final roundIndex = game.roundIndex + (roundIsOver ? 1 : 0);
+  final (first, second) = (game.scores[0].goals, game.scores[1].goals);
+  final whistle = roundIsOver && roundIndex >= game.config.rounds;
+  final decided = whistle && first != second;
+  return FootballGame(
+    config: game.config,
+    scores: game.scores,
+    activeIndex: decided ? game.activeIndex : game.nextIndex,
+    ball: game.ball,
+    roundIndex: roundIndex,
+    visitsPlayed: game.visitsPlayed + 1,
+    winner: decided ? game.scores[first > second ? 0 : 1].player : null,
+  );
+}
+
+/// The active player starts from [sector]; once all have, the game is on.
+WarlordGame _assignWarlordHome(WarlordGame game, int sector) {
+  if (game.phase != WarlordPhase.assigning) {
+    throw const FormatException('Homes are only picked while assigning');
+  }
+  if (game.owners.containsKey(sector)) {
+    throw const FormatException('That number is already taken');
+  }
+  final scores = [...game.scores];
+  scores[game.activeIndex] = WarlordScore(
+    player: game.activeScore.player,
+    home: sector,
+  );
+  final next = scores.indexWhere((s) => s.home == null);
+  return WarlordGame(
+    config: game.config,
+    scores: List.unmodifiable(scores),
+    activeIndex: next == -1 ? 0 : next,
+    phase: next == -1 ? WarlordPhase.playing : WarlordPhase.assigning,
+    owners: Map.unmodifiable({...game.owners, sector: game.activeIndex}),
+  );
+}
+
+/// A Warlord dart: any dart takes a free number beside yours, a double
+/// fortifies one of yours, a treble breaks the fort of a neighbour's
+/// number or takes it. More than half the board, or the last one in,
+/// wins at once.
+WarlordGame _warlordDart(WarlordGame game, Dart dart) {
+  if (game.phase != WarlordPhase.playing) {
+    throw const FormatException('Darts are only thrown while playing');
+  }
+  final me = game.activeIndex;
+  final n = dart.sector;
+  final owners = {...game.owners};
+  final forts = {...game.forts};
+  final scores = [...game.scores];
+  if (n >= 1 && n <= lastSector) {
+    final owner = owners[n];
+    if (owner == null && game.borders(me, n)) {
+      owners[n] = me;
+    } else if (owner == me && dart.multiplier == 2) {
+      forts.add(n);
+    } else if (owner != null &&
+        owner != me &&
+        dart.multiplier == 3 &&
+        game.borders(me, n)) {
+      if (!forts.remove(n)) {
+        owners[n] = me;
+        final before = scores[me];
+        scores[me] = WarlordScore(
+          player: before.player,
+          home: before.home,
+          conquests: before.conquests + 1,
+        );
+      }
+    }
+  }
+  final next = WarlordGame(
+    config: game.config,
+    scores: List.unmodifiable(scores),
+    activeIndex: me,
+    phase: game.phase,
+    owners: Map.unmodifiable(owners),
+    forts: Set.unmodifiable(forts),
+    roundIndex: game.roundIndex,
+    visitsPlayed: game.visitsPlayed,
+    dartsInVisit: List.unmodifiable([...game.dartsInVisit, dart]),
+  );
+  final standing = [
+    for (var i = 0; i < scores.length; i++)
+      if (!next.isOut(i)) i,
+  ];
+  final Player? winner = next.territoriesOf(me).length >= warlordMajority
+      ? scores[me].player
+      : standing.length == 1
+      ? scores[standing.single].player
+      : null;
+  if (winner == null) return next;
+  return WarlordGame(
+    config: game.config,
+    scores: next.scores,
+    activeIndex: me,
+    phase: game.phase,
+    owners: next.owners,
+    forts: next.forts,
+    roundIndex: game.roundIndex,
+    visitsPlayed: game.visitsPlayed + 1,
+    winner: winner,
+  );
+}
+
+/// Passes the turn to the next player still in; after the last round,
+/// the most numbers win, then the most forts.
+WarlordGame _warlordEndVisit(WarlordGame game) {
+  final next =
+      _nextIn(game.activeIndex, game.scores.length, (i) => !game.isOut(i)) ??
+      game.activeIndex;
+  final roundIsOver = next <= game.activeIndex;
+  final roundIndex = game.roundIndex + (roundIsOver ? 1 : 0);
+  final last = roundIsOver && roundIndex >= game.config.rounds;
+  int fortsOf(int i) => game.territoriesOf(i).intersection(game.forts).length;
+  final best = last
+      ? _firstBest([for (var i = 0; i < game.scores.length; i++) i], (a, b) {
+          final (ta, tb) = (
+            game.territoriesOf(a).length,
+            game.territoriesOf(b).length,
+          );
+          return ta > tb || (ta == tb && fortsOf(a) > fortsOf(b));
+        })
+      : null;
+  return WarlordGame(
+    config: game.config,
+    scores: game.scores,
+    activeIndex: last ? game.activeIndex : next,
+    phase: game.phase,
+    owners: game.owners,
+    forts: game.forts,
+    roundIndex: last ? game.roundIndex : roundIndex,
+    visitsPlayed: game.visitsPlayed + 1,
+    winner: best == null ? null : game.scores[best].player,
+  );
+}
+
+/// A dart on a number shown on the dice plays that die, once.
+HorsesGame _horsesDart(HorsesGame game, Dart dart) {
+  final darts = List<Dart>.unmodifiable([...game.dartsInVisit, dart]);
+  final die = [
+    for (final (i, value) in game.dice.indexed)
+      if (value == dart.sector && !game.diceUsed.contains(i)) i,
+  ].firstOrNull;
+  if (die == null) {
+    return HorsesGame(
+      config: game.config,
+      scores: game.scores,
+      activeIndex: game.activeIndex,
+      diceUsed: game.diceUsed,
+      visitsPlayed: game.visitsPlayed,
+      dartsInVisit: darts,
+    );
+  }
+  final (pieces, captured) = horsesMove(
+    [for (final s in game.scores) s.pieces],
+    game.starts,
+    game.activeIndex,
+    game.dice[die],
+  );
+  final scores = [
+    for (final (i, s) in game.scores.indexed)
+      HorsesScore(
+        player: s.player,
+        pieces: List.unmodifiable(pieces[i]),
+        captures: s.captures + (i == game.activeIndex ? captured : 0),
+      ),
+  ];
+  final won = scores[game.activeIndex].home == game.config.pieces;
+  return HorsesGame(
+    config: game.config,
+    scores: List.unmodifiable(scores),
+    activeIndex: game.activeIndex,
+    diceUsed: won ? const [] : List.unmodifiable([...game.diceUsed, die]),
+    visitsPlayed: game.visitsPlayed + (won ? 1 : 0),
+    dartsInVisit: won ? const [] : darts,
+    winner: won ? scores[game.activeIndex].player : null,
+  );
+}
+
+/// Passes the turn, with two fresh dice.
+HorsesGame _horsesEndVisit(HorsesGame game) => HorsesGame(
+  config: game.config,
+  scores: game.scores,
+  activeIndex: game.nextIndex,
+  visitsPlayed: game.visitsPlayed + 1,
+);

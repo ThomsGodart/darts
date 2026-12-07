@@ -53,9 +53,34 @@ Les règles de chaque mode sont expliquées en entier dans l'écran « Règles �
 - Pas un mode à part : un bouton de la configuration qui choisit un jeu jouable par les joueurs choisis, et des règles au hasard parmi celles proposées. Le jeu et les règles s'affichent ; on lance ou on change.
 - Un X01 tiré est un seul leg. Avec un adversaire virtuel, seuls les jeux saisis au total sont tirés.
 
-## Lot 3 : règles proposées, à confirmer
+## Lot 3 (fait)
 
-- **Minigolf** : parcours de 3, 6 ou 9 trous, trou à un point fixe ; le secteur donne la direction, l'anneau la distance ; le moins de coups gagne.
-- **Football** : terrain sur la cible, ballon au centre ; le secteur pousse le ballon dans sa direction ; atteindre le but adverse marque ; le plus de buts après 5, 10 ou 15 manches.
-- **Warlord** : chaque secteur est un territoire voisin des secteurs adjacents ; simple = prendre un territoire libre voisin, double = fortifier, triple = conquérir un voisin adverse ; le plus grand empire tenu un tour complet gagne.
-- **Petits chevaux** : deux dés affichés par manche ; toucher un numéro égal à un dé le joue ; un 6 sort un pion, tomber sur un adversaire le renvoie ; le premier à rentrer ses 4 pions gagne.
+Règles proposées le 2026-12-07 et acceptées, précisées en codant. Aucun plateau dessiné : chaque tableau dit en texte ce qu'il faut viser.
+
+### Minigolf (`minigolf`)
+- 3, 6 ou 9 trous, positions fixes (`minigolfHoles`, en dixièmes de mètre depuis le départ).
+- Chaque fléchette est un coup. Le numéro donne la direction (20 haut, 6 droite, 3 bas, 11 gauche) ; l'anneau la longueur : triple 1 m, simple 2 m, double 3 m. Directions en entiers (pas de trigonométrie) : même résultat partout.
+- Balle à 50 cm du trou ou moins : rentrée. Centre (25 ou 50) = putt : rentre à 2 m ou moins, sinon rien. Raté : un coup.
+- Chacun joue le trou à son tour, une volée à la fois ; une volée arrêtée tôt compte 3 coups, sauf balle rentrée. Après 3 volées, une balle pas rentrée compte 10.
+- Le moins de coups gagne ; à égalité, le premier dans l'ordre de jeu. Stats : coups (score de fin, plus petit = mieux), trous rentrés.
+
+### Football (`football`)
+- 2 camps exactement (`GameConfig.maxSides`). Ballon au centre, buts à 6 cases.
+- Le premier camp attaque le haut (20), le second le bas (3). Moitié haute (14, 9, 12, 5, 20, 1, 18, 4, 13) : le ballon monte ; moitié basse (10, 15, 2, 17, 3, 19, 7, 16, 8) : il descend ; 6 et 11 : rien. Simple 1, double 2, triple 3 cases. Centre : vers le but attaqué, 1 (25) ou 2 (50).
+- Un but compte pour le camp qui attaque ce but, même poussé par l'autre (contre son camp) ; ballon au centre.
+- Après 5, 10 ou 15 manches : le plus de buts ; à égalité, but en or. Stats : buts (score de fin), buts contre son camp.
+
+### Warlord (`warlord`)
+- 2 joueurs ou plus ; chacun choisit un numéro de départ (comme au Killer).
+- Voisins : les deux numéros adjacents sur la cible.
+- Toute fléchette sur un numéro libre voisin : pris. Double sur un des siens : fortifié. Triple sur un numéro adverse voisin : fort cassé, sinon pris. Le reste : rien.
+- Sans territoire : éliminé. Victoire immédiate à 11 territoires ou en restant seul ; sinon après 10, 15 ou 20 manches, le plus de territoires, puis de forts, puis le premier dans l'ordre.
+- Écart avec la proposition : « le plus grand empire tenu une manche complète » est remplacé par la majorité de 11 et la limite de manches, plus simples à suivre à l'écran.
+- Stats : territoires, forts, conquêtes.
+
+### Petits chevaux (`horses`)
+- 2 à 4 joueurs, 2 ou 4 pions. Piste de 20 cases autour de la cible, départs répartis.
+- Deux dés par volée, tirés de la graine de la partie (`HorsesConfig.seed`, comme Radar, ADR 0009).
+- Une fléchette sur un numéro égal à un dé (tout anneau) joue ce dé, une fois. Un 6 sort un pion s'il en reste à l'écurie ; sinon le pion le plus avancé avance. Pas de choix du pion : la saisie reste une fléchette.
+- Dépasser la dernière case : rentré. S'arrêter sur un pion adverse le renvoie à l'écurie.
+- Le premier à rentrer tous ses pions gagne. Stats : rentrés, captures.

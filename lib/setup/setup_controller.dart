@@ -16,6 +16,9 @@ enum SetupProblem {
   /// are in teams.
   tooFewSides,
 
+  /// More sides than the game takes: Football is played by two.
+  tooManySides,
+
   /// Anything else the session would refuse.
   refused,
 }
@@ -147,7 +150,7 @@ class SetupController extends ChangeNotifier {
       StartProblem.botCannotPlay => SetupProblem.botCannotPlay,
       StartProblem.noPlayers ||
       StartProblem.tooFewPlayers => SetupProblem.tooFewSides,
-      StartProblem.tooManyPlayers ||
+      StartProblem.tooManyPlayers => SetupProblem.tooManySides,
       StartProblem.samePlayerTwice ||
       StartProblem.invalidRules => SetupProblem.refused,
     };

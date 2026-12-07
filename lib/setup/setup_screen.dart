@@ -595,6 +595,42 @@ class _SetupScreenState extends State<SetupScreen> {
                       setup.config = BeerTapConfig(rounds: rounds),
                 ),
               ],
+              MinigolfConfig(:final holes) => [
+                _choice<int>(
+                  options: MinigolfConfig.holesOptions,
+                  selected: holes,
+                  label: (holes) => '$holes trous',
+                  onSelected: (holes) =>
+                      setup.config = MinigolfConfig(holes: holes),
+                ),
+              ],
+              FootballConfig(:final rounds) => [
+                _choice<int>(
+                  options: FootballConfig.roundsOptions,
+                  selected: rounds,
+                  label: (rounds) => '$rounds manches',
+                  onSelected: (rounds) =>
+                      setup.config = FootballConfig(rounds: rounds),
+                ),
+              ],
+              WarlordConfig(:final rounds) => [
+                _choice<int>(
+                  options: WarlordConfig.roundsOptions,
+                  selected: rounds,
+                  label: (rounds) => '$rounds manches',
+                  onSelected: (rounds) =>
+                      setup.config = WarlordConfig(rounds: rounds),
+                ),
+              ],
+              HorsesConfig(:final pieces) => [
+                _choice<int>(
+                  options: HorsesConfig.piecesOptions,
+                  selected: pieces,
+                  label: (pieces) => '$pieces pions',
+                  onSelected: (pieces) =>
+                      setup.config = HorsesConfig(pieces: pieces),
+                ),
+              ],
               RadarConfig(:final rounds) => [
                 _choice<int>(
                   options: RadarConfig.roundsOptions,
@@ -664,11 +700,15 @@ String? _problemText(SetupController setup) => switch (setup.problem) {
   null => null,
   SetupProblem.emptyTeam => 'Chaque équipe doit avoir au moins un joueur',
   SetupProblem.botCannotPlay =>
-    'L’adversaire virtuel ne joue qu’au X01 et au Count-Up',
+    'L’adversaire virtuel ne joue qu’aux jeux saisis au total : X01, '
+        'Count-Up, Hit and Beat, Puissances de deux',
   SetupProblem.tooFewSides when setup.config.minPlayers > 1 =>
     '${kindLabel(setup.kind)} : au moins ${setup.config.minPlayers} '
         '${setup.teamCount > 0 ? 'équipes' : 'joueurs'}',
   SetupProblem.tooFewSides => null,
+  SetupProblem.tooManySides =>
+    '${kindLabel(setup.kind)} : ${setup.config.maxSides} '
+        '${setup.teamCount > 0 ? 'équipes' : 'joueurs'} au plus',
   SetupProblem.refused => 'Ces règles ne peuvent pas être jouées',
 };
 

@@ -1336,3 +1336,342 @@ final class RadarGame extends Game {
   RadarScore scoreOf(Player player) =>
       scores.firstWhere((s) => s.player.id == player.id);
 }
+
+/// One player's side of a Minigolf game.
+class MinigolfScore {
+  const MinigolfScore({
+    required this.player,
+    this.position = (0, 0),
+    this.holeStrokes = 0,
+    this.holeVisits = 0,
+    this.strokes = 0,
+    this.holesSunk = 0,
+    this.done = false,
+  });
+
+  final Player player;
+
+  /// Where the ball lies, in tenths of a metre from the tee.
+  final (int, int) position;
+
+  /// Strokes on the hole being played.
+  final int holeStrokes;
+
+  /// Visits thrown on the hole being played.
+  final int holeVisits;
+
+  /// Strokes of the holes finished.
+  final int strokes;
+
+  /// Holes where the ball dropped, rather than running out of visits.
+  final int holesSunk;
+
+  /// Whether the player is through with the hole being played.
+  final bool done;
+
+  MinigolfScore copyWith({
+    (int, int)? position,
+    int? holeStrokes,
+    int? holeVisits,
+    int? strokes,
+    int? holesSunk,
+    bool? done,
+  }) => MinigolfScore(
+    player: player,
+    position: position ?? this.position,
+    holeStrokes: holeStrokes ?? this.holeStrokes,
+    holeVisits: holeVisits ?? this.holeVisits,
+    strokes: strokes ?? this.strokes,
+    holesSunk: holesSunk ?? this.holesSunk,
+    done: done ?? this.done,
+  );
+}
+
+/// A Minigolf game: each dart is a stroke, its number the direction and
+/// its ring the length; the bull putts. Fewest strokes over the course
+/// win.
+final class MinigolfGame extends Game {
+  const MinigolfGame({
+    required this.config,
+    required this.scores,
+    required this.activeIndex,
+    this.holeIndex = 0,
+    this.visitsPlayed = 0,
+    this.dartsInVisit = const [],
+    this.winner,
+  });
+
+  @override
+  final MinigolfConfig config;
+  final List<MinigolfScore> scores;
+  @override
+  final int activeIndex;
+
+  /// Holes finished by everyone.
+  final int holeIndex;
+  @override
+  final int visitsPlayed;
+  @override
+  final List<Dart> dartsInVisit;
+  @override
+  final Player? winner;
+
+  @override
+  List<Player> get players => [for (final s in scores) s.player];
+
+  /// The hole being played, from 1.
+  int get hole => holeIndex + 1;
+
+  /// Where the hole being played is, from the tee.
+  (int, int) get holeAt => minigolfHoles[holeIndex];
+
+  MinigolfScore get activeScore => scores[activeIndex];
+
+  MinigolfScore scoreOf(Player player) =>
+      scores.firstWhere((s) => s.player.id == player.id);
+
+  /// From [score]'s ball to the hole, in tenths of a metre.
+  (int, int) toHole(MinigolfScore score) =>
+      (holeAt.$1 - score.position.$1, holeAt.$2 - score.position.$2);
+
+  /// A ball in the hole takes no more darts.
+  @override
+  bool get visitIsOver => activeScore.done || super.visitIsOver;
+}
+
+/// One side of a Football game.
+class FootballScore {
+  const FootballScore({
+    required this.player,
+    this.goals = 0,
+    this.ownGoals = 0,
+  });
+
+  final Player player;
+  final int goals;
+
+  /// Goals this side's own darts put into its own goal.
+  final int ownGoals;
+}
+
+/// A Football game: the first side attacks the top of the board, the
+/// second the bottom. Each dart pushes the ball toward the half of the
+/// board it lands in; a ball reaching a goal scores.
+final class FootballGame extends Game {
+  const FootballGame({
+    required this.config,
+    required this.scores,
+    required this.activeIndex,
+    this.ball = 0,
+    this.roundIndex = 0,
+    this.visitsPlayed = 0,
+    this.dartsInVisit = const [],
+    this.winner,
+  });
+
+  @override
+  final FootballConfig config;
+  final List<FootballScore> scores;
+  @override
+  final int activeIndex;
+
+  /// Steps from the centre spot: up toward the goal the first side
+  /// attacks, down (negative) toward the other.
+  final int ball;
+
+  /// Rounds thrown by both sides.
+  final int roundIndex;
+  @override
+  final int visitsPlayed;
+  @override
+  final List<Dart> dartsInVisit;
+  @override
+  final Player? winner;
+
+  @override
+  List<Player> get players => [for (final s in scores) s.player];
+
+  /// The round being thrown, from 1.
+  int get round => roundIndex + 1;
+
+  /// Whether the rounds are over with the sides level: the next goal
+  /// wins.
+  bool get isGoldenGoal => roundIndex >= config.rounds;
+
+  FootballScore get activeScore => scores[activeIndex];
+
+  FootballScore scoreOf(Player player) =>
+      scores.firstWhere((s) => s.player.id == player.id);
+}
+
+enum WarlordPhase { assigning, playing }
+
+/// One player's side of a Warlord game; the numbers they hold are the
+/// game's [WarlordGame.owners].
+class WarlordScore {
+  const WarlordScore({required this.player, this.home, this.conquests = 0});
+
+  final Player player;
+
+  /// The number picked to start from; null until picked.
+  final int? home;
+
+  /// Numbers taken from another player.
+  final int conquests;
+}
+
+/// A Warlord game: numbers are territories. Take free ones beside yours,
+/// fortify your own, conquer your neighbours'.
+final class WarlordGame extends Game {
+  const WarlordGame({
+    required this.config,
+    required this.scores,
+    required this.activeIndex,
+    this.phase = WarlordPhase.assigning,
+    this.owners = const {},
+    this.forts = const {},
+    this.roundIndex = 0,
+    this.visitsPlayed = 0,
+    this.dartsInVisit = const [],
+    this.winner,
+  });
+
+  @override
+  final WarlordConfig config;
+  final List<WarlordScore> scores;
+  @override
+  final int activeIndex;
+  final WarlordPhase phase;
+
+  /// Who holds each number taken, by index in [scores].
+  final Map<int, int> owners;
+
+  /// Numbers fortified: a treble breaks the fort before one takes them.
+  final Set<int> forts;
+
+  /// Rounds thrown by everyone still in.
+  final int roundIndex;
+  @override
+  final int visitsPlayed;
+  @override
+  final List<Dart> dartsInVisit;
+  @override
+  final Player? winner;
+
+  @override
+  List<Player> get players => [for (final s in scores) s.player];
+
+  /// The round being thrown, from 1.
+  int get round => roundIndex + 1;
+
+  WarlordScore get activeScore => scores[activeIndex];
+
+  WarlordScore scoreOf(Player player) =>
+      scores.firstWhere((s) => s.player.id == player.id);
+
+  /// Who holds [sector], by index; null when nobody does.
+  int? ownerOf(int sector) => owners[sector];
+
+  /// The numbers player [index] holds.
+  Set<int> territoriesOf(int index) => {
+    for (final MapEntry(:key, :value) in owners.entries)
+      if (value == index) key,
+  };
+
+  /// Whether player [index] has no number left, once the game is on.
+  bool isOut(int index) =>
+      phase == WarlordPhase.playing && territoriesOf(index).isEmpty;
+
+  /// Whether [sector] is beside a number player [index] holds.
+  bool borders(int index, int sector) {
+    final (left, right) = boardNeighbours(sector);
+    return owners[left] == index || owners[right] == index;
+  }
+
+  /// Free numbers player [index] can take.
+  List<int> claimable(int index) => [
+    for (final n in boardNumbers)
+      if (!owners.containsKey(n) && borders(index, n)) n,
+  ];
+
+  /// Other players' numbers player [index] can attack with a treble.
+  List<int> attackable(int index) => [
+    for (final n in boardNumbers)
+      if (owners.containsKey(n) && owners[n] != index && borders(index, n)) n,
+  ];
+}
+
+/// One player's side of a Petits chevaux game.
+class HorsesScore {
+  const HorsesScore({
+    required this.player,
+    required this.pieces,
+    this.captures = 0,
+  });
+
+  final Player player;
+
+  /// Each piece: 0 in the stable, 1 to [horsesTrack] on the track from
+  /// the player's start, [horsesHome] home.
+  final List<int> pieces;
+
+  /// Other players' pieces sent back to their stable.
+  final int captures;
+
+  int get home => pieces.where((p) => p == horsesHome).length;
+}
+
+/// A Petits chevaux game: each visit shows two dice; a dart on a number
+/// shown plays that die.
+final class HorsesGame extends Game {
+  const HorsesGame({
+    required this.config,
+    required this.scores,
+    required this.activeIndex,
+    this.diceUsed = const [],
+    this.visitsPlayed = 0,
+    this.dartsInVisit = const [],
+    this.winner,
+  });
+
+  @override
+  final HorsesConfig config;
+  final List<HorsesScore> scores;
+  @override
+  final int activeIndex;
+
+  /// Positions in [dice] already played this visit.
+  final List<int> diceUsed;
+  @override
+  final int visitsPlayed;
+  @override
+  final List<Dart> dartsInVisit;
+  @override
+  final Player? winner;
+
+  @override
+  List<Player> get players => [for (final s in scores) s.player];
+
+  /// This visit's two dice.
+  List<int> get dice => horsesDice(config.seed ?? 0, visitsPlayed);
+
+  /// The dice not played yet this visit.
+  List<int> get diceLeft => [
+    for (final (i, die) in dice.indexed)
+      if (!diceUsed.contains(i)) die,
+  ];
+
+  /// Where each player's track starts, spread round the board.
+  List<int> get starts => [
+    for (var i = 0; i < scores.length; i++) i * horsesTrack ~/ scores.length,
+  ];
+
+  HorsesScore get activeScore => scores[activeIndex];
+
+  HorsesScore scoreOf(Player player) =>
+      scores.firstWhere((s) => s.player.id == player.id);
+
+  /// Both dice played: nothing left to throw at.
+  @override
+  bool get visitIsOver => diceUsed.length >= 2 || super.visitIsOver;
+}

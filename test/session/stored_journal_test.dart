@@ -47,6 +47,10 @@ void main() {
         'beerTap',
         'combat',
         'radar',
+        'minigolf',
+        'football',
+        'warlord',
+        'horses',
       ],
     );
   });

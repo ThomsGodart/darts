@@ -31,7 +31,7 @@ enum StartProblem {
 /// to start.
 StartProblem? startProblem(List<Player> sides, GameConfig config) {
   if (sides.isEmpty) return StartProblem.noPlayers;
-  if (sides.length > maxPlayers) return StartProblem.tooManyPlayers;
+  if (sides.length > config.maxSides) return StartProblem.tooManyPlayers;
   if (sides.length < config.minPlayers) return StartProblem.tooFewPlayers;
   if (sides.map((side) => side.id).toSet().length != sides.length) {
     return StartProblem.samePlayerTwice;
@@ -81,6 +81,16 @@ GameConfig randomGameConfig(Random random, List<Player> sides) {
     ),
     GameKind.combat => CombatConfig(lives: pick(CombatConfig.livesOptions)),
     GameKind.radar => RadarConfig(rounds: pick(RadarConfig.roundsOptions)),
+    GameKind.minigolf => MinigolfConfig(
+      holes: pick(MinigolfConfig.holesOptions),
+    ),
+    GameKind.football => FootballConfig(
+      rounds: pick(FootballConfig.roundsOptions),
+    ),
+    GameKind.warlord => WarlordConfig(
+      rounds: pick(WarlordConfig.roundsOptions),
+    ),
+    GameKind.horses => HorsesConfig(pieces: pick(HorsesConfig.piecesOptions)),
     GameKind.halveIt ||
     GameKind.bobs27 ||
     GameKind.baseball => defaultConfigOf(kind),

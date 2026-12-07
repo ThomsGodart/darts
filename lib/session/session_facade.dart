@@ -239,6 +239,7 @@ class Session {
   static bool _assigning(Game game) => switch (game) {
     KillerGame(:final phase) => phase != KillerPhase.playing,
     CombatGame(:final phase) => phase != CombatPhase.playing,
+    WarlordGame(:final phase) => phase != WarlordPhase.playing,
     _ => false,
   };
 
@@ -257,10 +258,13 @@ class Session {
       case CombatGame(:final phase, :final takenNumbers)
           when phase == CombatPhase.assigning:
         taken = takenNumbers;
-      case KillerGame() || CombatGame():
+      case WarlordGame(:final phase, :final owners)
+          when phase == WarlordPhase.assigning:
+        taken = owners.keys.toSet();
+      case KillerGame() || CombatGame() || WarlordGame():
         return const Rejected('Numbers are already assigned');
       default:
-        return const Rejected('Only Killer and Combat assign numbers');
+        return const Rejected('Only Killer, Combat and Warlord assign numbers');
     }
     if (sector < 1 || sector > 20) {
       return Rejected('No such sector: $sector');

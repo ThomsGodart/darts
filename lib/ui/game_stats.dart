@@ -128,6 +128,44 @@ StatsTable gameStats(Game game) => switch (game) {
         ),
     ],
   ),
+  MinigolfGame(:final scores) => (
+    headings: const ['coups', 'trous rentrés'],
+    rows: [
+      for (final score in scores)
+        (score.player, ['${score.strokes}', '${score.holesSunk}']),
+    ],
+  ),
+  FootballGame(:final scores) => (
+    headings: const ['buts', 'csc'],
+    rows: [
+      for (final score in scores)
+        (score.player, ['${score.goals}', '${score.ownGoals}']),
+    ],
+  ),
+  WarlordGame(:final scores) => (
+    headings: const ['territoires', 'forts', 'conquêtes'],
+    rows: [
+      for (final (i, score) in scores.indexed)
+        (
+          score.player,
+          [
+            game.isOut(i) ? 'OUT' : '${game.territoriesOf(i).length}',
+            '${game.territoriesOf(i).intersection(game.forts).length}',
+            '${score.conquests}',
+          ],
+        ),
+    ],
+  ),
+  HorsesGame(:final scores) => (
+    headings: const ['rentrés', 'captures'],
+    rows: [
+      for (final score in scores)
+        (
+          score.player,
+          ['${score.home} / ${game.config.pieces}', '${score.captures}'],
+        ),
+    ],
+  ),
   RadarGame(:final scores) => (
     headings: const ['dégâts', 'cibles'],
     rows: [
@@ -205,7 +243,8 @@ String? gameLengthLabel(Game game) {
       count(game.scoreOf(winner).dartsThrown, 'fléchette', 'fléchettes'),
     ].join(' · '),
     CricketGame() => count(game.round, 'round', 'rounds'),
-    KillerGame() || HitAndBeatGame() || CombatGame() => null,
+    KillerGame() || HitAndBeatGame() || CombatGame() || WarlordGame() => null,
+    MinigolfGame() => count(game.config.holes, 'trou', 'trous'),
     _ => count(
       (game.visitsPlayed / game.players.length).ceil(),
       'manche',

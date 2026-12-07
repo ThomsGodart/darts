@@ -378,6 +378,10 @@ class _GameScreenState extends State<GameScreen> {
     final BeerTapGame game => BeerTapBoard(game: game),
     final CombatGame game => CombatBoard(game: game),
     final RadarGame game => RadarBoard(game: game),
+    final MinigolfGame game => MinigolfBoard(game: game),
+    final FootballGame game => FootballBoard(game: game),
+    final WarlordGame game => WarlordBoard(game: game),
+    final HorsesGame game => HorsesBoard(game: game),
   };
 
   Widget _inputPane(
@@ -445,7 +449,21 @@ class _GameScreenState extends State<GameScreen> {
           onAssign: controller.assignNumber,
           onUndo: onUndo,
         ),
-      CombatGame() || BeerTapGame() || RadarGame() => VisitInput(
+      final WarlordGame game when game.phase == WarlordPhase.assigning =>
+        KillerAssignInput(
+          key: ValueKey('assign-${game.activeIndex}'),
+          taken: game.owners.keys.toSet(),
+          onAssign: controller.assignNumber,
+          onUndo: onUndo,
+        ),
+      CombatGame() ||
+      BeerTapGame() ||
+      RadarGame() ||
+      MinigolfGame() ||
+      FootballGame() ||
+      WarlordGame() ||
+      HorsesGame() => VisitInput(
+        visitIsOver: game.visitIsOver,
         key: ValueKey(game.visitsPlayed),
         onDart: controller.throwDart,
         dartsInVisit: game.dartsInVisit,

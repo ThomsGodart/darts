@@ -39,6 +39,10 @@ String configLabel(GameConfig config) => switch (config) {
   BeerTapConfig(:final rounds) => 'Tireuse à bière $rounds manches',
   CombatConfig(:final lives) => 'Combat ${lives}v',
   RadarConfig(:final rounds) => 'Radar $rounds manches',
+  MinigolfConfig(:final holes) => 'Minigolf $holes trous',
+  FootballConfig(:final rounds) => 'Football $rounds manches',
+  WarlordConfig(:final rounds) => 'Warlord $rounds manches',
+  HorsesConfig(:final pieces) => 'Petits chevaux $pieces pions',
 };
 
 /// "X01", "Cricket", …: the game as the setup offers it.
@@ -58,6 +62,10 @@ String kindLabel(GameKind kind) => switch (kind) {
   GameKind.beerTap => 'Tireuse à bière',
   GameKind.combat => 'Combat',
   GameKind.radar => 'Radar',
+  GameKind.minigolf => 'Minigolf',
+  GameKind.football => 'Football',
+  GameKind.warlord => 'Warlord',
+  GameKind.horses => 'Petits chevaux',
 };
 
 /// "Ana 2 · Bob 1": the legs each of [players] won in the match; with

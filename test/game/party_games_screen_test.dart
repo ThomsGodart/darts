@@ -104,4 +104,60 @@ void main() {
 
     expect(find.text('Lancer la partie'), findsNothing, reason: 'started');
   });
+
+  String hintOf(WidgetTester tester) =>
+      tester.widget<Text>(find.byKey(const Key('score-list-hint'))).data!;
+
+  testWidgets('Minigolf: the board says how far and where to aim', (
+    tester,
+  ) async {
+    await pumpApp(tester, await AppStorage.withTwoPlayers());
+    await launchGame(tester, players, 'Minigolf', const [], false);
+
+    expect(titleOf(tester), 'Trou 1 / 6');
+    expect(hintOf(tester), contains('trou à 5,0 m, visez le 20'));
+    await dart(tester, 'Double', 'D20');
+    expect(hintOf(tester), contains('trou à 2,0 m'));
+    await dart(tester, 'Simple', '20');
+    expect(onBoard('minigolf-board', 'Joueur 1 · rentrée'), findsOneWidget);
+  });
+
+  testWidgets('Football: a treble 20 takes the ball 3 steps up', (
+    tester,
+  ) async {
+    await pumpApp(tester, await AppStorage.withTwoPlayers());
+    await launchGame(tester, players, 'Football', const [], false);
+
+    expect(hintOf(tester), 'Ballon au centre');
+    await dart(tester, 'Triple', 'T20');
+    expect(hintOf(tester), 'Ballon à 3 du but de Joueur 2');
+  });
+
+  testWidgets('Warlord: homes first, then a free neighbour is taken', (
+    tester,
+  ) async {
+    await pumpApp(tester, await AppStorage.withTwoPlayers());
+    await launchGame(tester, players, 'Warlord', const [], false);
+
+    expect(titleOf(tester), 'Choix des départs');
+    await tester.tap(find.text('20'));
+    await tester.pump();
+    await tester.tap(find.text('12'));
+    await tester.pumpAndSettle();
+    expect(titleOf(tester), 'Manche 1 / 15');
+    expect(hintOf(tester), startsWith('À prendre : 1, 5'));
+
+    // The board shows a 1 too: tap the key.
+    await tester.tap(find.widgetWithText(FilledButton, '1'));
+    await tester.pump();
+    expect(onBoard('warlord-board', 'Joueur 1 · 20, 1'), findsOneWidget);
+  });
+
+  testWidgets('Petits chevaux: the visit shows its two dice', (tester) async {
+    await pumpApp(tester, await AppStorage.withTwoPlayers());
+    await launchGame(tester, players, 'Petits chevaux', const [], false);
+
+    expect(titleOf(tester), matches(RegExp(r'^Dés : [1-6] et [1-6]$')));
+    expect(hintOf(tester), startsWith('Touchez le '));
+  });
 }

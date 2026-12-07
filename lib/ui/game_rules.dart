@@ -228,4 +228,81 @@ List<String> gameRules(GameConfig config) => switch (config) {
     'Après la dernière manche, le plus de dégâts gagne. À égalité, le '
         'premier dans l’ordre de jeu l’emporte.',
   ],
+  MinigolfConfig(:final holes) => [
+    'Le parcours compte $holes trous. Chaque balle part du départ ; l’écran '
+        'dit à quelle distance est le trou et quel numéro viser.',
+    'Chaque fléchette est un coup. Le numéro touché donne la direction, '
+        'comme une boussole : le 20 vers le haut, le 6 à droite, le 3 vers le '
+        'bas, le 11 à gauche.',
+    'L’anneau donne la longueur : triple 1 m, simple 2 m, double 3 m. Une '
+        'balle qui s’arrête à 50 cm du trou ou moins tombe dedans.',
+    'Exemple : le trou est 4 m plus haut. Un double 20 (3 m) puis un triple '
+        '20 (1 m) rentrent la balle ; un double 20 puis un simple 20 la font '
+        'passer 1 m trop loin.',
+    'Le centre (25 ou 50) est un putt : il rentre la balle si elle est à 2 m '
+        'du trou ou moins, sinon elle ne bouge pas. Une fléchette ratée compte '
+        'un coup.',
+    'Chacun joue le trou à son tour, une volée à la fois, jusqu’à ce que '
+        'tout le monde ait fini. Une volée arrêtée avant 3 fléchettes compte '
+        'quand même 3 coups, sauf si la balle est rentrée.',
+    'Après $minigolfVisitsPerHole volées sur un trou, une balle pas rentrée '
+        'compte $minigolfMaxStrokes coups.',
+    'Après le dernier trou, le moins de coups gagne. À égalité, le premier '
+        'dans l’ordre de jeu l’emporte.',
+  ],
+  FootballConfig(:final rounds) => [
+    'Deux joueurs ou deux équipes. Le ballon part du centre du terrain, à '
+        '$footballGoal cases de chaque but.',
+    'Le premier camp attaque vers le haut de la cible (le 20), le second '
+        'vers le bas (le 3).',
+    'Une fléchette dans la moitié haute (14, 9, 12, 5, 20, 1, 18, 4, 13) '
+        'pousse le ballon vers le haut ; dans la moitié basse (10, 15, 2, 17, '
+        '3, 19, 7, 16, 8), vers le bas. Le 6 et le 11 ne le bougent pas.',
+    'Un simple le pousse d’une case, un double de deux, un triple de trois. '
+        'Le centre le pousse vers le but que vous attaquez : 1 case pour le '
+        '25, 2 pour le 50.',
+    'Un ballon qui atteint un but marque pour le camp qui attaque ce but, '
+        'même poussé par l’adversaire (but contre son camp). Il revient alors '
+        'au centre.',
+    'Exemple : le premier camp fait triple 20 puis triple 5 : le ballon '
+        'avance de 6 cases, c’est but.',
+    'Après $rounds manches, le plus de buts gagne. À égalité, on continue : '
+        'le prochain but gagne.',
+  ],
+  WarlordConfig(:final rounds) => [
+    'Il faut au moins 2 joueurs. Chacun choisit d’abord un numéro de départ, '
+        'son premier territoire.',
+    'Les voisins d’un numéro sont les deux numéros à côté sur la cible : le '
+        '20 est entre le 5 et le 1.',
+    'N’importe quelle fléchette sur un numéro libre, voisin d’un de vos '
+        'territoires, le prend.',
+    'Un double sur un de vos territoires le fortifie.',
+    'Un triple sur le territoire d’un adversaire, voisin d’un des vôtres, le '
+        'prend. S’il est fortifié, un premier triple casse la fortification, '
+        'un second le prend.',
+    'Tout autre coup ne fait rien, le centre compris. Exemple : Ana tient le '
+        '20. Un simple 1 lui donne le 1, puis un simple 18 le 18. Un 6 ne fait '
+        'rien : il n’est voisin d’aucun de ses territoires.',
+    'Un joueur sans territoire est éliminé.',
+    'On gagne tout de suite avec $warlordMajority territoires, ou en restant '
+        'seul. Sinon, après $rounds manches, le plus de territoires gagne, '
+        'puis le plus de fortifications, puis le premier dans l’ordre de jeu.',
+  ],
+  HorsesConfig(:final pieces) => [
+    'De 2 à 4 joueurs, avec $pieces pions chacun, tous à l’écurie au départ.',
+    'La piste fait le tour de la cible en $horsesTrack cases ; chaque joueur '
+        'part d’un endroit différent.',
+    'À chaque volée, l’écran lance deux dés. Une fléchette sur un numéro égal '
+        'à un dé joue ce dé ; simple, double ou triple, c’est pareil. Chaque '
+        'dé ne se joue qu’une fois.',
+    'Un 6 sort un pion de l’écurie s’il en reste. Sinon, le dé fait avancer '
+        'votre pion le plus avancé d’autant de cases. Sans pion sur la piste, '
+        'un autre dé ne fait rien.',
+    'Un pion qui dépasse la dernière case est rentré.',
+    'Un pion qui s’arrête sur la case d’un pion adverse le renvoie à son '
+        'écurie.',
+    'Exemple : les dés font 6 et 3. Un simple 6 sort un pion, puis un triple '
+        '3 le fait avancer de 3 cases. Un 5 ne fait rien.',
+    'Le premier à rentrer ses $pieces pions gagne.',
+  ],
 };
