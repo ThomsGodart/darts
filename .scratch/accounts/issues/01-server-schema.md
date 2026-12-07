@@ -15,3 +15,4 @@
 
 ## Comments
 - 2026-12-07: agent — migration written but not run: no Docker or Supabase CLI here. To verify after `supabase db push` (checks at the end of `RLS-POLICIES.md`).
+- 2026-12-07: agent — checked in PGlite (Postgres in Node) with a stand-in `auth` schema: owner reads its rows, another user reads, updates and deletes none, a row inserted for another owner is refused, `anon` is refused on the tables and on `delete_my_account()`, an update cannot change `owner_id`, and deleting the account removes its players and sessions. Still to run against the real project after `supabase db push`.
