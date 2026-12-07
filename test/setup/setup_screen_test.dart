@@ -57,7 +57,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Ana');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await tester.goBack();
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Nouvelle session'));

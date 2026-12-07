@@ -1,4 +1,5 @@
 import 'package:darts_points_counter/backend.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'app_test_harness.dart';
@@ -9,6 +10,16 @@ void main() {
 
     expect(find.text('Darts'), findsOneWidget);
     expect(find.text('Nouvelle session'), findsOneWidget);
+  });
+
+  testWidgets('the framework speaks French too: its own labels and menus', (
+    tester,
+  ) async {
+    await pumpApp(tester, AppStorage());
+
+    final context = tester.element(find.text('Nouvelle session'));
+    expect(MaterialLocalizations.of(context).backButtonTooltip, 'Retour');
+    expect(Localizations.localeOf(context).languageCode, 'fr');
   });
 
   test('a build without a backend has nothing to share over', () {

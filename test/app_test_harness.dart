@@ -96,3 +96,8 @@ Future<void> tapInSetup(WidgetTester tester, String text) async {
   await tester.tap(finder);
   await tester.pump();
 }
+
+extension FrenchBackButton on WidgetTester {
+  /// What [pageBack] does, for an app whose back button says "Retour".
+  Future<void> goBack() => tap(find.byTooltip('Retour'));
+}

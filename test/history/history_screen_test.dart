@@ -94,7 +94,7 @@ void main() {
 
     expect(find.text('Aucune session pour l’instant'), findsOneWidget);
     expect(find.byKey(const Key('history-menu')), findsNothing);
-    await tester.pageBack();
+    await tester.goBack();
     await tester.pumpAndSettle();
     expect(find.text('Reprendre la session'), findsOneWidget);
   });

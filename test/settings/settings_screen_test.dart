@@ -69,7 +69,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('portrait-lock')));
       await tester.pumpAndSettle();
-      await tester.pageBack();
+      await tester.goBack();
       await tester.pumpAndSettle();
 
       await launchGame(tester);

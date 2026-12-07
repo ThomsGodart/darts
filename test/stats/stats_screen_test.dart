@@ -147,7 +147,7 @@ void main() {
     expect(find.text('Joueur 2'), findsNothing);
 
     // Closed and opened again, and after a relaunch: still left out.
-    await tester.pageBack();
+    await tester.goBack();
     await tester.pumpAndSettle();
     await openStats(tester);
     expect(find.text('Joueur 2'), findsNothing);

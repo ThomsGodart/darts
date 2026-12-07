@@ -470,7 +470,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Annuler la partie'));
       await tester.pumpAndSettle();
-      await tester.pageBack();
+      await tester.goBack();
       await tester.pumpAndSettle();
 
       expect(find.text('Nouvelle session'), findsOneWidget);

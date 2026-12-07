@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'home/home_screen.dart';
 import 'session/session.dart';
@@ -74,6 +75,10 @@ class _DartsAppState extends State<DartsApp> {
     return MaterialApp(
       title: 'Darts',
       debugShowCheckedModeBanner: false,
+      // The UI is in French: so are the framework's own labels and menus.
+      locale: const Locale('fr'),
+      supportedLocales: const [Locale('fr'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: themeById(widget.themeId),
       home: HomeScreen(
         launcher: _launcher,
