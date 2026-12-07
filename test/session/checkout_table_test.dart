@@ -27,6 +27,8 @@ void main() {
     if (Platform.environment['UPDATE_CHECKOUT_TABLE'] == '1') {
       file.writeAsStringSync(currentTable());
     }
-    expect(currentTable(), file.readAsStringSync());
+    // A Windows checkout may have turned the fixture's line ends into CRLF.
+    final reviewed = file.readAsStringSync().replaceAll('\r\n', '\n');
+    expect(currentTable(), reviewed);
   });
 }
