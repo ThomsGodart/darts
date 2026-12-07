@@ -43,6 +43,10 @@ in French.
 | **Beer tap** | Each dart pours its score in ml into a 500 ml glass; a full glass is a **beer**, what goes over the brim is spilled. Most beers after the rounds win. | Tireuse à bière |
 | **Combat** | Everyone claims a number; hits on another's number take 1–3 lives, on your own heal as much up to the start. Last standing wins. | Combat |
 | **Radar** | Each round shows three spots, the same for everyone: a single, a double and a treble on different numbers; a dart in one does 1, 2 or 3 damage. Most damage wins. | Radar |
+| **Minigolf** | A course of holes played by aiming: each dart is a stroke, its number the direction and its ring the length; the bull putts. Fewest strokes win. Not the Golf game, played on numbers 1 to 18. | Minigolf |
+| **Football** | Two sides push a ball toward each other's goal: darts in the top half push it up, in the bottom half down. Most goals win; a draw plays on to the next goal. | Football |
+| **Warlord** | Numbers are territories: take free ones beside yours, fortify yours with a double, conquer a neighbour's with trebles. Eleven numbers, or the last one in, wins. | Warlord |
+| **Petits chevaux** | Two dice a visit; a dart on a number shown plays that die, moving pieces round a 20-square track; first with every piece home wins. | Petits chevaux |
 | **Draw** | What a game leaves to chance, drawn when it starts and stored in its rules (a Radar seed), so replaying the journal gives the same game. A rematch draws again. | Tirage |
 | **Run** | What a dart on the inning's number scores in Baseball. | run |
 | **Team** | Several people sharing one score: one side of a game. Teams need not be the same size. Its members take turns to throw, round after round. Stored as a player with **members**. | équipe |

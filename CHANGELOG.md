@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New games: Minigolf, Football, Warlord, Petits chevaux.
 - New game: Radar. "Aléatoire" in the setup picks a game and rules the players can play.
 - New games: Hit and Beat, Puissances de deux, Tireuse à bière, Combat, with their rules, end-of-game stats and history stats. Virtual opponents play Hit and Beat and Puissances de deux.
 
