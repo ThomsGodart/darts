@@ -137,4 +137,70 @@ void main() {
     final players = await DriftPlayerCatalog(database).active();
     expect([for (final p in players) p.name], ['Ana']);
   });
+
+  test(
+    'a v4 database gets universal ids: players keep their games and stats',
+    () async {
+      final database = AppDatabase(
+        NativeDatabase.memory(
+          setup: (raw) {
+            // Schema as shipped with 1.0.0 and settings.
+            raw.execute('''
+            CREATE TABLE sessions (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER))
+            );
+            CREATE TABLE session_events (
+              session_id INTEGER NOT NULL REFERENCES sessions (id),
+              seq INTEGER NOT NULL,
+              type TEXT NOT NULL,
+              payload TEXT NOT NULL,
+              recorded_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+              PRIMARY KEY (session_id, seq)
+            );
+            CREATE TABLE players (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              name TEXT NOT NULL,
+              archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1)),
+              has_played INTEGER NOT NULL DEFAULT 0 CHECK (has_played IN (0, 1))
+            );
+            CREATE TABLE settings (
+              "key" TEXT NOT NULL PRIMARY KEY,
+              value TEXT NOT NULL
+            );
+            INSERT INTO players (id, name, has_played) VALUES (1, 'Ana', 1), (2, 'Bob', 1);
+            INSERT INTO sessions (id) VALUES (1);
+            INSERT INTO session_events (session_id, seq, type, payload) VALUES
+              (1, 0, 'game_started', '{"players":[{"id":"1","name":"Ana"},{"id":"team:1+2","name":"Ana & Bob","members":[{"id":"1","name":"Ana"},{"id":"2","name":"Bob"}]},{"id":"bot:60","name":"Bot 60","botAverage":60}],"startScore":501,"outRule":"double"}'),
+              (1, 1, 'visit_total_submitted', '{"score":60,"darts":3}');
+          ''');
+            raw.userVersion = 4;
+          },
+        ),
+      );
+      addTearDown(database.close);
+
+      final catalog = await DriftPlayerCatalog(database).active();
+      final ana = catalog.firstWhere((p) => p.name == 'Ana');
+      final bob = catalog.firstWhere((p) => p.name == 'Bob');
+      expect(ana.id, matches(_uuid));
+      expect(bob.id, matches(_uuid));
+
+      final resumed = await DriftSessionRepository(database).resumable();
+      final players = resumed!.state.game!.players;
+      expect(players[0].id, ana.id);
+      expect([for (final m in players[1].members) m.id], [ana.id, bob.id]);
+      expect(players[1].id, 'team:${ana.id}+${bob.id}');
+      expect(players[2].id, 'bot:60');
+      expect(resumed.state.x01!.scoreOf(players[0]).remaining, 441);
+
+      final session = await database.select(database.sessions).getSingle();
+      expect(session.uid, matches(_uuid));
+      expect(session.dirty, isTrue, reason: 'not uploaded to any account');
+    },
+  );
 }
+
+final _uuid = RegExp(
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+);

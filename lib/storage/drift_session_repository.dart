@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../session/event_codec.dart';
 import '../session/session.dart';
 import 'app_database.dart';
+import 'uuid.dart';
 
 /// Keeps sessions in the app's SQLite database.
 class DriftSessionRepository implements SessionRepository {
@@ -31,7 +32,9 @@ class DriftSessionRepository implements SessionRepository {
   @override
   Future<Session> create() async {
     await _writes;
-    final id = await _db.into(_db.sessions).insert(SessionsCompanion.insert());
+    final id = await _db
+        .into(_db.sessions)
+        .insert(SessionsCompanion.insert(uid: Value(newUuid())));
     return Session(_DriftJournal(id, const [], _enqueue, _db));
   }
 
@@ -93,12 +96,21 @@ class DriftSessionRepository implements SessionRepository {
       await (_db.delete(
         _db.sessionEvents,
       )..where((e) => e.sessionId.equals(sessionId))).go();
-      final deleted = await (_db.delete(
+      final session = await (_db.select(
         _db.sessions,
-      )..where((s) => s.id.equals(sessionId))).go();
-      if (deleted == 0) {
+      )..where((s) => s.id.equals(sessionId))).getSingleOrNull();
+      if (session == null) {
         throw ArgumentError.value(id, 'id', 'no such session');
       }
+      await (_db.delete(
+        _db.sessions,
+      )..where((s) => s.id.equals(sessionId))).go();
+      // An account this device is signed in to is told at its next sync.
+      await _db
+          .into(_db.syncDeletions)
+          .insertOnConflictUpdate(
+            SyncDeletionsCompanion.insert(uid: session.uid!, kind: 'session'),
+          );
     });
   }
 
@@ -160,27 +172,40 @@ class _DriftJournal implements SessionJournal {
     _events.add(event);
     final encoded = encodeEvent(event);
     _enqueue(
-      () => _db
-          .into(_db.sessionEvents)
-          .insert(
-            SessionEventsCompanion.insert(
-              sessionId: _sessionId,
-              seq: seq,
-              type: encoded.type,
-              payload: jsonEncode(encoded.payload),
-            ),
-          ),
+      () => _db.transaction(() async {
+        await _db
+            .into(_db.sessionEvents)
+            .insert(
+              SessionEventsCompanion.insert(
+                sessionId: _sessionId,
+                seq: seq,
+                type: encoded.type,
+                payload: jsonEncode(encoded.payload),
+              ),
+            );
+        await _markDirty();
+      }),
     );
   }
+
+  /// The journal changed since an account last got it.
+  Future<void> _markDirty() =>
+      (_db.update(_db.sessions)..where((s) => s.id.equals(_sessionId))).write(
+        const SessionsCompanion(dirty: Value(true)),
+      );
 
   @override
   void removeLast() {
     _events.removeLast();
     final seq = _events.length;
     _enqueue(
-      () => (_db.delete(
-        _db.sessionEvents,
-      )..where((e) => e.sessionId.equals(_sessionId) & e.seq.equals(seq))).go(),
+      () => _db.transaction(() async {
+        await (_db.delete(
+              _db.sessionEvents,
+            )..where((e) => e.sessionId.equals(_sessionId) & e.seq.equals(seq)))
+            .go();
+        await _markDirty();
+      }),
     );
   }
 }

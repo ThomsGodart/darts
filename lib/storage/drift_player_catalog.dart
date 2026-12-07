@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../session/player_catalog_rules.dart';
 import '../session/session.dart';
 import 'app_database.dart';
+import 'uuid.dart';
 
 /// Keeps the player catalog in the app's SQLite database.
 class DriftPlayerCatalog implements PlayerCatalog {
@@ -13,19 +14,15 @@ class DriftPlayerCatalog implements PlayerCatalog {
   Future<List<CatalogEntry>> _entries() async => [
     for (final row in await _db.select(_db.players).get())
       CatalogEntry(
-        Player(id: '${row.id}', name: row.name),
+        Player(id: row.uid!, name: row.name),
         archived: row.archived,
         hasPlayed: row.hasPlayed,
       ),
   ];
 
-  /// The database id of [player]; only players of this catalog have one.
-  int _dbId(Player player) =>
-      int.tryParse(player.id) ??
-      (throw ArgumentError.value(player.id, 'player', 'not in this catalog'));
-
+  /// The row of [player]; only players of this catalog have one.
   UpdateStatement<$PlayersTable, StoredPlayer> _update(Player player) =>
-      _db.update(_db.players)..where((p) => p.id.equals(_dbId(player)));
+      _db.update(_db.players)..where((p) => p.uid.equals(player.id));
 
   @override
   Future<List<Player>> active() async =>
@@ -46,40 +43,48 @@ class DriftPlayerCatalog implements PlayerCatalog {
   @override
   Future<Player> add(String name) => _db.transaction(() async {
     final checked = checkedPlayerName(await _entries(), name);
-    final id = await _db
+    final uid = newUuid();
+    await _db
         .into(_db.players)
-        .insert(PlayersCompanion.insert(name: checked));
-    return Player(id: '$id', name: checked);
+        .insert(PlayersCompanion.insert(name: checked, uid: Value(uid)));
+    return Player(id: uid, name: checked);
   });
 
   @override
   Future<void> rename(Player player, String name) => _db.transaction(() async {
     final checked = checkedPlayerName(await _entries(), name, renaming: player);
-    await _update(player).write(PlayersCompanion(name: Value(checked)));
+    await _update(
+      player,
+    ).write(PlayersCompanion(name: Value(checked), dirty: const Value(true)));
   });
 
   @override
-  Future<void> remove(Player player) async {
-    final id = _dbId(player);
-    await _db.transaction(() async {
-      final row = await (_db.select(
-        _db.players,
-      )..where((p) => p.id.equals(id))).getSingleOrNull();
-      if (row == null) return;
-      if (row.hasPlayed) {
-        await _update(player)
-            .write(const PlayersCompanion(archived: Value(true)));
-      } else {
-        await (_db.delete(_db.players)..where((p) => p.id.equals(id))).go();
-      }
-    });
-  }
+  Future<void> remove(Player player) => _db.transaction(() async {
+    final row = await (_db.select(
+      _db.players,
+    )..where((p) => p.uid.equals(player.id))).getSingleOrNull();
+    if (row == null) return;
+    if (row.hasPlayed) {
+      await _update(player).write(
+        const PlayersCompanion(archived: Value(true), dirty: Value(true)),
+      );
+    } else {
+      await (_db.delete(_db.players)..where((p) => p.id.equals(row.id))).go();
+      await _db
+          .into(_db.syncDeletions)
+          .insertOnConflictUpdate(
+            SyncDeletionsCompanion.insert(uid: player.id, kind: 'player'),
+          );
+    }
+  });
 
   @override
   Future<void> markPlayed(Iterable<Player> players) async {
-    final ids = [for (final p in players) _dbId(p)];
-    await (_db.update(_db.players)..where((p) => p.id.isIn(ids))).write(
-      const PlayersCompanion(hasPlayed: Value(true)),
+    final ids = [for (final p in players) p.id];
+    await (_db.update(
+      _db.players,
+    )..where((p) => p.uid.isIn(ids) & p.hasPlayed.equals(false))).write(
+      const PlayersCompanion(hasPlayed: Value(true), dirty: Value(true)),
     );
   }
 }

@@ -1,5 +1,11 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+
+import '../session/event_codec.dart';
+import '../session/player_ids.dart';
+import 'uuid.dart';
 
 part 'app_database.g.dart';
 
@@ -7,6 +13,13 @@ part 'app_database.g.dart';
 class Sessions extends Table {
   IntColumn get id => integer().autoIncrement()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  /// The session's id on every device of an account. Every row has one;
+  /// the column is nullable only so that migration 5 could add it.
+  TextColumn get uid => text().nullable()();
+
+  /// Changed since it was last pushed to an account.
+  BoolColumn get dirty => boolean().withDefault(const Constant(true))();
 }
 
 /// The journal of each session: one row per event, in order.
@@ -33,6 +46,13 @@ class Players extends Table {
   TextColumn get name => text()();
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
   BoolColumn get hasPlayed => boolean().withDefault(const Constant(false))();
+
+  /// The player's id in journals and on every device of an account. Every
+  /// row has one; nullable only so that migration 5 could add it.
+  TextColumn get uid => text().nullable()();
+
+  /// Changed since it was last pushed to an account.
+  BoolColumn get dirty => boolean().withDefault(const Constant(true))();
 }
 
 /// The app's settings, one row per key.
@@ -45,7 +65,21 @@ class Settings extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [Sessions, SessionEvents, Players, Settings])
+/// Sessions and players deleted here, until an account is told.
+@DataClassName('StoredDeletion')
+class SyncDeletions extends Table {
+  TextColumn get uid => text()();
+
+  /// `session` or `player`.
+  TextColumn get kind => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {uid};
+}
+
+@DriftDatabase(
+  tables: [Sessions, SessionEvents, Players, Settings, SyncDeletions],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -64,10 +98,14 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+      await _createUidIndexes();
+    },
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(players);
       if (from < 3) {
@@ -85,6 +123,73 @@ class AppDatabase extends _$AppDatabase {
         );
       }
       if (from < 4) await m.createTable(settings);
+      if (from < 5) {
+        // Universal ids, for accounts (docs/adr/0008).
+        await m.addColumn(sessions, sessions.uid);
+        await m.addColumn(sessions, sessions.dirty);
+        if (from >= 2) {
+          await m.addColumn(players, players.uid);
+          await m.addColumn(players, players.dirty);
+        }
+        await m.createTable(syncDeletions);
+        await _giveUniversalIds();
+        await _createUidIndexes();
+      }
     },
   );
+
+  Future<void> _createUidIndexes() async {
+    await customStatement(
+      'CREATE UNIQUE INDEX IF NOT EXISTS sessions_uid ON sessions (uid)',
+    );
+    await customStatement(
+      'CREATE UNIQUE INDEX IF NOT EXISTS players_uid ON players (uid)',
+    );
+  }
+
+  /// Gives every session and player a UUID, and names each player in the
+  /// journals by theirs: the same player then has the same id on every
+  /// device of an account.
+  Future<void> _giveUniversalIds() async {
+    for (final session in await select(sessions).get()) {
+      await (update(sessions)..where((s) => s.id.equals(session.id))).write(
+        SessionsCompanion(uid: Value(newUuid())),
+      );
+    }
+    final ids = <String, String>{};
+    for (final player in await select(players).get()) {
+      final uid = newUuid();
+      ids['${player.id}'] = uid;
+      await (update(players)..where((p) => p.id.equals(player.id))).write(
+        PlayersCompanion(uid: Value(uid)),
+      );
+    }
+    await rewritePlayerIds(ids);
+  }
+
+  /// Renames the players keyed in [ids] in every stored journal; returns
+  /// the ids of the sessions whose journal changed.
+  Future<Set<int>> rewritePlayerIds(Map<String, String> ids) async {
+    final changed = <int>{};
+    if (ids.isEmpty) return changed;
+    final starts = await (select(
+      sessionEvents,
+    )..where((e) => e.type.equals(EventTypes.gameStarted))).get();
+    for (final row in starts) {
+      final event = decodeEvent(
+        row.type,
+        jsonDecode(row.payload) as Map<String, Object?>,
+      );
+      final payload = jsonEncode(
+        encodeEvent(withPlayerIds(event, ids)).payload,
+      );
+      if (payload == jsonEncode(encodeEvent(event).payload)) continue;
+      changed.add(row.sessionId);
+      await (update(sessionEvents)..where(
+            (e) => e.sessionId.equals(row.sessionId) & e.seq.equals(row.seq),
+          ))
+          .write(SessionEventsCompanion(payload: Value(payload)));
+    }
+    return changed;
+  }
 }

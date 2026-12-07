@@ -34,8 +34,30 @@ class $SessionsTable extends Sessions
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _uidMeta = const VerificationMeta('uid');
   @override
-  List<GeneratedColumn> get $columns => [id, createdAt];
+  late final GeneratedColumn<String> uid = GeneratedColumn<String>(
+    'uid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, createdAt, uid, dirty];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -57,6 +79,18 @@ class $SessionsTable extends Sessions
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('uid')) {
+      context.handle(
+        _uidMeta,
+        uid.isAcceptableOrUnknown(data['uid']!, _uidMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
     return context;
   }
 
@@ -74,6 +108,14 @@ class $SessionsTable extends Sessions
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      uid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}uid'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
     );
   }
 
@@ -86,17 +128,38 @@ class $SessionsTable extends Sessions
 class StoredSession extends DataClass implements Insertable<StoredSession> {
   final int id;
   final DateTime createdAt;
-  const StoredSession({required this.id, required this.createdAt});
+
+  /// The session's id on every device of an account. Every row has one;
+  /// the column is nullable only so that migration 5 could add it.
+  final String? uid;
+
+  /// Changed since it was last pushed to an account.
+  final bool dirty;
+  const StoredSession({
+    required this.id,
+    required this.createdAt,
+    this.uid,
+    required this.dirty,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || uid != null) {
+      map['uid'] = Variable<String>(uid);
+    }
+    map['dirty'] = Variable<bool>(dirty);
     return map;
   }
 
   SessionsCompanion toCompanion(bool nullToAbsent) {
-    return SessionsCompanion(id: Value(id), createdAt: Value(createdAt));
+    return SessionsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      uid: uid == null && nullToAbsent ? const Value.absent() : Value(uid),
+      dirty: Value(dirty),
+    );
   }
 
   factory StoredSession.fromJson(
@@ -107,6 +170,8 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
     return StoredSession(
       id: serializer.fromJson<int>(json['id']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      uid: serializer.fromJson<String?>(json['uid']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
     );
   }
   @override
@@ -115,15 +180,28 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'uid': serializer.toJson<String?>(uid),
+      'dirty': serializer.toJson<bool>(dirty),
     };
   }
 
-  StoredSession copyWith({int? id, DateTime? createdAt}) =>
-      StoredSession(id: id ?? this.id, createdAt: createdAt ?? this.createdAt);
+  StoredSession copyWith({
+    int? id,
+    DateTime? createdAt,
+    Value<String?> uid = const Value.absent(),
+    bool? dirty,
+  }) => StoredSession(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    uid: uid.present ? uid.value : this.uid,
+    dirty: dirty ?? this.dirty,
+  );
   StoredSession copyWithCompanion(SessionsCompanion data) {
     return StoredSession(
       id: data.id.present ? data.id.value : this.id,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      uid: data.uid.present ? data.uid.value : this.uid,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
     );
   }
 
@@ -131,46 +209,67 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
   String toString() {
     return (StringBuffer('StoredSession(')
           ..write('id: $id, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('uid: $uid, ')
+          ..write('dirty: $dirty')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, createdAt);
+  int get hashCode => Object.hash(id, createdAt, uid, dirty);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is StoredSession &&
           other.id == this.id &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.uid == this.uid &&
+          other.dirty == this.dirty);
 }
 
 class SessionsCompanion extends UpdateCompanion<StoredSession> {
   final Value<int> id;
   final Value<DateTime> createdAt;
+  final Value<String?> uid;
+  final Value<bool> dirty;
   const SessionsCompanion({
     this.id = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.uid = const Value.absent(),
+    this.dirty = const Value.absent(),
   });
   SessionsCompanion.insert({
     this.id = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.uid = const Value.absent(),
+    this.dirty = const Value.absent(),
   });
   static Insertable<StoredSession> custom({
     Expression<int>? id,
     Expression<DateTime>? createdAt,
+    Expression<String>? uid,
+    Expression<bool>? dirty,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (createdAt != null) 'created_at': createdAt,
+      if (uid != null) 'uid': uid,
+      if (dirty != null) 'dirty': dirty,
     });
   }
 
-  SessionsCompanion copyWith({Value<int>? id, Value<DateTime>? createdAt}) {
+  SessionsCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? createdAt,
+    Value<String?>? uid,
+    Value<bool>? dirty,
+  }) {
     return SessionsCompanion(
       id: id ?? this.id,
       createdAt: createdAt ?? this.createdAt,
+      uid: uid ?? this.uid,
+      dirty: dirty ?? this.dirty,
     );
   }
 
@@ -183,6 +282,12 @@ class SessionsCompanion extends UpdateCompanion<StoredSession> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (uid.present) {
+      map['uid'] = Variable<String>(uid.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
     return map;
   }
 
@@ -190,7 +295,9 @@ class SessionsCompanion extends UpdateCompanion<StoredSession> {
   String toString() {
     return (StringBuffer('SessionsCompanion(')
           ..write('id: $id, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('uid: $uid, ')
+          ..write('dirty: $dirty')
           ..write(')'))
         .toString();
   }
@@ -624,8 +731,37 @@ class $PlayersTable extends Players
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _uidMeta = const VerificationMeta('uid');
   @override
-  List<GeneratedColumn> get $columns => [id, name, archived, hasPlayed];
+  late final GeneratedColumn<String> uid = GeneratedColumn<String>(
+    'uid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    archived,
+    hasPlayed,
+    uid,
+    dirty,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -661,6 +797,18 @@ class $PlayersTable extends Players
         hasPlayed.isAcceptableOrUnknown(data['has_played']!, _hasPlayedMeta),
       );
     }
+    if (data.containsKey('uid')) {
+      context.handle(
+        _uidMeta,
+        uid.isAcceptableOrUnknown(data['uid']!, _uidMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
     return context;
   }
 
@@ -686,6 +834,14 @@ class $PlayersTable extends Players
         DriftSqlType.bool,
         data['${effectivePrefix}has_played'],
       )!,
+      uid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}uid'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
     );
   }
 
@@ -700,11 +856,20 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
   final String name;
   final bool archived;
   final bool hasPlayed;
+
+  /// The player's id in journals and on every device of an account. Every
+  /// row has one; nullable only so that migration 5 could add it.
+  final String? uid;
+
+  /// Changed since it was last pushed to an account.
+  final bool dirty;
   const StoredPlayer({
     required this.id,
     required this.name,
     required this.archived,
     required this.hasPlayed,
+    this.uid,
+    required this.dirty,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -713,6 +878,10 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
     map['name'] = Variable<String>(name);
     map['archived'] = Variable<bool>(archived);
     map['has_played'] = Variable<bool>(hasPlayed);
+    if (!nullToAbsent || uid != null) {
+      map['uid'] = Variable<String>(uid);
+    }
+    map['dirty'] = Variable<bool>(dirty);
     return map;
   }
 
@@ -722,6 +891,8 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
       name: Value(name),
       archived: Value(archived),
       hasPlayed: Value(hasPlayed),
+      uid: uid == null && nullToAbsent ? const Value.absent() : Value(uid),
+      dirty: Value(dirty),
     );
   }
 
@@ -735,6 +906,8 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
       name: serializer.fromJson<String>(json['name']),
       archived: serializer.fromJson<bool>(json['archived']),
       hasPlayed: serializer.fromJson<bool>(json['hasPlayed']),
+      uid: serializer.fromJson<String?>(json['uid']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
     );
   }
   @override
@@ -745,6 +918,8 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
       'name': serializer.toJson<String>(name),
       'archived': serializer.toJson<bool>(archived),
       'hasPlayed': serializer.toJson<bool>(hasPlayed),
+      'uid': serializer.toJson<String?>(uid),
+      'dirty': serializer.toJson<bool>(dirty),
     };
   }
 
@@ -753,11 +928,15 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
     String? name,
     bool? archived,
     bool? hasPlayed,
+    Value<String?> uid = const Value.absent(),
+    bool? dirty,
   }) => StoredPlayer(
     id: id ?? this.id,
     name: name ?? this.name,
     archived: archived ?? this.archived,
     hasPlayed: hasPlayed ?? this.hasPlayed,
+    uid: uid.present ? uid.value : this.uid,
+    dirty: dirty ?? this.dirty,
   );
   StoredPlayer copyWithCompanion(PlayersCompanion data) {
     return StoredPlayer(
@@ -765,6 +944,8 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
       name: data.name.present ? data.name.value : this.name,
       archived: data.archived.present ? data.archived.value : this.archived,
       hasPlayed: data.hasPlayed.present ? data.hasPlayed.value : this.hasPlayed,
+      uid: data.uid.present ? data.uid.value : this.uid,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
     );
   }
 
@@ -774,13 +955,15 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('archived: $archived, ')
-          ..write('hasPlayed: $hasPlayed')
+          ..write('hasPlayed: $hasPlayed, ')
+          ..write('uid: $uid, ')
+          ..write('dirty: $dirty')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, archived, hasPlayed);
+  int get hashCode => Object.hash(id, name, archived, hasPlayed, uid, dirty);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -788,7 +971,9 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
           other.id == this.id &&
           other.name == this.name &&
           other.archived == this.archived &&
-          other.hasPlayed == this.hasPlayed);
+          other.hasPlayed == this.hasPlayed &&
+          other.uid == this.uid &&
+          other.dirty == this.dirty);
 }
 
 class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
@@ -796,29 +981,39 @@ class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
   final Value<String> name;
   final Value<bool> archived;
   final Value<bool> hasPlayed;
+  final Value<String?> uid;
+  final Value<bool> dirty;
   const PlayersCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.archived = const Value.absent(),
     this.hasPlayed = const Value.absent(),
+    this.uid = const Value.absent(),
+    this.dirty = const Value.absent(),
   });
   PlayersCompanion.insert({
     this.id = const Value.absent(),
     required String name,
     this.archived = const Value.absent(),
     this.hasPlayed = const Value.absent(),
+    this.uid = const Value.absent(),
+    this.dirty = const Value.absent(),
   }) : name = Value(name);
   static Insertable<StoredPlayer> custom({
     Expression<int>? id,
     Expression<String>? name,
     Expression<bool>? archived,
     Expression<bool>? hasPlayed,
+    Expression<String>? uid,
+    Expression<bool>? dirty,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (archived != null) 'archived': archived,
       if (hasPlayed != null) 'has_played': hasPlayed,
+      if (uid != null) 'uid': uid,
+      if (dirty != null) 'dirty': dirty,
     });
   }
 
@@ -827,12 +1022,16 @@ class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
     Value<String>? name,
     Value<bool>? archived,
     Value<bool>? hasPlayed,
+    Value<String?>? uid,
+    Value<bool>? dirty,
   }) {
     return PlayersCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       archived: archived ?? this.archived,
       hasPlayed: hasPlayed ?? this.hasPlayed,
+      uid: uid ?? this.uid,
+      dirty: dirty ?? this.dirty,
     );
   }
 
@@ -851,6 +1050,12 @@ class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
     if (hasPlayed.present) {
       map['has_played'] = Variable<bool>(hasPlayed.value);
     }
+    if (uid.present) {
+      map['uid'] = Variable<String>(uid.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
     return map;
   }
 
@@ -860,7 +1065,9 @@ class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('archived: $archived, ')
-          ..write('hasPlayed: $hasPlayed')
+          ..write('hasPlayed: $hasPlayed, ')
+          ..write('uid: $uid, ')
+          ..write('dirty: $dirty')
           ..write(')'))
         .toString();
   }
@@ -1074,6 +1281,216 @@ class SettingsCompanion extends UpdateCompanion<StoredSetting> {
   }
 }
 
+class $SyncDeletionsTable extends SyncDeletions
+    with TableInfo<$SyncDeletionsTable, StoredDeletion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncDeletionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _uidMeta = const VerificationMeta('uid');
+  @override
+  late final GeneratedColumn<String> uid = GeneratedColumn<String>(
+    'uid',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [uid, kind];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_deletions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StoredDeletion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('uid')) {
+      context.handle(
+        _uidMeta,
+        uid.isAcceptableOrUnknown(data['uid']!, _uidMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_uidMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {uid};
+  @override
+  StoredDeletion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StoredDeletion(
+      uid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}uid'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncDeletionsTable createAlias(String alias) {
+    return $SyncDeletionsTable(attachedDatabase, alias);
+  }
+}
+
+class StoredDeletion extends DataClass implements Insertable<StoredDeletion> {
+  final String uid;
+
+  /// `session` or `player`.
+  final String kind;
+  const StoredDeletion({required this.uid, required this.kind});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['uid'] = Variable<String>(uid);
+    map['kind'] = Variable<String>(kind);
+    return map;
+  }
+
+  SyncDeletionsCompanion toCompanion(bool nullToAbsent) {
+    return SyncDeletionsCompanion(uid: Value(uid), kind: Value(kind));
+  }
+
+  factory StoredDeletion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StoredDeletion(
+      uid: serializer.fromJson<String>(json['uid']),
+      kind: serializer.fromJson<String>(json['kind']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'uid': serializer.toJson<String>(uid),
+      'kind': serializer.toJson<String>(kind),
+    };
+  }
+
+  StoredDeletion copyWith({String? uid, String? kind}) =>
+      StoredDeletion(uid: uid ?? this.uid, kind: kind ?? this.kind);
+  StoredDeletion copyWithCompanion(SyncDeletionsCompanion data) {
+    return StoredDeletion(
+      uid: data.uid.present ? data.uid.value : this.uid,
+      kind: data.kind.present ? data.kind.value : this.kind,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoredDeletion(')
+          ..write('uid: $uid, ')
+          ..write('kind: $kind')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(uid, kind);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StoredDeletion &&
+          other.uid == this.uid &&
+          other.kind == this.kind);
+}
+
+class SyncDeletionsCompanion extends UpdateCompanion<StoredDeletion> {
+  final Value<String> uid;
+  final Value<String> kind;
+  final Value<int> rowid;
+  const SyncDeletionsCompanion({
+    this.uid = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncDeletionsCompanion.insert({
+    required String uid,
+    required String kind,
+    this.rowid = const Value.absent(),
+  }) : uid = Value(uid),
+       kind = Value(kind);
+  static Insertable<StoredDeletion> custom({
+    Expression<String>? uid,
+    Expression<String>? kind,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (uid != null) 'uid': uid,
+      if (kind != null) 'kind': kind,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncDeletionsCompanion copyWith({
+    Value<String>? uid,
+    Value<String>? kind,
+    Value<int>? rowid,
+  }) {
+    return SyncDeletionsCompanion(
+      uid: uid ?? this.uid,
+      kind: kind ?? this.kind,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (uid.present) {
+      map['uid'] = Variable<String>(uid.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncDeletionsCompanion(')
+          ..write('uid: $uid, ')
+          ..write('kind: $kind, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1081,6 +1498,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SessionEventsTable sessionEvents = $SessionEventsTable(this);
   late final $PlayersTable players = $PlayersTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $SyncDeletionsTable syncDeletions = $SyncDeletionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1090,16 +1508,21 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     sessionEvents,
     players,
     settings,
+    syncDeletions,
   ];
 }
 
 typedef $$SessionsTableCreateCompanionBuilder = SessionsCompanion Function({
   Value<int> id,
   Value<DateTime> createdAt,
+  Value<String?> uid,
+  Value<bool> dirty,
 });
 typedef $$SessionsTableUpdateCompanionBuilder = SessionsCompanion Function({
   Value<int> id,
   Value<DateTime> createdAt,
+  Value<String?> uid,
+  Value<bool> dirty,
 });
 
 final class $$SessionsTableReferences
@@ -1141,6 +1564,16 @@ class $$SessionsTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1188,6 +1621,16 @@ class $$SessionsTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SessionsTableAnnotationComposer
@@ -1204,6 +1647,12 @@ class $$SessionsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get uid =>
+      $composableBuilder(column: $table.uid, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
 
   Expression<T> sessionEventsRefs<T extends Object>(
     Expression<T> Function($$SessionEventsTableAnnotationComposer a) f,
@@ -1257,14 +1706,30 @@ class $$SessionsTableTableManager
               $$SessionsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$SessionsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-          }) => SessionsCompanion(id: id, createdAt: createdAt),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<DateTime> createdAt = const Value.absent(),
-          }) => SessionsCompanion.insert(id: id, createdAt: createdAt),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> uid = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+              }) => SessionsCompanion(
+                id: id,
+                createdAt: createdAt,
+                uid: uid,
+                dirty: dirty,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> uid = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+              }) => SessionsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                uid: uid,
+                dirty: dirty,
+              ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
@@ -1648,12 +2113,16 @@ typedef $$PlayersTableCreateCompanionBuilder = PlayersCompanion Function({
   required String name,
   Value<bool> archived,
   Value<bool> hasPlayed,
+  Value<String?> uid,
+  Value<bool> dirty,
 });
 typedef $$PlayersTableUpdateCompanionBuilder = PlayersCompanion Function({
   Value<int> id,
   Value<String> name,
   Value<bool> archived,
   Value<bool> hasPlayed,
+  Value<String?> uid,
+  Value<bool> dirty,
 });
 
 class $$PlayersTableFilterComposer
@@ -1682,6 +2151,16 @@ class $$PlayersTableFilterComposer
 
   ColumnFilters<bool> get hasPlayed => $composableBuilder(
     column: $table.hasPlayed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1714,6 +2193,16 @@ class $$PlayersTableOrderingComposer
     column: $table.hasPlayed,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PlayersTableAnnotationComposer
@@ -1736,6 +2225,12 @@ class $$PlayersTableAnnotationComposer
 
   GeneratedColumn<bool> get hasPlayed =>
       $composableBuilder(column: $table.hasPlayed, builder: (column) => column);
+
+  GeneratedColumn<String> get uid =>
+      $composableBuilder(column: $table.uid, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
 }
 
 class $$PlayersTableTableManager
@@ -1773,11 +2268,15 @@ class $$PlayersTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
                 Value<bool> hasPlayed = const Value.absent(),
+                Value<String?> uid = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
               }) => PlayersCompanion(
                 id: id,
                 name: name,
                 archived: archived,
                 hasPlayed: hasPlayed,
+                uid: uid,
+                dirty: dirty,
               ),
           createCompanionCallback:
               ({
@@ -1785,11 +2284,15 @@ class $$PlayersTableTableManager
                 required String name,
                 Value<bool> archived = const Value.absent(),
                 Value<bool> hasPlayed = const Value.absent(),
+                Value<String?> uid = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
               }) => PlayersCompanion.insert(
                 id: id,
                 name: name,
                 archived: archived,
                 hasPlayed: hasPlayed,
+                uid: uid,
+                dirty: dirty,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -1965,6 +2468,153 @@ typedef $$SettingsTableProcessedTableManager =
       StoredSetting,
       PrefetchHooks Function()
     >;
+typedef $$SyncDeletionsTableCreateCompanionBuilder =
+    SyncDeletionsCompanion Function({
+      required String uid,
+      required String kind,
+      Value<int> rowid,
+    });
+typedef $$SyncDeletionsTableUpdateCompanionBuilder =
+    SyncDeletionsCompanion Function({
+      Value<String> uid,
+      Value<String> kind,
+      Value<int> rowid,
+    });
+
+class $$SyncDeletionsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncDeletionsTable> {
+  $$SyncDeletionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncDeletionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncDeletionsTable> {
+  $$SyncDeletionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncDeletionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncDeletionsTable> {
+  $$SyncDeletionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get uid =>
+      $composableBuilder(column: $table.uid, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+}
+
+class $$SyncDeletionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncDeletionsTable,
+          StoredDeletion,
+          $$SyncDeletionsTableFilterComposer,
+          $$SyncDeletionsTableOrderingComposer,
+          $$SyncDeletionsTableAnnotationComposer,
+          $$SyncDeletionsTableCreateCompanionBuilder,
+          $$SyncDeletionsTableUpdateCompanionBuilder,
+          (
+            StoredDeletion,
+            BaseReferences<_$AppDatabase, $SyncDeletionsTable, StoredDeletion>,
+          ),
+          StoredDeletion,
+          PrefetchHooks Function()
+        > {
+  $$SyncDeletionsTableTableManager(_$AppDatabase db, $SyncDeletionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncDeletionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncDeletionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncDeletionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> uid = const Value.absent(),
+            Value<String> kind = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => SyncDeletionsCompanion(uid: uid, kind: kind, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String uid,
+                required String kind,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncDeletionsCompanion.insert(
+                uid: uid,
+                kind: kind,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncDeletionsTable, StoredDeletion>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SyncDeletionsTable,
+                    StoredDeletion
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncDeletionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncDeletionsTable,
+      StoredDeletion,
+      $$SyncDeletionsTableFilterComposer,
+      $$SyncDeletionsTableOrderingComposer,
+      $$SyncDeletionsTableAnnotationComposer,
+      $$SyncDeletionsTableCreateCompanionBuilder,
+      $$SyncDeletionsTableUpdateCompanionBuilder,
+      (
+        StoredDeletion,
+        BaseReferences<_$AppDatabase, $SyncDeletionsTable, StoredDeletion>,
+      ),
+      StoredDeletion,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1977,4 +2627,6 @@ class $AppDatabaseManager {
       $$PlayersTableTableManager(_db, _db.players);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$SyncDeletionsTableTableManager get syncDeletions =>
+      $$SyncDeletionsTableTableManager(_db, _db.syncDeletions);
 }
