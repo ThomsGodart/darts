@@ -117,7 +117,7 @@ class Session {
   /// Submits a visit by its total. When it brings the remaining score to
   /// exactly 0, [dartsAtCheckout] must say how many darts it took (one of
   /// [X01Game.checkoutDartOptions]); otherwise it must be omitted. Only
-  /// X01 and Count-Up games take totals. [dartsAtDouble] optionally says
+  /// games whose config [GameConfig.takesTotals] take them. [dartsAtDouble] says
   /// how many darts of an X01 visit were thrown at a finish.
   /// [missedFinish] says the total equals the remaining score but its last
   /// dart was not one the out rule finishes on: the visit busts.
@@ -131,7 +131,9 @@ class Session {
     if (current == null || current.isFinished || _state.isEnded) {
       return _notInProgress(current);
     }
-    if (current is CountUpGame) {
+    if (current is CountUpGame ||
+        current is HitAndBeatGame ||
+        current is PowersOfTwoGame) {
       if (current.dartsInVisit.isNotEmpty) {
         return const Rejected('This visit is being entered dart by dart');
       }
@@ -204,7 +206,7 @@ class Session {
     if (game == null || game.isFinished || _state.isEnded) {
       return _notInProgress(game);
     }
-    if (game is KillerGame && game.phase != KillerPhase.playing) {
+    if (_assigning(game)) {
       return const Rejected('Assign numbers before throwing');
     }
     if (!dart.isValid) return Rejected('No such dart: $dart');
@@ -219,28 +221,43 @@ class Session {
     if (game == null || game.isFinished || _state.isEnded) {
       return _notInProgress(game);
     }
-    if (game is KillerGame && game.phase != KillerPhase.playing) {
+    if (_assigning(game)) {
       return const Rejected('Assign numbers before throwing');
     }
     return _record(const VisitEnded());
   }
 
-  /// Claims [sector] (1–20) for the active player during Killer attribution.
+  /// Whether [game] waits for its players to claim their numbers.
+  static bool _assigning(Game game) => switch (game) {
+    KillerGame(:final phase) => phase != KillerPhase.playing,
+    CombatGame(:final phase) => phase != CombatPhase.playing,
+    _ => false,
+  };
+
+  /// Claims [sector] (1–20) for the active player while Killer or Combat
+  /// players claim their numbers.
   CommandResult assignNumber(int sector) {
     final game = _state.game;
     if (game == null || game.isFinished || _state.isEnded) {
       return _notInProgress(game);
     }
-    if (game is! KillerGame) {
-      return const Rejected('Only Killer assigns numbers');
-    }
-    if (game.phase != KillerPhase.assigning) {
-      return const Rejected('Numbers are already assigned');
+    final Set<int> taken;
+    switch (game) {
+      case KillerGame(:final phase, :final takenNumbers)
+          when phase == KillerPhase.assigning:
+        taken = takenNumbers;
+      case CombatGame(:final phase, :final takenNumbers)
+          when phase == CombatPhase.assigning:
+        taken = takenNumbers;
+      case KillerGame() || CombatGame():
+        return const Rejected('Numbers are already assigned');
+      default:
+        return const Rejected('Only Killer and Combat assign numbers');
     }
     if (sector < 1 || sector > 20) {
       return Rejected('No such sector: $sector');
     }
-    if (game.takenNumbers.contains(sector)) {
+    if (taken.contains(sector)) {
       return const Rejected('That number is already taken');
     }
     return _record(NumberAssigned(sector));

@@ -559,6 +559,42 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
               ],
               BaseballConfig() => [],
+              HitAndBeatConfig(:final lives) => [
+                _choice<int>(
+                  options: HitAndBeatConfig.livesOptions,
+                  selected: lives,
+                  label: (lives) => '$lives vies',
+                  onSelected: (lives) =>
+                      setup.config = HitAndBeatConfig(lives: lives),
+                ),
+              ],
+              PowersOfTwoConfig(:final start) => [
+                _choice<int>(
+                  options: PowersOfTwoConfig.startOptions,
+                  selected: start,
+                  label: (start) => '$start',
+                  onSelected: (start) =>
+                      setup.config = PowersOfTwoConfig(start: start),
+                ),
+              ],
+              BeerTapConfig(:final rounds) => [
+                _choice<int>(
+                  options: BeerTapConfig.roundsOptions,
+                  selected: rounds,
+                  label: (rounds) => '$rounds manches',
+                  onSelected: (rounds) =>
+                      setup.config = BeerTapConfig(rounds: rounds),
+                ),
+              ],
+              CombatConfig(:final lives) => [
+                _choice<int>(
+                  options: CombatConfig.livesOptions,
+                  selected: lives,
+                  label: (lives) => '$lives vies',
+                  onSelected: (lives) =>
+                      setup.config = CombatConfig(lives: lives),
+                ),
+              ],
             },
             if (_problemText(setup) case final text?)
               Padding(
@@ -740,3 +776,19 @@ Future<void> _showRules(BuildContext context, GameConfig config) {
     ),
   );
 }
+
+/// One choice among [options], as the setup offers a game's rules.
+Widget _choice<T>({
+  required List<T> options,
+  required T selected,
+  required String Function(T) label,
+  required ValueChanged<T> onSelected,
+}) => SegmentedButton<T>(
+  segments: [
+    for (final option in options)
+      ButtonSegment(value: option, label: Text(label(option))),
+  ],
+  selected: {selected},
+  showSelectedIcon: false,
+  onSelectionChanged: (s) => onSelected(s.single),
+);

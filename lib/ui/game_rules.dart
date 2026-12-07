@@ -171,4 +171,44 @@ List<String> gameRules(GameConfig config) => switch (config) {
         'suivant (10, puis 11…) jusqu’à ce que quelqu’un soit devant, au '
         'plus tard au $baseballLastInning.',
   ],
+  HitAndBeatConfig(:final lives) => [
+    'Il faut au moins 2 joueurs. Chacun commence avec $lives vies.',
+    'Le premier joueur lance 3 fléchettes : son total devient la cible.',
+    'Le suivant doit faire au moins autant. S’il y arrive, son total devient '
+        'la nouvelle cible pour le joueur d’après.',
+    'S’il fait moins, il perd une vie, et le joueur suivant fixe une '
+        'nouvelle cible avec son propre total.',
+    'Exemple : Ana fait 45, Bob doit faire 45 ou plus. Il fait 60 : Carla '
+        'doit faire 60 ou plus.',
+    'Un joueur sans vie est éliminé. Le dernier joueur qui a encore des vies '
+        'gagne.',
+  ],
+  PowersOfTwoConfig(:final start) => [
+    'Chaque joueur part de $start et doit descendre exactement à 0.',
+    'À son tour, il lance 3 fléchettes. Leur total n’est retiré que si c’est '
+        'une puissance de deux : 1, 2, 4, 8, 16, 32, 64 ou 128.',
+    'Exemple : 32 est retiré, 30 ne compte pas.',
+    'Un total plus grand que ce qui reste ne compte pas non plus.',
+    'Le premier à arriver exactement à 0 gagne.',
+  ],
+  BeerTapConfig(:final rounds) => [
+    'Chaque fléchette verse son score en millilitres dans un verre de '
+        '$beerGlass ml : un triple 20 verse 60 ml, le plein centre 50 ml.',
+    'Quand le verre atteint $beerGlass ml, c’est une bière, et on commence '
+        'un verre vide.',
+    'Ce qui dépasse le bord est renversé : il ne passe pas dans le verre '
+        'suivant. Exemple : à 480 ml, un triple 20 donne une bière et '
+        'renverse 40 ml.',
+    'On joue $rounds manches de 3 fléchettes.',
+    'Après la dernière manche, le plus de bières gagne. À égalité, le verre '
+        'le plus plein l’emporte.',
+  ],
+  CombatConfig(:final lives) => [
+    'Il faut au moins 2 joueurs. Chacun choisit un numéro de 1 à 20, '
+        'différent des autres, et commence avec $lives vies.',
+    'Toucher le numéro d’un adversaire lui enlève des vies : 1 pour un '
+        'simple, 2 pour un double, 3 pour un triple.',
+    'Toucher son propre numéro redonne autant de vies, sans dépasser $lives.',
+    'Un joueur sans vie est éliminé. Le dernier debout gagne.',
+  ],
 };

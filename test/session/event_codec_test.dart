@@ -52,6 +52,10 @@ void main() {
       Bobs27Config(),
       CountUpConfig(rounds: 10),
       BaseballConfig(),
+      HitAndBeatConfig(lives: 5),
+      PowersOfTwoConfig(start: 255),
+      BeerTapConfig(rounds: 15),
+      CombatConfig(lives: 10),
     ];
     expect({for (final c in configs) c.kind}, GameKind.values.toSet());
     for (final config in configs) {

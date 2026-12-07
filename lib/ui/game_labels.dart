@@ -34,6 +34,10 @@ String configLabel(GameConfig config) => switch (config) {
   Bobs27Config() => 'Bob’s 27',
   CountUpConfig(:final rounds) => 'Count-Up $rounds manches',
   BaseballConfig() => 'Baseball',
+  HitAndBeatConfig(:final lives) => 'Hit and Beat ${lives}v',
+  PowersOfTwoConfig(:final start) => 'Puissances de deux $start',
+  BeerTapConfig(:final rounds) => 'Tireuse à bière $rounds manches',
+  CombatConfig(:final lives) => 'Combat ${lives}v',
 };
 
 /// "X01", "Cricket", …: the game as the setup offers it.
@@ -48,6 +52,10 @@ String kindLabel(GameKind kind) => switch (kind) {
   GameKind.bobs27 => 'Bob’s 27',
   GameKind.countUp => 'Count-Up',
   GameKind.baseball => 'Baseball',
+  GameKind.hitAndBeat => 'Hit and Beat',
+  GameKind.powersOfTwo => 'Puissances de deux',
+  GameKind.beerTap => 'Tireuse à bière',
+  GameKind.combat => 'Combat',
 };
 
 /// "Ana 2 · Bob 1": the legs each of [players] won in the match; with

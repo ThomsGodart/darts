@@ -82,6 +82,52 @@ StatsTable gameStats(Game game) => switch (game) {
       for (final score in scores) (score.player, ['${score.runs}']),
     ],
   ),
+  HitAndBeatGame(:final scores) => (
+    headings: const ['vies', 'max', 'ratées'],
+    rows: [
+      for (final score in scores)
+        (
+          score.player,
+          [
+            score.isOut ? 'OUT' : '${score.lives}',
+            '${score.bestVisit}',
+            '${score.targetsMissed}',
+          ],
+        ),
+    ],
+  ),
+  PowersOfTwoGame(:final scores) => (
+    headings: const ['reste', 'tours comptés'],
+    rows: [
+      for (final score in scores)
+        (score.player, ['${score.remaining}', '${score.countedVisits}']),
+    ],
+  ),
+  BeerTapGame(:final scores) => (
+    headings: const ['bières', 'verre', 'renversé'],
+    rows: [
+      for (final score in scores)
+        (
+          score.player,
+          ['${score.beers}', '${score.glass} ml', '${score.spilled} ml'],
+        ),
+    ],
+  ),
+  CombatGame(:final scores) => (
+    headings: const ['n°', 'vies', 'dégâts', 'soins'],
+    rows: [
+      for (final score in scores)
+        (
+          score.player,
+          [
+            '${score.number ?? '–'}',
+            score.isOut ? 'OUT' : '${score.lives}',
+            '${score.damageDealt}',
+            '${score.healed}',
+          ],
+        ),
+    ],
+  ),
 };
 
 /// "3", or "OUT" once the player has no life left.
@@ -141,7 +187,7 @@ StatsTable gameOverStats(SessionState session) {
 /// How long a finished game took, in what its players count: "5 volées ·
 /// 13 fléchettes" for the winner of an X01, "12 rounds" of Cricket, "8
 /// manches" of a game by rounds. Null while the game is unfinished, and
-/// for Killer, where players drop out along the way.
+/// for the games where players drop out along the way.
 String? gameLengthLabel(Game game) {
   final winner = game.winner;
   if (winner == null) return null;
@@ -152,7 +198,7 @@ String? gameLengthLabel(Game game) {
       count(game.scoreOf(winner).dartsThrown, 'fléchette', 'fléchettes'),
     ].join(' · '),
     CricketGame() => count(game.round, 'round', 'rounds'),
-    KillerGame() => null,
+    KillerGame() || HitAndBeatGame() || CombatGame() => null,
     _ => count(
       (game.visitsPlayed / game.players.length).ceil(),
       'manche',

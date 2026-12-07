@@ -58,12 +58,21 @@ class BotDriver {
             visit.score,
             dartsAtCheckout: visit.dartsAtCheckout,
           );
-        case CountUpGame():
+        case CountUpGame() || HitAndBeatGame():
           _controller.submitVisitTotal(
             botCountUpVisit(now.thrower.botAverage!, _random),
           );
+        case PowersOfTwoGame():
+          _controller.submitVisitTotal(
+            botPowersOfTwoVisit(
+              now.thrower.botAverage!,
+              now.activeScore.remaining,
+              _random,
+            ),
+          );
         default:
-          // The setup only lets a virtual opponent into these two games.
+          // The setup only lets a virtual opponent into the games that
+          // take totals.
           break;
       }
     });

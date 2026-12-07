@@ -27,6 +27,8 @@ SessionState applyEvent(SessionState state, SessionEvent event) {
           isBust: isBust,
         ),
         final CountUpGame game => _countUpCompleteVisit(game, score),
+        final HitAndBeatGame game => _hitAndBeatVisit(game, score),
+        final PowersOfTwoGame game => _powersOfTwoVisit(game, score),
         _ => throw const FormatException(
           'A visit total in a game entered dart by dart',
         ),
@@ -38,6 +40,7 @@ SessionState applyEvent(SessionState state, SessionEvent event) {
     NumberAssigned(:final sector) => state.replaceCurrentGame(
       switch (state.game) {
         final KillerGame game => _assignNumber(game, sector),
+        final CombatGame game => _assignCombatNumber(game, sector),
         _ => throw const FormatException('A number outside a Killer game'),
       },
     ),
@@ -116,6 +119,35 @@ Game _newGame(List<Player> players, GameConfig config) => switch (config) {
     scores: [for (final player in players) BaseballScore(player: player)],
     activeIndex: 0,
   ),
+  HitAndBeatConfig() => HitAndBeatGame(
+    config: config,
+    scores: [
+      for (final player in players)
+        HitAndBeatScore(player: player, lives: config.lives),
+    ],
+    activeIndex: 0,
+  ),
+  PowersOfTwoConfig() => PowersOfTwoGame(
+    config: config,
+    scores: [
+      for (final player in players)
+        PowersOfTwoScore(player: player, remaining: config.start),
+    ],
+    activeIndex: 0,
+  ),
+  BeerTapConfig() => BeerTapGame(
+    config: config,
+    scores: [for (final player in players) BeerTapScore(player: player)],
+    activeIndex: 0,
+  ),
+  CombatConfig() => CombatGame(
+    config: config,
+    scores: [
+      for (final player in players)
+        CombatScore(player: player, lives: config.lives),
+    ],
+    activeIndex: 0,
+  ),
 };
 
 /// Adds [dart] to the active player's visit. A visit that has had its
@@ -145,6 +177,23 @@ Game _addDart(Game game, Dart dart) => switch (game) {
   Bobs27Game() => _bobs27Dart(game, dart),
   CountUpGame() => _countUpDart(game, dart),
   BaseballGame() => _baseballDart(game, dart),
+  HitAndBeatGame() => HitAndBeatGame(
+    config: game.config,
+    scores: game.scores,
+    activeIndex: game.activeIndex,
+    target: game.target,
+    visitsPlayed: game.visitsPlayed,
+    dartsInVisit: List.unmodifiable([...game.dartsInVisit, dart]),
+  ),
+  PowersOfTwoGame() => PowersOfTwoGame(
+    config: game.config,
+    scores: game.scores,
+    activeIndex: game.activeIndex,
+    visitsPlayed: game.visitsPlayed,
+    dartsInVisit: List.unmodifiable([...game.dartsInVisit, dart]),
+  ),
+  BeerTapGame() => _beerTapDart(game, dart),
+  CombatGame() => _combatDart(game, dart),
 };
 
 /// Ends the visit and passes the turn. In Golf the last dart thrown
@@ -166,6 +215,10 @@ Game _visitEnded(Game game) => switch (game) {
     game.dartsInVisit.fold(0, (sum, d) => sum + d.score),
   ),
   BaseballGame() => _baseballEndVisit(game),
+  HitAndBeatGame() => _hitAndBeatVisit(game, game.liveTotal),
+  PowersOfTwoGame() => _powersOfTwoVisit(game, game.liveTotal),
+  BeerTapGame() => _beerTapEndVisit(game),
+  CombatGame() => _combatCompleteVisit(game),
 };
 
 // Each game below is rebuilt through its `_next`: the visit is over unless
@@ -824,3 +877,201 @@ BaseballGame _baseballEndVisit(BaseballGame game) {
     visitsPlayed: game.visitsPlayed + 1,
   );
 }
+
+/// The index of whoever throws after [from] among the players [isIn]
+/// keeps; null when nobody else is.
+int? _nextIn(int from, int count, bool Function(int index) isIn) {
+  for (var step = 1; step < count; step++) {
+    final i = (from + step) % count;
+    if (isIn(i)) return i;
+  }
+  return null;
+}
+
+/// A visit of [total] sets the target when there is none, and must reach
+/// it otherwise: falling short costs a life and leaves the next player to
+/// set a fresh one.
+HitAndBeatGame _hitAndBeatVisit(HitAndBeatGame game, int total) {
+  final before = game.activeScore;
+  final target = game.target;
+  final missed = target != null && total < target;
+  final scores = [...game.scores];
+  scores[game.activeIndex] = HitAndBeatScore(
+    player: before.player,
+    lives: before.lives - (missed ? 1 : 0),
+    bestVisit: total > before.bestVisit ? total : before.bestVisit,
+    targetsMissed: before.targetsMissed + (missed ? 1 : 0),
+  );
+  final next = _nextIn(
+    game.activeIndex,
+    scores.length,
+    (i) => !scores[i].isOut,
+  );
+  final standing = [
+    for (final s in scores)
+      if (!s.isOut) s,
+  ];
+  if (standing.length == 1) {
+    return HitAndBeatGame(
+      config: game.config,
+      scores: List.unmodifiable(scores),
+      activeIndex: game.activeIndex,
+      visitsPlayed: game.visitsPlayed + 1,
+      winner: standing.single.player,
+    );
+  }
+  return HitAndBeatGame(
+    config: game.config,
+    scores: List.unmodifiable(scores),
+    activeIndex: next!,
+    target: missed ? null : total,
+    visitsPlayed: game.visitsPlayed + 1,
+  );
+}
+
+/// A visit whose total is a power of two no greater than what is left
+/// comes off it; reaching zero wins.
+PowersOfTwoGame _powersOfTwoVisit(PowersOfTwoGame game, int total) {
+  final before = game.activeScore;
+  final counts = PowersOfTwoGame.counts(total, before.remaining);
+  final scores = [...game.scores];
+  scores[game.activeIndex] = PowersOfTwoScore(
+    player: before.player,
+    remaining: before.remaining - (counts ? total : 0),
+    countedVisits: before.countedVisits + (counts ? 1 : 0),
+  );
+  final won = scores[game.activeIndex].remaining == 0;
+  return PowersOfTwoGame(
+    config: game.config,
+    scores: List.unmodifiable(scores),
+    activeIndex: won ? game.activeIndex : game.nextIndex,
+    visitsPlayed: game.visitsPlayed + 1,
+    winner: won ? before.player : null,
+  );
+}
+
+/// Each Beer tap dart pours at once.
+BeerTapGame _beerTapDart(BeerTapGame game, Dart dart) {
+  final scores = [...game.scores];
+  scores[game.activeIndex] = game.activeScore.pour(dart);
+  return BeerTapGame(
+    config: game.config,
+    scores: List.unmodifiable(scores),
+    activeIndex: game.activeIndex,
+    roundIndex: game.roundIndex,
+    visitsPlayed: game.visitsPlayed,
+    dartsInVisit: List.unmodifiable([...game.dartsInVisit, dart]),
+  );
+}
+
+/// Passes the turn; after the last round, the most beers win, then the
+/// fullest glass.
+BeerTapGame _beerTapEndVisit(BeerTapGame game) {
+  final scores = game.scores;
+  final roundIsOver = game.nextIndex == 0;
+  if (roundIsOver && game.round >= game.config.rounds) {
+    return BeerTapGame(
+      config: game.config,
+      scores: scores,
+      activeIndex: game.activeIndex,
+      roundIndex: game.roundIndex,
+      visitsPlayed: game.visitsPlayed + 1,
+      winner: _firstBest(
+        scores,
+        (a, b) =>
+            a.beers > b.beers || (a.beers == b.beers && a.glass > b.glass),
+      ).player,
+    );
+  }
+  return BeerTapGame(
+    config: game.config,
+    scores: scores,
+    activeIndex: game.nextIndex,
+    roundIndex: game.roundIndex + (roundIsOver ? 1 : 0),
+    visitsPlayed: game.visitsPlayed + 1,
+  );
+}
+
+CombatGame _assignCombatNumber(CombatGame game, int sector) {
+  if (game.phase != CombatPhase.assigning) {
+    throw const FormatException('Numbers are only assigned while assigning');
+  }
+  if (game.takenNumbers.contains(sector)) {
+    throw const FormatException('That number is already taken');
+  }
+  final scores = [...game.scores];
+  scores[game.activeIndex] = game.activeScore.copyWith(number: sector);
+  final nextUnassigned = scores.indexWhere((s) => !s.hasNumber);
+  return CombatGame(
+    config: game.config,
+    scores: List.unmodifiable(scores),
+    activeIndex: nextUnassigned == -1 ? 0 : nextUnassigned,
+    phase: nextUnassigned == -1 ? CombatPhase.playing : CombatPhase.assigning,
+  );
+}
+
+/// A Combat dart on someone's number takes their lives at once, or heals
+/// on the thrower's own; the game ends as soon as one player stands.
+CombatGame _combatDart(CombatGame game, Dart dart) {
+  if (game.phase != CombatPhase.playing) {
+    throw const FormatException('Darts are only thrown while playing');
+  }
+  final darts = [...game.dartsInVisit, dart];
+  final scores = [...game.scores];
+  final hit = dart.sector >= 1 && dart.sector <= lastSector
+      ? scores.indexWhere((s) => s.number == dart.sector && !s.isOut)
+      : -1;
+  if (hit == game.activeIndex) {
+    final me = scores[hit];
+    final lives = (me.lives + dart.multiplier).clamp(0, game.config.lives);
+    scores[hit] = me.copyWith(
+      lives: lives,
+      healed: me.healed + lives - me.lives,
+    );
+  } else if (hit != -1) {
+    final target = scores[hit];
+    final damage = dart.multiplier.clamp(0, target.lives);
+    scores[hit] = target.copyWith(lives: target.lives - damage);
+    final me = scores[game.activeIndex];
+    scores[game.activeIndex] = me.copyWith(
+      damageDealt: me.damageDealt + damage,
+    );
+  }
+  final standing = [
+    for (final (i, s) in scores.indexed)
+      if (!s.isOut) i,
+  ];
+  if (standing.length == 1) {
+    return CombatGame(
+      config: game.config,
+      scores: List.unmodifiable(scores),
+      activeIndex: standing.single,
+      phase: CombatPhase.finished,
+      visitsPlayed: game.visitsPlayed + 1,
+      winner: scores[standing.single].player,
+    );
+  }
+  return CombatGame(
+    config: game.config,
+    scores: List.unmodifiable(scores),
+    activeIndex: game.activeIndex,
+    phase: game.phase,
+    visitsPlayed: game.visitsPlayed,
+    dartsInVisit: List.unmodifiable(darts),
+  );
+}
+
+/// Passes the turn to the next player still standing.
+CombatGame _combatCompleteVisit(CombatGame game) => CombatGame(
+  config: game.config,
+  scores: game.scores,
+  activeIndex:
+      _nextIn(
+        game.activeIndex,
+        game.scores.length,
+        (i) => !game.scores[i].isOut,
+      ) ??
+      game.activeIndex,
+  phase: game.phase,
+  visitsPlayed: game.visitsPlayed + 1,
+);

@@ -969,3 +969,307 @@ final class BaseballGame extends Game {
   BaseballScore scoreOf(Player player) =>
       scores.firstWhere((s) => s.player.id == player.id);
 }
+
+/// One player's side of a Hit and Beat game.
+class HitAndBeatScore {
+  const HitAndBeatScore({
+    required this.player,
+    required this.lives,
+    this.bestVisit = 0,
+    this.targetsMissed = 0,
+  });
+
+  final Player player;
+  final int lives;
+
+  /// Their highest visit total.
+  final int bestVisit;
+
+  /// Visits that fell short of the target, each a life lost.
+  final int targetsMissed;
+
+  bool get isOut => lives <= 0;
+}
+
+/// A Hit and Beat game: each visit must reach the total of the one before,
+/// and becomes the next target; falling short costs a life, and the next
+/// player sets a fresh target. The last player with lives wins.
+final class HitAndBeatGame extends Game {
+  const HitAndBeatGame({
+    required this.config,
+    required this.scores,
+    required this.activeIndex,
+    this.target,
+    this.visitsPlayed = 0,
+    this.dartsInVisit = const [],
+    this.winner,
+  });
+
+  @override
+  final HitAndBeatConfig config;
+
+  /// One entry per player, in throwing order.
+  final List<HitAndBeatScore> scores;
+  @override
+  final int activeIndex;
+
+  /// What the active player must reach; null when they set it.
+  final int? target;
+  @override
+  final int visitsPlayed;
+  @override
+  final List<Dart> dartsInVisit;
+  @override
+  final Player? winner;
+
+  @override
+  List<Player> get players => [for (final s in scores) s.player];
+
+  HitAndBeatScore get activeScore => scores[activeIndex];
+
+  /// The active player's visit so far, darts entered one by one.
+  int get liveTotal => dartsInVisit.fold(0, (sum, d) => sum + d.score);
+
+  /// Matched by id: a player renamed between games stays one player.
+  HitAndBeatScore scoreOf(Player player) =>
+      scores.firstWhere((s) => s.player.id == player.id);
+}
+
+/// Whether [n] is 1, 2, 4, 8…
+bool isPowerOfTwo(int n) => n > 0 && n & (n - 1) == 0;
+
+/// One player's side of a Powers of Two game.
+class PowersOfTwoScore {
+  const PowersOfTwoScore({
+    required this.player,
+    required this.remaining,
+    this.countedVisits = 0,
+  });
+
+  final Player player;
+
+  /// What is left to bring down to zero.
+  final int remaining;
+
+  /// Visits whose total was a power of two that fitted.
+  final int countedVisits;
+}
+
+/// A Powers of Two game: everyone counts down from the target, a visit
+/// only counting when its total is a power of two no greater than what is
+/// left. The first to reach exactly zero wins.
+final class PowersOfTwoGame extends Game {
+  const PowersOfTwoGame({
+    required this.config,
+    required this.scores,
+    required this.activeIndex,
+    this.visitsPlayed = 0,
+    this.dartsInVisit = const [],
+    this.winner,
+  });
+
+  @override
+  final PowersOfTwoConfig config;
+
+  /// One entry per player, in throwing order.
+  final List<PowersOfTwoScore> scores;
+  @override
+  final int activeIndex;
+  @override
+  final int visitsPlayed;
+  @override
+  final List<Dart> dartsInVisit;
+  @override
+  final Player? winner;
+
+  @override
+  List<Player> get players => [for (final s in scores) s.player];
+
+  PowersOfTwoScore get activeScore => scores[activeIndex];
+
+  /// The active player's visit so far, darts entered one by one.
+  int get liveTotal => dartsInVisit.fold(0, (sum, d) => sum + d.score);
+
+  /// Whether a visit of [total] would come off [remaining].
+  static bool counts(int total, int remaining) =>
+      isPowerOfTwo(total) && total <= remaining;
+
+  /// Matched by id: a player renamed between games stays one player.
+  PowersOfTwoScore scoreOf(Player player) =>
+      scores.firstWhere((s) => s.player.id == player.id);
+}
+
+/// One player's side of a Beer tap game.
+class BeerTapScore {
+  const BeerTapScore({
+    required this.player,
+    this.beers = 0,
+    this.glass = 0,
+    this.spilled = 0,
+  });
+
+  final Player player;
+
+  /// Glasses filled to the brim.
+  final int beers;
+
+  /// What is in the glass being filled, in ml.
+  final int glass;
+
+  /// What went over the brim, in ml.
+  final int spilled;
+
+  /// This score after [dart] poured its points in ml.
+  BeerTapScore pour(Dart dart) {
+    final level = glass + dart.score;
+    if (level < beerGlass) {
+      return BeerTapScore(
+        player: player,
+        beers: beers,
+        glass: level,
+        spilled: spilled,
+      );
+    }
+    return BeerTapScore(
+      player: player,
+      beers: beers + 1,
+      spilled: spilled + level - beerGlass,
+    );
+  }
+}
+
+/// A Beer tap game: each dart pours its score in ml into a 500 ml glass.
+/// A full glass is a beer; what goes over the brim is spilled. The most
+/// beers after the last round win, then the fullest glass.
+final class BeerTapGame extends Game {
+  const BeerTapGame({
+    required this.config,
+    required this.scores,
+    required this.activeIndex,
+    this.roundIndex = 0,
+    this.visitsPlayed = 0,
+    this.dartsInVisit = const [],
+    this.winner,
+  });
+
+  @override
+  final BeerTapConfig config;
+
+  /// One entry per player, in throwing order; the active one's counts
+  /// the darts already thrown.
+  final List<BeerTapScore> scores;
+  @override
+  final int activeIndex;
+
+  /// Rounds already thrown by everyone.
+  final int roundIndex;
+  @override
+  final int visitsPlayed;
+  @override
+  final List<Dart> dartsInVisit;
+  @override
+  final Player? winner;
+
+  @override
+  List<Player> get players => [for (final s in scores) s.player];
+
+  /// The round being thrown, from 1.
+  int get round => roundIndex + 1;
+
+  BeerTapScore get activeScore => scores[activeIndex];
+
+  /// Matched by id: a player renamed between games stays one player.
+  BeerTapScore scoreOf(Player player) =>
+      scores.firstWhere((s) => s.player.id == player.id);
+}
+
+/// Where Combat sits in its life cycle.
+enum CombatPhase { assigning, playing, finished }
+
+/// One player's side of a Combat game.
+class CombatScore {
+  const CombatScore({
+    required this.player,
+    required this.lives,
+    this.number,
+    this.damageDealt = 0,
+    this.healed = 0,
+  });
+
+  final Player player;
+
+  /// Claimed sector 1–20; null until assigned.
+  final int? number;
+  final int lives;
+
+  /// Lives they took from the others.
+  final int damageDealt;
+
+  /// Lives they won back on their own number.
+  final int healed;
+
+  bool get isOut => lives <= 0;
+
+  bool get hasNumber => number != null;
+
+  CombatScore copyWith({
+    int? number,
+    int? lives,
+    int? damageDealt,
+    int? healed,
+  }) => CombatScore(
+    player: player,
+    number: number ?? this.number,
+    lives: lives ?? this.lives,
+    damageDealt: damageDealt ?? this.damageDealt,
+    healed: healed ?? this.healed,
+  );
+}
+
+/// A Combat game: everyone claims a number, then a hit on another's
+/// number takes them 1, 2 or 3 lives, and a hit on your own heals as
+/// much, up to the starting lives. The last player standing wins.
+final class CombatGame extends Game {
+  const CombatGame({
+    required this.config,
+    required this.scores,
+    required this.activeIndex,
+    this.phase = CombatPhase.assigning,
+    this.visitsPlayed = 0,
+    this.dartsInVisit = const [],
+    this.winner,
+  });
+
+  @override
+  final CombatConfig config;
+
+  /// One entry per player, in throwing order.
+  final List<CombatScore> scores;
+  @override
+  final int activeIndex;
+  final CombatPhase phase;
+  @override
+  final int visitsPlayed;
+  @override
+  final List<Dart> dartsInVisit;
+  @override
+  final Player? winner;
+
+  @override
+  List<Player> get players => [for (final s in scores) s.player];
+
+  @override
+  bool get isFinished => phase == CombatPhase.finished || winner != null;
+
+  CombatScore get activeScore => scores[activeIndex];
+
+  /// Matched by id: a player renamed between games stays one player.
+  CombatScore scoreOf(Player player) =>
+      scores.firstWhere((s) => s.player.id == player.id);
+
+  /// Numbers already claimed.
+  Set<int> get takenNumbers => {
+    for (final s in scores)
+      if (s.number != null) s.number!,
+  };
+}

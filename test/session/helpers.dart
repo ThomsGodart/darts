@@ -55,6 +55,21 @@ List<Object?> scoreboardOf(Session session) {
       AroundTheClockGame(:final scores) => [
         for (final s in scores) (s.player, s.hits),
       ],
+      HitAndBeatGame(:final scores, :final target) => [
+        target,
+        for (final s in scores) (s.player, s.lives, s.bestVisit),
+      ],
+      PowersOfTwoGame(:final scores) => [
+        for (final s in scores) (s.player, s.remaining),
+      ],
+      BeerTapGame(:final scores, :final roundIndex) => [
+        roundIndex,
+        for (final s in scores) (s.player, s.beers, s.glass, s.spilled),
+      ],
+      CombatGame(:final scores, :final phase) => [
+        phase,
+        for (final s in scores) (s.player, s.number, s.lives),
+      ],
       Bobs27Game(:final scores, :final targetIndex) => [
         targetIndex,
         for (final s in scores) (s.player, s.points),

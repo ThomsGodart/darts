@@ -213,8 +213,9 @@ final class CricketStats extends GameStats {
 }
 
 /// The stats of a game that ends on a score: Shanghai, Halve-It, Golf,
-/// Bob's 27, Count-Up, Baseball. Killer and Around the Clock, which do
-/// not, only have their games and wins.
+/// Bob's 27, Count-Up, Baseball, Beer tap (in beers). Killer, Around the
+/// Clock, Hit and Beat, Powers of Two and Combat, which do not, only have
+/// their games and wins.
 final class ScoreStats extends GameStats {
   const ScoreStats({
     required super.player,
@@ -305,7 +306,15 @@ int? _finalScore(Game game, Player side) {
       scores.firstWhere((s) => mine(s.player)).points,
     BaseballGame(:final scores) =>
       scores.firstWhere((s) => mine(s.player)).runs,
-    X01Game() || CricketGame() || KillerGame() || AroundTheClockGame() => null,
+    BeerTapGame(:final scores) =>
+      scores.firstWhere((s) => mine(s.player)).beers,
+    X01Game() ||
+    CricketGame() ||
+    KillerGame() ||
+    AroundTheClockGame() ||
+    HitAndBeatGame() ||
+    PowersOfTwoGame() ||
+    CombatGame() => null,
   };
 }
 

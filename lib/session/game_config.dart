@@ -67,6 +67,10 @@ enum GameKind {
   bobs27,
   countUp,
   baseball,
+  hitAndBeat,
+  powersOfTwo,
+  beerTap,
+  combat,
 }
 
 /// Rules of a game, recorded with it so replays stay exact. Its type says
@@ -546,7 +550,121 @@ GameConfig defaultConfigOf(GameKind kind) => switch (kind) {
   GameKind.bobs27 => const Bobs27Config(),
   GameKind.countUp => const CountUpConfig(),
   GameKind.baseball => const BaseballConfig(),
+  GameKind.hitAndBeat => const HitAndBeatConfig(),
+  GameKind.powersOfTwo => const PowersOfTwoConfig(),
+  GameKind.beerTap => const BeerTapConfig(),
+  GameKind.combat => const CombatConfig(),
 };
 
 /// What a game starts from: who plays, in throwing order, and the rules.
 typedef GameSetup = ({List<Player> players, GameConfig config});
+
+/// Rules of a Hit and Beat game: each visit must reach the target the one
+/// before set, or cost a life.
+final class HitAndBeatConfig extends GameConfig {
+  const HitAndBeatConfig({this.lives = 3});
+
+  static const livesOptions = [3, 5];
+
+  /// Lives each player starts with, one of [livesOptions].
+  final int lives;
+
+  @override
+  GameKind get kind => GameKind.hitAndBeat;
+
+  @override
+  bool get isValid => livesOptions.contains(lives);
+
+  @override
+  int get minPlayers => 2;
+
+  @override
+  bool get takesTotals => true;
+
+  @override
+  bool operator ==(Object other) =>
+      other is HitAndBeatConfig && other.lives == lives;
+
+  @override
+  int get hashCode => lives.hashCode;
+}
+
+/// Rules of a Powers of Two game: count down from [start], a visit only
+/// counting when its total is a power of two.
+final class PowersOfTwoConfig extends GameConfig {
+  const PowersOfTwoConfig({this.start = 127});
+
+  static const startOptions = [63, 127, 255, 511];
+
+  /// The target everyone brings down to zero, one of [startOptions].
+  final int start;
+
+  @override
+  GameKind get kind => GameKind.powersOfTwo;
+
+  @override
+  bool get isValid => startOptions.contains(start);
+
+  @override
+  bool get takesTotals => true;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PowersOfTwoConfig && other.start == start;
+
+  @override
+  int get hashCode => start.hashCode;
+}
+
+/// What a glass of the Beer tap holds, in ml.
+const beerGlass = 500;
+
+/// Rules of a Beer tap game: each dart pours its score in ml.
+final class BeerTapConfig extends GameConfig {
+  const BeerTapConfig({this.rounds = 10});
+
+  static const roundsOptions = [5, 10, 15];
+
+  /// Visits each player throws, one of [roundsOptions].
+  final int rounds;
+
+  @override
+  GameKind get kind => GameKind.beerTap;
+
+  @override
+  bool get isValid => roundsOptions.contains(rounds);
+
+  @override
+  bool operator ==(Object other) =>
+      other is BeerTapConfig && other.rounds == rounds;
+
+  @override
+  int get hashCode => rounds.hashCode;
+}
+
+/// Rules of a Combat game: hit the others' numbers, heal on your own.
+final class CombatConfig extends GameConfig {
+  const CombatConfig({this.lives = 5});
+
+  static const livesOptions = [5, 10];
+
+  /// Lives each player starts with, and the most they can heal back to;
+  /// one of [livesOptions].
+  final int lives;
+
+  @override
+  GameKind get kind => GameKind.combat;
+
+  @override
+  bool get isValid => livesOptions.contains(lives);
+
+  @override
+  int get minPlayers => 2;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CombatConfig && other.lives == lives;
+
+  @override
+  int get hashCode => lives.hashCode;
+}

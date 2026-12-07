@@ -67,3 +67,18 @@ int _possibleAtMost(int score) {
   }
   return total;
 }
+
+/// The visit a virtual opponent of [average] enters in Powers of Two with
+/// [remaining] left: it aims at the largest power of two that fits, and
+/// gets it with a chance that grows with its level and with how small the
+/// power is; otherwise it scores around its average, which rarely counts.
+int botPowersOfTwoVisit(int average, int remaining, Random random) {
+  var power = 1;
+  while (power * 2 <= min(remaining, 128)) {
+    power *= 2;
+  }
+  final chance = (average / 100 * (power <= 16 ? 1.0 : 0.6)).clamp(0.15, 0.85);
+  if (random.nextDouble() < chance) return power;
+  final score = botCountUpVisit(average, random);
+  return isPowerOfTwo(score) && score <= remaining ? 0 : score;
+}

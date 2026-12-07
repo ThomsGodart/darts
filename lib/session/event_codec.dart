@@ -52,46 +52,55 @@ Map<String, Object?> _encodeConfig(GameConfig config) => {
     Bobs27Config() => const {},
     CountUpConfig(:final rounds) => {'rounds': rounds},
     BaseballConfig() => const {},
+    HitAndBeatConfig(:final lives) => {'lives': lives},
+    PowersOfTwoConfig(:final start) => {'start': start},
+    BeerTapConfig(:final rounds) => {'rounds': rounds},
+    CombatConfig(:final lives) => {'lives': lives},
   },
 };
 
 /// Journals written before game kinds existed hold X01 games only.
-GameConfig _decodeConfig(Map<String, Object?> payload) =>
-    switch (_decodeKind(payload['kind'])) {
-      GameKind.x01 => X01Config(
-        startScore: payload['startScore']! as int,
-        outRule: OutRule.values.byName(payload['outRule']! as String),
-        doubleIn: payload['doubleIn'] as bool? ?? false,
-        trackDoubles: payload['trackDoubles'] as bool? ?? false,
-        // Games recorded before matches existed were single legs.
-        legsToWin: payload['legsToWin'] as int? ?? 1,
-        setsToWin: payload['setsToWin'] as int? ?? 1,
-      ),
-      GameKind.cricket => CricketConfig(
-        variant: CricketVariant.values.byName(payload['variant']! as String),
-        // Games recorded before the choice existed used the keypad.
-        input: switch (payload['input']) {
-          final String name => CricketInput.values.byName(name),
-          _ => CricketInput.keypad,
-        },
-      ),
-      GameKind.shanghai => ShanghaiConfig(
-        length: ShanghaiLength.values.byName(payload['length']! as String),
-        instantShanghai: payload['instantShanghai']! as bool,
-      ),
-      GameKind.killer => KillerConfig(
-        lives: payload['lives']! as int,
-        doublesToKiller: payload['doublesToKiller']! as int,
-      ),
-      GameKind.halveIt => const HalveItConfig(),
-      GameKind.golf => GolfConfig(holes: payload['holes']! as int),
-      GameKind.aroundTheClock => AroundTheClockConfig(
-        finishOnBull: payload['finishOnBull']! as bool,
-      ),
-      GameKind.bobs27 => const Bobs27Config(),
-      GameKind.countUp => CountUpConfig(rounds: payload['rounds']! as int),
-      GameKind.baseball => const BaseballConfig(),
-    };
+GameConfig _decodeConfig(Map<String, Object?> payload) => switch (_decodeKind(
+  payload['kind'],
+)) {
+  GameKind.x01 => X01Config(
+    startScore: payload['startScore']! as int,
+    outRule: OutRule.values.byName(payload['outRule']! as String),
+    doubleIn: payload['doubleIn'] as bool? ?? false,
+    trackDoubles: payload['trackDoubles'] as bool? ?? false,
+    // Games recorded before matches existed were single legs.
+    legsToWin: payload['legsToWin'] as int? ?? 1,
+    setsToWin: payload['setsToWin'] as int? ?? 1,
+  ),
+  GameKind.cricket => CricketConfig(
+    variant: CricketVariant.values.byName(payload['variant']! as String),
+    // Games recorded before the choice existed used the keypad.
+    input: switch (payload['input']) {
+      final String name => CricketInput.values.byName(name),
+      _ => CricketInput.keypad,
+    },
+  ),
+  GameKind.shanghai => ShanghaiConfig(
+    length: ShanghaiLength.values.byName(payload['length']! as String),
+    instantShanghai: payload['instantShanghai']! as bool,
+  ),
+  GameKind.killer => KillerConfig(
+    lives: payload['lives']! as int,
+    doublesToKiller: payload['doublesToKiller']! as int,
+  ),
+  GameKind.halveIt => const HalveItConfig(),
+  GameKind.golf => GolfConfig(holes: payload['holes']! as int),
+  GameKind.aroundTheClock => AroundTheClockConfig(
+    finishOnBull: payload['finishOnBull']! as bool,
+  ),
+  GameKind.bobs27 => const Bobs27Config(),
+  GameKind.countUp => CountUpConfig(rounds: payload['rounds']! as int),
+  GameKind.baseball => const BaseballConfig(),
+  GameKind.hitAndBeat => HitAndBeatConfig(lives: payload['lives']! as int),
+  GameKind.powersOfTwo => PowersOfTwoConfig(start: payload['start']! as int),
+  GameKind.beerTap => BeerTapConfig(rounds: payload['rounds']! as int),
+  GameKind.combat => CombatConfig(lives: payload['lives']! as int),
+};
 
 GameKind _decodeKind(Object? stored) => switch (stored) {
   null => GameKind.x01,

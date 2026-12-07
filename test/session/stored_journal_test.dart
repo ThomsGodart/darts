@@ -42,6 +42,10 @@ void main() {
         'bobs27',
         'countUp',
         'baseball',
+        'hitAndBeat',
+        'powersOfTwo',
+        'beerTap',
+        'combat',
       ],
     );
   });

@@ -22,6 +22,7 @@ import 'golf_board.dart';
 import 'halve_it_board.dart';
 import 'input_pane.dart';
 import 'killer_board.dart';
+import 'party_boards.dart';
 import 'round_boards.dart';
 import 'scoreboard.dart';
 import 'screen_awake.dart';
@@ -372,6 +373,10 @@ class _GameScreenState extends State<GameScreen> {
     final Bobs27Game game => Bobs27Board(game: game),
     final CountUpGame game => CountUpBoard(game: game),
     final BaseballGame game => BaseballBoard(game: game),
+    final HitAndBeatGame game => HitAndBeatBoard(game: game),
+    final PowersOfTwoGame game => PowersOfTwoBoard(game: game),
+    final BeerTapGame game => BeerTapBoard(game: game),
+    final CombatGame game => CombatBoard(game: game),
   };
 
   Widget _inputPane(
@@ -425,6 +430,22 @@ class _GameScreenState extends State<GameScreen> {
         onEntryChanged: (entry) =>
             setState(() => _entry[GameKind.countUp] = entry),
         onSubmit: (score) => _submitTotal(context, score),
+        onDart: controller.throwDart,
+        dartsInVisit: game.dartsInVisit,
+        onEndVisit: controller.endVisit,
+        onUndo: onUndo,
+      ),
+      final HitAndBeatGame game => _totalOrDarts(game),
+      final PowersOfTwoGame game => _totalOrDarts(game),
+      final CombatGame game when game.phase == CombatPhase.assigning =>
+        KillerAssignInput(
+          key: ValueKey('assign-${game.activeIndex}'),
+          taken: game.takenNumbers,
+          onAssign: controller.assignNumber,
+          onUndo: onUndo,
+        ),
+      CombatGame() || BeerTapGame() => VisitInput(
+        key: ValueKey(game.visitsPlayed),
         onDart: controller.throwDart,
         dartsInVisit: game.dartsInVisit,
         onEndVisit: controller.endVisit,
@@ -581,6 +602,19 @@ class _GameScreenState extends State<GameScreen> {
     keys: keys,
     dartsInVisit: game.dartsInVisit,
     onDart: controller.throwDart,
+    onEndVisit: controller.endVisit,
+    onUndo: controller.canUndo ? _undo : null,
+  );
+
+  /// The visit of a game scored on its total: entered as a total, or dart
+  /// by dart, the way the players left the last one.
+  Widget _totalOrDarts(Game game) => VisitInput(
+    key: ValueKey(game.visitsPlayed),
+    entry: _entry[game.config.kind] ?? VisitEntry.total,
+    onEntryChanged: (entry) => setState(() => _entry[game.config.kind] = entry),
+    onSubmit: (score) => _submitTotal(context, score),
+    onDart: controller.throwDart,
+    dartsInVisit: game.dartsInVisit,
     onEndVisit: controller.endVisit,
     onUndo: controller.canUndo ? _undo : null,
   );
