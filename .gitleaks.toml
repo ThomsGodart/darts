@@ -1,0 +1,7 @@
+# Secret scan settings. Everything else keeps gitleaks' default rules.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public by design: the Supabase publishable key only opens the Realtime broadcast"
+paths = ['''lib/backend\.dart''', '''lib/firebase_options\.dart''']
