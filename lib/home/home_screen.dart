@@ -270,93 +270,101 @@ class _HomeScreenState extends State<HomeScreen> {
               if (launcher.persistFailure != null) const PersistFailureBanner(),
               Expanded(
                 child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(DartsSpace.lg),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text('Darts', style: textTheme.displayMedium),
-                        const SizedBox(height: DartsSpace.xxl),
-                        FutureBuilder(
-                          future: _canResume,
-                          builder: (context, snapshot) {
-                            if (snapshot.connectionState !=
-                                ConnectionState.done) {
-                              return const Padding(
-                                padding: EdgeInsets.only(bottom: DartsSpace.md),
-                                child: SizedBox(
-                                  key: Key('home-resume-loading'),
-                                  width: DartsSpace.tap,
-                                  height: DartsSpace.tap,
-                                  child: CircularProgressIndicator(),
-                                ),
-                              );
-                            }
-                            if (snapshot.hasError) {
+                  // Scrolls where the menu does not fit: a phone on its
+                  // side, or text set large.
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.all(DartsSpace.lg),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('Darts', style: textTheme.displayMedium),
+                          const SizedBox(height: DartsSpace.xxl),
+                          FutureBuilder(
+                            future: _canResume,
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState !=
+                                  ConnectionState.done) {
+                                return const Padding(
+                                  padding: EdgeInsets.only(
+                                    bottom: DartsSpace.md,
+                                  ),
+                                  child: SizedBox(
+                                    key: Key('home-resume-loading'),
+                                    width: DartsSpace.tap,
+                                    height: DartsSpace.tap,
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                );
+                              }
+                              if (snapshot.hasError) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: DartsSpace.md,
+                                  ),
+                                  child: Text(
+                                    'Impossible de vérifier une session en cours.',
+                                    key: const Key('home-resume-error'),
+                                    textAlign: TextAlign.center,
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .error,
+                                    ),
+                                  ),
+                                );
+                              }
+                              if (snapshot.data == true) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: DartsSpace.md,
+                                  ),
+                                  child: FilledButton.icon(
+                                    onPressed: _resume,
+                                    icon: const Icon(Icons.play_arrow),
+                                    label: const Text('Reprendre la session'),
+                                  ),
+                                );
+                              }
                               return Padding(
                                 padding: const EdgeInsets.only(
                                   bottom: DartsSpace.md,
                                 ),
                                 child: Text(
-                                  'Impossible de vérifier une session en cours.',
-                                  key: const Key('home-resume-error'),
-                                  textAlign: TextAlign.center,
+                                  'Aucune session à reprendre',
+                                  key: const Key('home-resume-empty'),
                                   style: textTheme.bodyMedium?.copyWith(
-                                    color: Theme.of(context).colorScheme.error,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
                                   ),
                                 ),
                               );
-                            }
-                            if (snapshot.data == true) {
-                              return Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: DartsSpace.md,
-                                ),
-                                child: FilledButton.icon(
-                                  onPressed: _resume,
-                                  icon: const Icon(Icons.play_arrow),
-                                  label: const Text('Reprendre la session'),
-                                ),
-                              );
-                            }
-                            return Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: DartsSpace.md,
-                              ),
-                              child: Text(
-                                'Aucune session à reprendre',
-                                key: const Key('home-resume-empty'),
-                                style: textTheme.bodyMedium?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        FilledButton.tonal(
-                          onPressed: _newGame,
-                          child: const Text('Nouvelle session'),
-                        ),
-                        const SizedBox(height: DartsSpace.md),
-                        TextButton.icon(
-                          onPressed: _openHistory,
-                          icon: const Icon(Icons.history),
-                          label: const Text('Historique'),
-                        ),
-                        TextButton.icon(
-                          onPressed: _openStats,
-                          icon: const Icon(Icons.bar_chart),
-                          label: const Text('Statistiques'),
-                        ),
-                        if (widget.launcher.canShare)
-                          TextButton.icon(
-                            onPressed: _join,
-                            icon: const Icon(Icons.cast_connected),
-                            label: const Text('Rejoindre une session'),
+                            },
                           ),
-                      ],
+                          FilledButton.tonal(
+                            onPressed: _newGame,
+                            child: const Text('Nouvelle session'),
+                          ),
+                          const SizedBox(height: DartsSpace.md),
+                          TextButton.icon(
+                            onPressed: _openHistory,
+                            icon: const Icon(Icons.history),
+                            label: const Text('Historique'),
+                          ),
+                          TextButton.icon(
+                            onPressed: _openStats,
+                            icon: const Icon(Icons.bar_chart),
+                            label: const Text('Statistiques'),
+                          ),
+                          if (widget.launcher.canShare)
+                            TextButton.icon(
+                              onPressed: _join,
+                              icon: const Icon(Icons.cast_connected),
+                              label: const Text('Rejoindre une session'),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

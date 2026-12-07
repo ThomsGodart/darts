@@ -61,76 +61,81 @@ class InputPane extends StatelessWidget {
       ),
       null => secondaryAction,
     };
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      child: Padding(
-        padding: const EdgeInsets.all(DartsSpace.sm),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (header != null) ...[
-              header,
-              const SizedBox(height: DartsSpace.sm),
-            ],
-            if (dartsInVisit != null) ...[
-              Text(
-                [
-                  for (var i = 0; i < dartsPerVisit; i++)
-                    dartsInVisit.elementAtOrNull(i)?.notation ?? '–',
-                ].join('  ·  '),
-                key: const Key('darts-in-visit'),
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: DartsSpace.sm),
-            ],
-            if (isOver)
-              IgnorePointer(
-                key: const Key('visit-over'),
-                child: Opacity(
-                  opacity: 0.35,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: children,
-                  ),
+    // Keys that grow with the text push the score off a short screen: the
+    // pad stops growing at 1.3 times, the score keeps going.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Material(
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        child: Padding(
+          padding: const EdgeInsets.all(DartsSpace.sm),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (header != null) ...[
+                header,
+                const SizedBox(height: DartsSpace.sm),
+              ],
+              if (dartsInVisit != null) ...[
+                Text(
+                  [
+                    for (var i = 0; i < dartsPerVisit; i++)
+                      dartsInVisit.elementAtOrNull(i)?.notation ?? '–',
+                  ].join('  ·  '),
+                  key: const Key('darts-in-visit'),
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
-              )
-            else
-              ...children,
-            const SizedBox(height: DartsSpace.xs),
-            SizedBox(
-              height: DartsSpace.tap,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (trailing == null)
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: onUndo,
-                        icon: const Icon(Icons.undo),
-                        label: const Text('Annuler la saisie'),
-                      ),
-                    )
-                  else ...[
-                    // Next to the key that ends the visit, the undo is
-                    // its icon alone: the room goes to the keys.
-                    Tooltip(
-                      message: 'Annuler la saisie',
-                      child: OutlinedButton(
-                        key: const Key('undo'),
-                        onPressed: onUndo,
-                        child: const Icon(
-                          Icons.undo,
-                          semanticLabel: 'Annuler la saisie',
+                const SizedBox(height: DartsSpace.sm),
+              ],
+              if (isOver)
+                IgnorePointer(
+                  key: const Key('visit-over'),
+                  child: Opacity(
+                    opacity: 0.35,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: children,
+                    ),
+                  ),
+                )
+              else
+                ...children,
+              const SizedBox(height: DartsSpace.xs),
+              SizedBox(
+                height: DartsSpace.tap,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (trailing == null)
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: onUndo,
+                          icon: const Icon(Icons.undo),
+                          label: const Text('Annuler la saisie'),
+                        ),
+                      )
+                    else ...[
+                      // Next to the key that ends the visit, the undo is
+                      // its icon alone: the room goes to the keys.
+                      Tooltip(
+                        message: 'Annuler la saisie',
+                        child: OutlinedButton(
+                          key: const Key('undo'),
+                          onPressed: onUndo,
+                          child: const Icon(
+                            Icons.undo,
+                            semanticLabel: 'Annuler la saisie',
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: DartsSpace.sm),
-                    Expanded(child: trailing),
+                      const SizedBox(width: DartsSpace.sm),
+                      Expanded(child: trailing),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

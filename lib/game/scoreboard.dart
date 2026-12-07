@@ -300,34 +300,39 @@ class _WaitingPlayer extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: textTheme.bodySmall?.copyWith(color: foreground),
             ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            '${score.remaining}',
-            style: TextStyle(
-              fontSize: tokens.compactRemainingFontSize,
-              fontWeight: FontWeight.bold,
-              color: foreground,
-            ),
-          ),
-          const SizedBox(width: DartsSpace.sm),
-          SizedBox(
-            width: _visitWidth,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerEnd,
-              child: _LastVisit(
-                visit: lastVisit,
+      // The score and the last visit keep to a width the tile can spare, even
+      // with text set large.
+      trailing: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${score.remaining}',
+              style: TextStyle(
+                fontSize: tokens.compactRemainingFontSize,
+                fontWeight: FontWeight.bold,
                 color: foreground,
-                dartsStyle: textTheme.bodyMedium,
-                totalStyle: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(width: DartsSpace.sm),
+            SizedBox(
+              width: _visitWidth,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: _LastVisit(
+                  visit: lastVisit,
+                  color: foreground,
+                  dartsStyle: textTheme.bodyMedium,
+                  totalStyle: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
