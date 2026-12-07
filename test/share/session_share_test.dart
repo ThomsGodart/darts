@@ -438,6 +438,20 @@ void main() {
       expect(ShareSignal.fromWire(journal(['e'])), isA<WholeJournal>());
     });
 
+    test('a change that keeps a negative number of events is not a signal', () {
+      final change = JournalChange(
+        from: 'a',
+        version: (rev: 4, origin: 'a'),
+        base: (rev: 3, origin: 'a'),
+        keep: -1,
+        tail: const ['e'],
+      );
+      expect(
+        () => ShareSignal.fromWire(change.toWire()),
+        throwsFormatException,
+      );
+    });
+
     test('a session ended on one device is ended on the others', () async {
       final guest = await join();
       hostSession.endSession();

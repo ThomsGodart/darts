@@ -84,7 +84,7 @@ sealed class ShareSignal {
             rev: message['baseRev']! as int,
             origin: message['baseOrigin']! as String,
           ),
-          keep: message['keep']! as int,
+          keep: _keep(message['keep']),
           tail: _events(message['tail']),
         ),
         'gone' => SessionGone(from: from),
@@ -96,6 +96,12 @@ sealed class ShareSignal {
       // A missing key or a value of another type.
       throw FormatException('Not a signal: $error');
     }
+  }
+
+  static int _keep(Object? stored) {
+    final keep = stored! as int;
+    if (keep < 0) throw const FormatException('Negative keep');
+    return keep;
   }
 
   static List<String> _events(Object? stored) {
