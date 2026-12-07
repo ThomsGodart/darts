@@ -80,4 +80,28 @@ void main() {
 
     expect(find.text('dégâts'), findsOneWidget);
   });
+
+  testWidgets('Radar: the board shows the three spots and the damage', (
+    tester,
+  ) async {
+    await pumpApp(tester, await AppStorage.withTwoPlayers());
+    await launchGame(tester, players, 'Radar', const [], false);
+
+    expect(titleOf(tester), 'Manche 1 / 10');
+    final hint = tester
+        .widget<Text>(find.byKey(const Key('score-list-hint')))
+        .data!;
+    final treble = RegExp(r'T\d+').firstMatch(hint)!.group(0)!;
+    await dart(tester, 'Triple', treble);
+    expect(onBoard('radar-board', '3'), findsOneWidget);
+  });
+
+  testWidgets('Aléatoire picks a game in the setup, ready to start', (
+    tester,
+  ) async {
+    await pumpApp(tester, await AppStorage.withTwoPlayers());
+    await launchGame(tester, players, 'Aléatoire', const [], false);
+
+    expect(find.text('Lancer la partie'), findsNothing, reason: 'started');
+  });
 }

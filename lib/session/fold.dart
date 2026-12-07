@@ -140,6 +140,11 @@ Game _newGame(List<Player> players, GameConfig config) => switch (config) {
     scores: [for (final player in players) BeerTapScore(player: player)],
     activeIndex: 0,
   ),
+  RadarConfig() => RadarGame(
+    config: config,
+    scores: [for (final player in players) RadarScore(player: player)],
+    activeIndex: 0,
+  ),
   CombatConfig() => CombatGame(
     config: config,
     scores: [
@@ -194,6 +199,7 @@ Game _addDart(Game game, Dart dart) => switch (game) {
   ),
   BeerTapGame() => _beerTapDart(game, dart),
   CombatGame() => _combatDart(game, dart),
+  RadarGame() => _radarDart(game, dart),
 };
 
 /// Ends the visit and passes the turn. In Golf the last dart thrown
@@ -219,6 +225,7 @@ Game _visitEnded(Game game) => switch (game) {
   PowersOfTwoGame() => _powersOfTwoVisit(game, game.liveTotal),
   BeerTapGame() => _beerTapEndVisit(game),
   CombatGame() => _combatCompleteVisit(game),
+  RadarGame() => _radarEndVisit(game),
 };
 
 // Each game below is rebuilt through its `_next`: the visit is over unless
@@ -1075,3 +1082,40 @@ CombatGame _combatCompleteVisit(CombatGame game) => CombatGame(
   phase: game.phase,
   visitsPlayed: game.visitsPlayed + 1,
 );
+
+/// A Radar dart in a spot does its damage at once.
+RadarGame _radarDart(RadarGame game, Dart dart) {
+  final damage = game.damageOf(dart);
+  final before = game.activeScore;
+  final scores = [...game.scores];
+  scores[game.activeIndex] = RadarScore(
+    player: before.player,
+    damage: before.damage + damage,
+    spotsHit: before.spotsHit + (damage > 0 ? 1 : 0),
+  );
+  return RadarGame(
+    config: game.config,
+    scores: List.unmodifiable(scores),
+    activeIndex: game.activeIndex,
+    roundIndex: game.roundIndex,
+    visitsPlayed: game.visitsPlayed,
+    dartsInVisit: List.unmodifiable([...game.dartsInVisit, dart]),
+  );
+}
+
+/// Passes the turn; once everyone has thrown, the spots move; after the
+/// last round, the most damage wins.
+RadarGame _radarEndVisit(RadarGame game) {
+  final roundIsOver = game.nextIndex == 0;
+  final last = roundIsOver && game.round >= game.config.rounds;
+  return RadarGame(
+    config: game.config,
+    scores: game.scores,
+    activeIndex: last ? game.activeIndex : game.nextIndex,
+    roundIndex: game.roundIndex + (roundIsOver && !last ? 1 : 0),
+    visitsPlayed: game.visitsPlayed + 1,
+    winner: last
+        ? _firstBest(game.scores, (a, b) => a.damage > b.damage).player
+        : null,
+  );
+}

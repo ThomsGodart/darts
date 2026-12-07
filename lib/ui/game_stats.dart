@@ -128,6 +128,13 @@ StatsTable gameStats(Game game) => switch (game) {
         ),
     ],
   ),
+  RadarGame(:final scores) => (
+    headings: const ['dégâts', 'cibles'],
+    rows: [
+      for (final score in scores)
+        (score.player, ['${score.damage}', '${score.spotsHit}']),
+    ],
+  ),
 };
 
 /// "3", or "OUT" once the player has no life left.

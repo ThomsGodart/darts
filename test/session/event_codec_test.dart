@@ -56,6 +56,7 @@ void main() {
       PowersOfTwoConfig(start: 255),
       BeerTapConfig(rounds: 15),
       CombatConfig(lives: 10),
+      RadarConfig(rounds: 15, seed: 42),
     ];
     expect({for (final c in configs) c.kind}, GameKind.values.toSet());
     for (final config in configs) {

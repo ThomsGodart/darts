@@ -42,6 +42,8 @@ in French.
 | **Powers of Two** | Count down from 63, 127, 255 or 511; a visit only counts when its total is a power of two no greater than what is left. First to 0 wins. | Puissances de deux |
 | **Beer tap** | Each dart pours its score in ml into a 500 ml glass; a full glass is a **beer**, what goes over the brim is spilled. Most beers after the rounds win. | Tireuse à bière |
 | **Combat** | Everyone claims a number; hits on another's number take 1–3 lives, on your own heal as much up to the start. Last standing wins. | Combat |
+| **Radar** | Each round shows three spots, the same for everyone: a single, a double and a treble on different numbers; a dart in one does 1, 2 or 3 damage. Most damage wins. | Radar |
+| **Draw** | What a game leaves to chance, drawn when it starts and stored in its rules (a Radar seed), so replaying the journal gives the same game. A rematch draws again. | Tirage |
 | **Run** | What a dart on the inning's number scores in Baseball. | run |
 | **Team** | Several people sharing one score: one side of a game. Teams need not be the same size. Its members take turns to throw, round after round. Stored as a player with **members**. | équipe |
 | **Thrower** | Who is at the oche: the active player, or the member of the active team whose turn it is. | — |

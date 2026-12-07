@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'dart.dart';
 import 'player.dart';
 
@@ -71,6 +73,7 @@ enum GameKind {
   powersOfTwo,
   beerTap,
   combat,
+  radar,
 }
 
 /// Rules of a game, recorded with it so replays stay exact. Its type says
@@ -89,6 +92,14 @@ sealed class GameConfig {
   /// Whether a visit can be entered as its total, without its darts: what
   /// a virtual opponent needs to play.
   bool get takesTotals => false;
+
+  /// These rules with what they leave to chance drawn from [random], as
+  /// the game starting with them will be played and stored.
+  GameConfig drawn(Random random) => this;
+
+  /// These rules with their draw left to the next game: a rematch plays
+  /// the same rules, not the same luck.
+  GameConfig get undrawn => this;
 }
 
 /// Rules of an X01 game: one leg, and the match it may be a leg of.
@@ -554,6 +565,7 @@ GameConfig defaultConfigOf(GameKind kind) => switch (kind) {
   GameKind.powersOfTwo => const PowersOfTwoConfig(),
   GameKind.beerTap => const BeerTapConfig(),
   GameKind.combat => const CombatConfig(),
+  GameKind.radar => const RadarConfig(),
 };
 
 /// What a game starts from: who plays, in throwing order, and the rules.
@@ -667,4 +679,64 @@ final class CombatConfig extends GameConfig {
 
   @override
   int get hashCode => lives.hashCode;
+}
+
+/// Rules of a Radar game: three spots to hit each round.
+final class RadarConfig extends GameConfig {
+  const RadarConfig({this.rounds = 10, this.seed});
+
+  static const roundsOptions = [5, 10, 15];
+
+  /// Visits each player throws, one of [roundsOptions].
+  final int rounds;
+
+  /// What the spots of every round are drawn from; null until the game
+  /// starts, which draws it.
+  final int? seed;
+
+  @override
+  GameKind get kind => GameKind.radar;
+
+  @override
+  bool get isValid => roundsOptions.contains(rounds);
+
+  @override
+  RadarConfig drawn(Random random) => seed == null
+      ? RadarConfig(rounds: rounds, seed: random.nextInt(1 << 30))
+      : this;
+
+  @override
+  RadarConfig get undrawn => RadarConfig(rounds: rounds);
+
+  @override
+  bool operator ==(Object other) =>
+      other is RadarConfig && other.rounds == rounds && other.seed == seed;
+
+  @override
+  int get hashCode => Object.hash(rounds, seed);
+}
+
+/// The spots of [round] (from 1) of a Radar game drawn from [seed]: a
+/// single, a double and a treble, on three different numbers. The same
+/// seed and round always give the same spots, on every device.
+List<Dart> radarSpots(int seed, int round) {
+  // A Lehmer generator: its products stay exact in a browser's doubles,
+  // unlike dart:math's Random, whose sequence is not promised to stay.
+  const modulus = 2147483647;
+  var state = (seed + round * 7919) % (modulus - 1) + 1;
+  int next(int bound) {
+    state = state * 48271 % modulus;
+    return state % bound;
+  }
+
+  final sectors = <int>[];
+  while (sectors.length < 3) {
+    final sector = next(lastSector) + 1;
+    if (!sectors.contains(sector)) sectors.add(sector);
+  }
+  return [
+    Dart.single(sectors[0]),
+    Dart.double(sectors[1]),
+    Dart.treble(sectors[2]),
+  ];
 }

@@ -38,6 +38,7 @@ String configLabel(GameConfig config) => switch (config) {
   PowersOfTwoConfig(:final start) => 'Puissances de deux $start',
   BeerTapConfig(:final rounds) => 'Tireuse à bière $rounds manches',
   CombatConfig(:final lives) => 'Combat ${lives}v',
+  RadarConfig(:final rounds) => 'Radar $rounds manches',
 };
 
 /// "X01", "Cricket", …: the game as the setup offers it.
@@ -56,6 +57,7 @@ String kindLabel(GameKind kind) => switch (kind) {
   GameKind.powersOfTwo => 'Puissances de deux',
   GameKind.beerTap => 'Tireuse à bière',
   GameKind.combat => 'Combat',
+  GameKind.radar => 'Radar',
 };
 
 /// "Ana 2 · Bob 1": the legs each of [players] won in the match; with

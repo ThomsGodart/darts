@@ -37,8 +37,25 @@ Demande du 2026-12-07 : dix modes, avec statistiques. Aucune règle publiée n'e
 - Sans vie : éliminé, son numéro ne compte plus. Le dernier debout gagne, sur la fléchette.
 - Stats : numéro, vies, dégâts infligés, vies regagnées.
 
-## Lots suivants : règles à arrêter avant de coder
+Les règles de chaque mode sont expliquées en entier dans l'écran « Règles » (`lib/ui/game_rules.dart`), avec un exemple.
 
-- **Radar** : trois cibles tirées au hasard par tour (une simple, une double, une triple ?), dégâts 1/2/3 ; le hasard doit être enregistré dans le journal pour que la partie se rejoue à l'identique.
-- **Aléatoire** : choisit un mode et ses réglages, en un seul leg ; le tirage est enregistré dans la configuration de la partie démarrée, pas rejoué.
-- **Warlord, Football, Minigolf, Petits chevaux** : plateau dessiné sur la cible (voisinage des secteurs, direction du tir). Règles détaillées à écrire.
+## Lot 2 (fait)
+
+### Radar (`radar`)
+- 5, 10 ou 15 manches. À chaque manche, trois cibles, les mêmes pour tous : un simple, un double, un triple, sur trois numéros différents (1 à 20, pas de centre).
+- Une fléchette dans une cible : 1, 2 ou 3 dégâts. Ailleurs : rien. Une cible peut être touchée plusieurs fois.
+- Après la dernière manche : le plus de dégâts ; à égalité, le premier dans l'ordre de jeu.
+- Le tirage : une graine tirée au lancement, stockée dans la configuration de la partie (`RadarConfig.seed`) ; les cibles de chaque manche en découlent (générateur de Lehmer, identique sur tous les appareils). Une revanche tire une nouvelle graine.
+- Saisie : fléchettes seulement. Pas d'adversaire virtuel.
+- Stats : dégâts (score de fin pour les stats globales), cibles touchées.
+
+### Aléatoire
+- Pas un mode à part : un bouton de la configuration qui choisit un jeu jouable par les joueurs choisis, et des règles au hasard parmi celles proposées. Le jeu et les règles s'affichent ; on lance ou on change.
+- Un X01 tiré est un seul leg. Avec un adversaire virtuel, seuls les jeux saisis au total sont tirés.
+
+## Lot 3 : règles proposées, à confirmer
+
+- **Minigolf** : parcours de 3, 6 ou 9 trous, trou à un point fixe ; le secteur donne la direction, l'anneau la distance ; le moins de coups gagne.
+- **Football** : terrain sur la cible, ballon au centre ; le secteur pousse le ballon dans sa direction ; atteindre le but adverse marque ; le plus de buts après 5, 10 ou 15 manches.
+- **Warlord** : chaque secteur est un territoire voisin des secteurs adjacents ; simple = prendre un territoire libre voisin, double = fortifier, triple = conquérir un voisin adverse ; le plus grand empire tenu un tour complet gagne.
+- **Petits chevaux** : deux dés affichés par manche ; toucher un numéro égal à un dé le joue ; un 6 sort un pion, tomber sur un adversaire le renvoie ; le premier à rentrer ses 4 pions gagne.

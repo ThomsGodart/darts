@@ -1273,3 +1273,66 @@ final class CombatGame extends Game {
       if (s.number != null) s.number!,
   };
 }
+
+/// One player's side of a Radar game.
+class RadarScore {
+  const RadarScore({required this.player, this.damage = 0, this.spotsHit = 0});
+
+  final Player player;
+
+  /// Damage done: 1 per single spot hit, 2 per double, 3 per treble.
+  final int damage;
+
+  /// Darts that landed in a spot.
+  final int spotsHit;
+}
+
+/// A Radar game: each round three spots light up, a single, a double and
+/// a treble, the same for everyone; a dart in one does 1, 2 or 3 damage.
+/// The most damage after the last round wins.
+final class RadarGame extends Game {
+  const RadarGame({
+    required this.config,
+    required this.scores,
+    required this.activeIndex,
+    this.roundIndex = 0,
+    this.visitsPlayed = 0,
+    this.dartsInVisit = const [],
+    this.winner,
+  });
+
+  @override
+  final RadarConfig config;
+
+  /// One entry per player, in throwing order.
+  final List<RadarScore> scores;
+  @override
+  final int activeIndex;
+
+  /// Rounds already thrown by everyone.
+  final int roundIndex;
+  @override
+  final int visitsPlayed;
+  @override
+  final List<Dart> dartsInVisit;
+  @override
+  final Player? winner;
+
+  @override
+  List<Player> get players => [for (final s in scores) s.player];
+
+  /// The round being thrown, from 1.
+  int get round => roundIndex + 1;
+
+  /// This round's spots: a single, a double and a treble.
+  List<Dart> get spots => radarSpots(config.seed ?? 0, round);
+
+  /// Damage [dart] does this round.
+  int damageOf(Dart dart) => spots.contains(dart) ? dart.multiplier : 0;
+
+  RadarScore get activeScore => scores[activeIndex];
+
+  /// Matched by id: a player renamed between games stays one player.
+  RadarScore scoreOf(Player player) =>
+      scores.firstWhere((s) => s.player.id == player.id);
+}

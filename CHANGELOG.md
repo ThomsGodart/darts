@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New game: Radar. "Aléatoire" in the setup picks a game and rules the players can play.
 - New games: Hit and Beat, Puissances de deux, Tireuse à bière, Combat, with their rules, end-of-game stats and history stats. Virtual opponents play Hit and Beat and Puissances de deux.
 
 - Optional accounts (email and password, or Google on Android, iOS and web) keep history and statistics across devices. The first sign-in uploads what the device played; signing out empties the device; the account can be deleted from the app. Local database migration 5 gives sessions and players universal ids.

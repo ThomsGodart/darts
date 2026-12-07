@@ -106,3 +106,27 @@ class CombatBoard extends StatelessWidget {
     ],
   );
 }
+
+/// This round's three spots and everyone's damage in a Radar game.
+class RadarBoard extends StatelessWidget {
+  const RadarBoard({super.key, required this.game});
+
+  final RadarGame game;
+
+  @override
+  Widget build(BuildContext context) => ScoreList(
+    key: const Key('radar-board'),
+    title: 'Manche ${game.round} / ${game.config.rounds}',
+    hint:
+        'Cibles : ${game.spots.map((s) => s.notation).join(' · ')} '
+        '(1, 2 et 3 dégâts)',
+    lines: [
+      for (final (i, score) in game.scores.indexed)
+        (
+          name: score.player.name,
+          value: '${score.damage}',
+          isActive: i == game.activeIndex && !game.isFinished,
+        ),
+    ],
+  );
+}

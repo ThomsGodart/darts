@@ -377,6 +377,7 @@ class _GameScreenState extends State<GameScreen> {
     final PowersOfTwoGame game => PowersOfTwoBoard(game: game),
     final BeerTapGame game => BeerTapBoard(game: game),
     final CombatGame game => CombatBoard(game: game),
+    final RadarGame game => RadarBoard(game: game),
   };
 
   Widget _inputPane(
@@ -444,7 +445,7 @@ class _GameScreenState extends State<GameScreen> {
           onAssign: controller.assignNumber,
           onUndo: onUndo,
         ),
-      CombatGame() || BeerTapGame() => VisitInput(
+      CombatGame() || BeerTapGame() || RadarGame() => VisitInput(
         key: ValueKey(game.visitsPlayed),
         onDart: controller.throwDart,
         dartsInVisit: game.dartsInVisit,

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'commands.dart';
 import 'dart.dart';
 import 'events.dart';
@@ -14,9 +16,14 @@ import 'x01_rules.dart';
 /// Commands are validated against the current state; accepted ones are
 /// appended to the [SessionJournal] and folded into a new [state].
 class Session {
-  Session(this._journal) : _state = foldEvents(_journal.events);
+  /// [random] draws what a game leaves to chance when it starts (see
+  /// [GameConfig.drawn]); the draw is stored with the game.
+  Session(this._journal, {Random? random})
+    : _random = random ?? Random(),
+      _state = foldEvents(_journal.events);
 
   final SessionJournal _journal;
+  final Random _random;
   SessionState _state;
 
   SessionState get state => _state;
@@ -54,6 +61,7 @@ class Session {
     GameConfig config = const X01Config(),
   }) {
     if (_state.isEnded) return const Rejected('The session is over');
+    config = config.drawn(_random);
     switch (startProblem(players, config)) {
       case null:
         break;
@@ -89,7 +97,7 @@ class Session {
     final game = _state.game;
     if (game == null) return const Rejected('No game to play again');
     if (!game.isFinished) return const Rejected('The game is not over');
-    return startGame(game.rematchOrder, config: config ?? game.config);
+    return startGame(game.rematchOrder, config: config ?? game.config.undrawn);
   }
 
   /// Drops the game in progress, with everything entered in it, as if it

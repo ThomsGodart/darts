@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:darts_points_counter/setup/setup_controller.dart';
 import 'package:darts_points_counter/session/session.dart';
 import 'package:darts_points_counter/session_launcher.dart';
@@ -177,5 +179,17 @@ void main() {
     await setup.load();
 
     expect(setup.picked, [ana]);
+  });
+
+  test('Aléatoire picks a game the picked players can start', () async {
+    final setup = await setupWith(['Ana']);
+    expect(setup.canPickRandom, isFalse);
+    setup.toggle(named(setup, 'Ana'));
+    final random = Random(5);
+    for (var i = 0; i < 50; i++) {
+      setup.pickRandom(random);
+      expect(setup.canStart, isTrue, reason: '${setup.config}');
+      expect(setup.kind, setup.config.kind);
+    }
   });
 }

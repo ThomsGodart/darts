@@ -308,6 +308,7 @@ int? _finalScore(Game game, Player side) {
       scores.firstWhere((s) => mine(s.player)).runs,
     BeerTapGame(:final scores) =>
       scores.firstWhere((s) => mine(s.player)).beers,
+    RadarGame() => game.scoreOf(side).damage,
     X01Game() ||
     CricketGame() ||
     KillerGame() ||

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 
 import '../session/session.dart';
@@ -152,6 +154,16 @@ class SetupController extends ChangeNotifier {
   }
 
   bool get canStart => problem == null;
+
+  /// Whether [pickRandom] has anyone to pick a game for.
+  bool get canPickRandom => sides.isNotEmpty;
+
+  /// Picks a game the sides can play, with random rules, as the setup
+  /// would have them chosen by hand.
+  void pickRandom([Random? random]) {
+    if (!canPickRandom) return;
+    config = randomGameConfig(random ?? Random(), sides);
+  }
 
   GameSetup get result => (players: sides, config: config);
 

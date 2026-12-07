@@ -66,6 +66,10 @@ List<Object?> scoreboardOf(Session session) {
         roundIndex,
         for (final s in scores) (s.player, s.beers, s.glass, s.spilled),
       ],
+      RadarGame(:final scores, :final roundIndex) => [
+        roundIndex,
+        for (final s in scores) (s.player, s.damage, s.spotsHit),
+      ],
       CombatGame(:final scores, :final phase) => [
         phase,
         for (final s in scores) (s.player, s.number, s.lives),

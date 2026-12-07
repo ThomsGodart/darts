@@ -56,6 +56,7 @@ Map<String, Object?> _encodeConfig(GameConfig config) => {
     PowersOfTwoConfig(:final start) => {'start': start},
     BeerTapConfig(:final rounds) => {'rounds': rounds},
     CombatConfig(:final lives) => {'lives': lives},
+    RadarConfig(:final rounds, :final seed) => {'rounds': rounds, 'seed': seed},
   },
 };
 
@@ -100,6 +101,10 @@ GameConfig _decodeConfig(Map<String, Object?> payload) => switch (_decodeKind(
   GameKind.powersOfTwo => PowersOfTwoConfig(start: payload['start']! as int),
   GameKind.beerTap => BeerTapConfig(rounds: payload['rounds']! as int),
   GameKind.combat => CombatConfig(lives: payload['lives']! as int),
+  GameKind.radar => RadarConfig(
+    rounds: payload['rounds']! as int,
+    seed: payload['seed'] as int?,
+  ),
 };
 
 GameKind _decodeKind(Object? stored) => switch (stored) {

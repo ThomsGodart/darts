@@ -46,6 +46,7 @@ void main() {
         'powersOfTwo',
         'beerTap',
         'combat',
+        'radar',
       ],
     );
   });

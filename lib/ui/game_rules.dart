@@ -208,7 +208,24 @@ List<String> gameRules(GameConfig config) => switch (config) {
         'différent des autres, et commence avec $lives vies.',
     'Toucher le numéro d’un adversaire lui enlève des vies : 1 pour un '
         'simple, 2 pour un double, 3 pour un triple.',
-    'Toucher son propre numéro redonne autant de vies, sans dépasser $lives.',
-    'Un joueur sans vie est éliminé. Le dernier debout gagne.',
+    'Toucher son propre numéro redonne autant de vies, sans dépasser $lives. '
+        'Un numéro que personne n’a choisi ne fait rien.',
+    'Exemple : Ana a le 20, Bob le 19. Ana touche un double 19 : Bob perd 2 '
+        'vies. Bob touche un simple 19 : il en regagne 1.',
+    'Un joueur sans vie est éliminé et son numéro ne compte plus. Le dernier '
+        'debout gagne, dès la fléchette qui élimine l’avant-dernier.',
+  ],
+  RadarConfig(:final rounds) => [
+    'À chaque manche, le radar désigne trois cibles, les mêmes pour tous : '
+        'un simple, un double et un triple, sur trois numéros différents.',
+    'Chaque fléchette dans une cible fait des dégâts : 1 pour le simple, 2 '
+        'pour le double, 3 pour le triple. Ailleurs, rien. Exemple : si le '
+        'radar montre 7, D12 et T3, un triple 3 fait 3 dégâts, un simple 12 '
+        'aucun.',
+    'Une même cible peut être touchée plusieurs fois dans la manche.',
+    'Les cibles changent à chaque manche, tirées au hasard au lancement de '
+        'la partie. On joue $rounds manches de 3 fléchettes.',
+    'Après la dernière manche, le plus de dégâts gagne. À égalité, le '
+        'premier dans l’ordre de jeu l’emporte.',
   ],
 };

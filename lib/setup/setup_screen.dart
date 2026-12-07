@@ -314,6 +314,15 @@ class _SetupScreenState extends State<SetupScreen> {
                     selected: setup.kind == kind,
                     onSelected: (_) => setup.kind = kind,
                   ),
+                ActionChip(
+                  key: const Key('random-game'),
+                  avatar: const Icon(Icons.casino_outlined),
+                  label: const Text('Aléatoire'),
+                  tooltip:
+                      'Une partie et des règles au hasard, '
+                      'jouables par les joueurs choisis',
+                  onPressed: setup.canPickRandom ? setup.pickRandom : null,
+                ),
               ],
             ),
             const SizedBox(height: DartsSpace.sm),
@@ -584,6 +593,15 @@ class _SetupScreenState extends State<SetupScreen> {
                   label: (rounds) => '$rounds manches',
                   onSelected: (rounds) =>
                       setup.config = BeerTapConfig(rounds: rounds),
+                ),
+              ],
+              RadarConfig(:final rounds) => [
+                _choice<int>(
+                  options: RadarConfig.roundsOptions,
+                  selected: rounds,
+                  label: (rounds) => '$rounds manches',
+                  onSelected: (rounds) =>
+                      setup.config = RadarConfig(rounds: rounds),
                 ),
               ],
               CombatConfig(:final lives) => [
