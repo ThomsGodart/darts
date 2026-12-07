@@ -1,7 +1,6 @@
 import 'package:darts_points_counter/storage/app_database.dart';
 import 'package:darts_points_counter/storage/drift_player_catalog.dart';
 import 'package:darts_points_counter/storage/drift_session_repository.dart';
-import 'package:darts_points_counter/session/session.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
