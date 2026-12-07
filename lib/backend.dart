@@ -1,9 +1,19 @@
+import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'account/account_controller.dart';
+import 'account/supabase_account_gateway.dart';
 import 'share/share_transport.dart';
 import 'share/supabase_share_transport.dart';
+import 'storage/app_database.dart';
+import 'storage/drift_sync_store.dart';
+import 'sync/supabase_cloud_store.dart';
+import 'sync/sync_engine.dart';
 
-/// The Supabase project sessions are shared through. Both values are
-/// public by design: the key only opens what the project leaves open to
-/// anyone, here its Realtime broadcast. Another project is passed with
+/// The Supabase project sessions are shared through, and accounts kept
+/// in. Both values are public by design: the key only opens what the
+/// project leaves open to anyone, here its Realtime broadcast; an account
+/// reaches only its own rows (row-level security). Another project is passed with
 /// `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_PUBLISHABLE_KEY=...`;
 /// an empty value builds an app that cannot share.
 const supabaseUrl = String.fromEnvironment(
@@ -25,3 +35,31 @@ ShareTransport? shareTransport({
 }) => url.isEmpty || publishableKey.isEmpty
     ? null
     : SupabaseShareTransport(url, publishableKey);
+
+/// Accounts and their sync over [database] (docs/adr/0008), or null in a
+/// build without a backend, or when Supabase could not start: the app then
+/// runs without accounts until its next launch.
+Future<AccountController?> accountController(
+  AppDatabase database, {
+  Future<void> Function()? beforeSync,
+}) async {
+  if (supabaseUrl.isEmpty || supabasePublishableKey.isEmpty) return null;
+  try {
+    final supabase = await Supabase.initialize(
+      url: supabaseUrl,
+      publishableKey: supabasePublishableKey,
+    ).timeout(const Duration(seconds: 3));
+    final client = supabase.client;
+    return AccountController(
+      SupabaseAccountGateway(client),
+      SyncEngine(
+        DriftSyncStore(database),
+        SupabaseCloudStore(client),
+        beforeSync: beforeSync,
+      ),
+    );
+  } catch (error) {
+    debugPrint('Accounts unavailable: $error');
+    return null;
+  }
+}

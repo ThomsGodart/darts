@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../account/account_controller.dart';
 import '../game/game_screen.dart';
 import '../history/history_screen.dart';
 import '../settings/app_settings.dart';
@@ -22,11 +23,15 @@ class HomeScreen extends StatefulWidget {
     required this.launcher,
     required this.settings,
     required this.fullscreen,
+    this.account,
   });
 
   final SessionLauncher launcher;
   final AppSettings settings;
   final AppFullscreen fullscreen;
+
+  /// The account the app may sign in to; null in a build without one.
+  final AccountController? account;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -136,11 +141,20 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   );
 
-  Future<void> _openSettings() => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => SettingsScreen(settings: widget.settings),
-    ),
-  );
+  Future<void> _openSettings() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            SettingsScreen(settings: widget.settings, account: widget.account),
+      ),
+    );
+    // Signing out empties the device: there may be nothing to resume.
+    if (!mounted) return;
+    final canResume = widget.launcher.canResume();
+    setState(() {
+      _canResume = canResume;
+    });
+  }
 
   /// The setup screen for the next game of [controller]'s session,
   /// starting from [from], or from the last game with its order turned.

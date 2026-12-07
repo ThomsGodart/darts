@@ -1,5 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'account/account_controller.dart';
+import 'account/account_screen.dart';
 
 import 'home/home_screen.dart';
 import 'session/session.dart';
@@ -17,6 +22,7 @@ class DartsApp extends StatefulWidget {
     this.settingsStore,
     this.shareTransport,
     this.fullscreen,
+    this.account,
     this.themeId = defaultThemeId,
   });
 
@@ -35,6 +41,9 @@ class DartsApp extends StatefulWidget {
 
   /// In-app fullscreen control; the platform default when not given.
   final AppFullscreen? fullscreen;
+
+  /// The account the app may sign in to; none when not given.
+  final AccountController? account;
   final String themeId;
 
   @override
@@ -60,19 +69,32 @@ class _DartsAppState extends State<DartsApp> {
   void initState() {
     super.initState();
     _settings.load();
+    _recovery = widget.account?.passwordRecovery.listen((_) {
+      final navigator = _navigator.currentState;
+      if (navigator != null && navigator.mounted) {
+        unawaited(showNewPasswordDialog(navigator.context, widget.account!));
+      }
+    });
   }
+
+  /// Where the dialog asking for a new password opens, over any screen.
+  final _navigator = GlobalKey<NavigatorState>();
+  StreamSubscription<void>? _recovery;
 
   @override
   void dispose() {
     if (widget.fullscreen == null) _fullscreen.dispose();
     _settings.dispose();
     _launcher.dispose();
+    unawaited(_recovery?.cancel());
+    widget.account?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: _navigator,
       title: 'Darts',
       debugShowCheckedModeBanner: false,
       // The UI is in French: so are the framework's own labels and menus.
@@ -84,6 +106,7 @@ class _DartsAppState extends State<DartsApp> {
         launcher: _launcher,
         settings: _settings,
         fullscreen: _fullscreen,
+        account: widget.account,
       ),
     );
   }

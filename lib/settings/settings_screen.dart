@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../account/account_controller.dart';
+import '../account/account_screen.dart';
 import '../theme/darts_space.dart';
 import '../app_version.dart';
 import 'app_settings.dart';
 
-/// The app's settings, its version and its privacy policy. No accounts.
+/// The app's settings, its account, its version and its privacy policy.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
     required this.settings,
+    this.account,
     this.privacyAsset = 'assets/privacy_fr.txt',
   });
 
   final AppSettings settings;
+
+  /// The account the app may sign in to; no account section without it.
+  final AccountController? account;
   final String privacyAsset;
 
   @override
@@ -24,6 +30,30 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(DartsSpace.lg),
         children: [
+          if (account case final account?) ...[
+            Text('Compte', style: textTheme.titleLarge),
+            ListenableBuilder(
+              listenable: account,
+              builder: (context, _) => ListTile(
+                key: const Key('account-tile'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.account_circle_outlined),
+                title: Text(account.user?.email ?? 'Se connecter'),
+                subtitle: Text(
+                  account.user == null
+                      ? 'Historique et statistiques sur tous vos appareils'
+                      : 'Synchronisation, déconnexion',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => AccountScreen(account: account),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: DartsSpace.xl),
+          ],
           Text('Écran de jeu', style: textTheme.titleLarge),
           ListenableBuilder(
             listenable: settings,
