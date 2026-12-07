@@ -164,8 +164,18 @@ class SessionLauncher extends ChangeNotifier {
 
   /// State for the setup screen: blank for a new session, or starting from
   /// [from] for the next game of one.
-  SetupController newSetup({GameSetup? from}) =>
-      SetupController(_catalog, from: from);
+  /// [ownPlayerId] is the signed-in person's player, listed first and,
+  /// for a new session ([pickOwnPlayer]), picked first.
+  SetupController newSetup({
+    GameSetup? from,
+    String? ownPlayerId,
+    bool pickOwnPlayer = false,
+  }) => SetupController(
+    _catalog,
+    from: from,
+    ownPlayerId: ownPlayerId,
+    pickOwnPlayer: pickOwnPlayer,
+  );
 
   /// A new session with its first game started as [setup] says. A session
   /// left open is ended first, so it reaches the history; a setup the

@@ -44,8 +44,16 @@ class SupabaseAccountGateway implements AccountGateway {
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
 
-  static AccountUser? _userOf(User? user) =>
-      user == null ? null : AccountUser(id: user.id, email: user.email);
+  static AccountUser? _userOf(User? user) {
+    if (user == null) return null;
+    final data = user.userMetadata ?? const {};
+    return AccountUser(
+      id: user.id,
+      email: user.email,
+      playerId: data['player_id'] as String?,
+      name: (data['full_name'] ?? data['name']) as String?,
+    );
+  }
 
   @override
   AccountUser? get user => _userOf(_auth.currentUser);
@@ -86,7 +94,7 @@ class SupabaseAccountGateway implements AccountGateway {
       });
 
   @override
-  Future<void> signInWithGoogle() => _guard(() async {
+  Future<void> signInWithGoogle() => _guard(timeout: null, () async {
     if (kIsWeb) {
       // The page leaves for Google and comes back signed in.
       await _auth.signInWithOAuth(OAuthProvider.google, redirectTo: _linksUrl);
@@ -140,18 +148,45 @@ class SupabaseAccountGateway implements AccountGateway {
     await _auth.signOut();
   });
 
-  /// Runs [request], its failures told as [AccountException].
-  static Future<T> _guard<T>(Future<T> Function() request) async {
+  @override
+  Future<void> setPlayerId(String playerId) => _guard(() async {
+    final response = await _auth.updateUser(
+      UserAttributes(data: {'player_id': playerId}),
+    );
+    // The auth state stream does not tell a metadata change on every
+    // platform: tell it here.
+    _changes.add(_userOf(response.user));
+  });
+
+  /// PostgREST's answers for a function or table it does not know: the
+  /// migration is missing.
+  static const _missing = {'PGRST205', 'PGRST202', '42P01', '42883'};
+
+  /// Runs [request], its failures told as [AccountException]. A request
+  /// still unanswered after [timeout] counts as a network failure; null
+  /// waits for the person (the Google window).
+  static Future<T> _guard<T>(
+    Future<T> Function() request, {
+    Duration? timeout = const Duration(seconds: 20),
+  }) async {
     try {
-      return await request();
+      final running = request();
+      return await (timeout == null ? running : running.timeout(timeout));
     } on AccountException {
       rethrow;
+    } on TimeoutException catch (error) {
+      throw AccountException(AccountProblem.network, error);
     } on AuthRetryableFetchException catch (error) {
       throw AccountException(AccountProblem.network, error);
     } on AuthException catch (error) {
       throw AccountException(_problemOf(error), error);
     } on PostgrestException catch (error) {
-      throw AccountException(AccountProblem.unknown, error);
+      throw AccountException(
+        _missing.contains(error.code)
+            ? AccountProblem.serverNotReady
+            : AccountProblem.unknown,
+        error,
+      );
     } catch (error) {
       debugPrint('Account request failed: $error');
       throw AccountException(AccountProblem.network, error);

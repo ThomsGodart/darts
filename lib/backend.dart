@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'account/account_controller.dart';
 import 'account/supabase_account_gateway.dart';
+import 'session/session.dart';
 import 'share/share_transport.dart';
 import 'share/supabase_share_transport.dart';
 import 'storage/app_database.dart';
@@ -41,6 +42,7 @@ ShareTransport? shareTransport({
 /// runs without accounts until its next launch.
 Future<AccountController?> accountController(
   AppDatabase database, {
+  PlayerCatalog? players,
   Future<void> Function()? beforeSync,
 }) async {
   if (supabaseUrl.isEmpty || supabasePublishableKey.isEmpty) return null;
@@ -57,6 +59,7 @@ Future<AccountController?> accountController(
         SupabaseCloudStore(client),
         beforeSync: beforeSync,
       ),
+      players: players,
     );
   } catch (error) {
     debugPrint('Accounts unavailable: $error');

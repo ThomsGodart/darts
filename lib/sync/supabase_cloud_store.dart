@@ -7,47 +7,67 @@ import 'cloud.dart';
 class SupabaseCloudStore implements CloudStore {
   SupabaseCloudStore(this._client);
 
+  /// PostgREST's answers for a table or function it does not know, and
+  /// Postgres's own: the migration is missing.
+  static const _missing = {'PGRST205', 'PGRST202', '42P01', '42883'};
+
+  /// Runs [request], a missing schema told as [CloudNotReady].
+  static Future<T> _call<T>(Future<T> Function() request) async {
+    try {
+      return await request();
+    } on PostgrestException catch (error) {
+      if (_missing.contains(error.code)) throw CloudNotReady(error);
+      rethrow;
+    }
+  }
+
   final SupabaseClient _client;
 
   /// The most rows one request returns (`max_rows` in the API settings).
   static const _page = 1000;
 
   @override
-  Future<void> pushPlayers(List<CloudPlayer> players) =>
-      _client.from('players').upsert([
-        for (final p in players)
-          {
-            'id': p.id,
-            'name': p.name,
-            'archived': p.archived,
-            'has_played': p.hasPlayed,
-            'deleted_at': null,
-          },
-      ], onConflict: 'id');
+  Future<void> pushPlayers(List<CloudPlayer> players) => _call(
+    () => _client.from('players').upsert([
+      for (final p in players)
+        {
+          'id': p.id,
+          'name': p.name,
+          'archived': p.archived,
+          'has_played': p.hasPlayed,
+          'deleted_at': null,
+        },
+    ], onConflict: 'id'),
+  );
 
   @override
-  Future<void> pushSessions(List<CloudSession> sessions) =>
-      _client.from('sessions').upsert([
-        for (final s in sessions)
-          {
-            'id': s.id,
-            'created_at': s.createdAt.toUtc().toIso8601String(),
-            'events': s.events,
-            'deleted_at': null,
-          },
-      ], onConflict: 'id');
+  Future<void> pushSessions(List<CloudSession> sessions) => _call(
+    () => _client.from('sessions').upsert([
+      for (final s in sessions)
+        {
+          'id': s.id,
+          'created_at': s.createdAt.toUtc().toIso8601String(),
+          'events': s.events,
+          'deleted_at': null,
+        },
+    ], onConflict: 'id'),
+  );
 
   @override
-  Future<void> deletePlayers(List<String> ids) => _client
-      .from('players')
-      .update({'deleted_at': _now()})
-      .inFilter('id', ids);
+  Future<void> deletePlayers(List<String> ids) => _call(
+    () => _client
+        .from('players')
+        .update({'deleted_at': _now()})
+        .inFilter('id', ids),
+  );
 
   @override
-  Future<void> deleteSessions(List<String> ids) => _client
-      .from('sessions')
-      .update({'deleted_at': _now(), 'events': <Object?>[]})
-      .inFilter('id', ids);
+  Future<void> deleteSessions(List<String> ids) => _call(
+    () => _client
+        .from('sessions')
+        .update({'deleted_at': _now(), 'events': <Object?>[]})
+        .inFilter('id', ids),
+  );
 
   static String _now() => DateTime.now().toUtc().toIso8601String();
 
@@ -97,7 +117,7 @@ class SupabaseCloudStore implements CloudStore {
     while (true) {
       var query = _client.from(table).select();
       if (from != null) query = query.gte('updated_at', from);
-      final page = await query.order('updated_at').limit(_page);
+      final page = await _call(() => query.order('updated_at').limit(_page));
       rows.addAll(page);
       if (page.length < _page) return rows;
       final last = page.last['updated_at']! as String;

@@ -47,6 +47,17 @@ class CloudChanges {
   final String? cursor;
 }
 
+/// The server answers, but lacks what accounts need: its database
+/// migration was not applied (`supabase db push`).
+class CloudNotReady implements Exception {
+  const CloudNotReady(this.cause);
+
+  final Object cause;
+
+  @override
+  String toString() => 'CloudNotReady($cause)';
+}
+
 /// The signed-in account's rows on the server.
 abstract interface class CloudStore {
   Future<void> pushPlayers(List<CloudPlayer> players);
@@ -74,8 +85,12 @@ class InMemoryCloudStore implements CloudStore {
   /// Makes every request fail, like a lost network.
   bool offline = false;
 
+  /// Makes every request fail as a server without the accounts' tables.
+  bool notReady = false;
+
   void _check() {
     if (offline) throw StateError('offline');
+    if (notReady) throw const CloudNotReady('no tables');
   }
 
   void _touch(String id) => _changedAt[id] = ++_clock;

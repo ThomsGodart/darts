@@ -251,4 +251,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('account-tile')), findsNothing);
   });
+
+  testWidgets('the own player is shown and can be renamed', (tester) async {
+    final rig = AccountRig();
+    rig.gateway.register('ana@example.com', 'secret-123');
+    await rig.controller.signIn('ana@example.com', 'secret-123');
+    await pumpAccount(tester, rig);
+    await tester.pumpAndSettle();
+
+    expect(find.text('ana'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('rename-own-player')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('own-player-name')), 'Annie');
+    await tester.tap(find.widgetWithText(FilledButton, 'Renommer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Annie'), findsOneWidget);
+  });
+
+  testWidgets('a server without the accounts\' tables is said plainly', (
+    tester,
+  ) async {
+    final rig = AccountRig();
+    rig.gateway.register('ana@example.com', 'secret-123');
+    rig.cloud.notReady = true;
+    await pumpAccount(tester, rig);
+    await fill(tester, 'ana@example.com', 'secret-123');
+    await submit(tester);
+
+    expect(find.textContaining('pas encore installé'), findsOneWidget);
+  });
 }

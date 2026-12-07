@@ -14,3 +14,5 @@
 - [ ] Data safety / App Privacy : email et données de jeu liées au compte
 
 ## Comments
+
+- 2026-12-07 : vérifié sur le projet hébergé : Google est activé, mais les tables `sessions` et `players` n'existent pas (`PGRST205`). La migration n'a pas été appliquée : la synchronisation et la suppression du compte échouent. L'app le dit maintenant (« serveur des comptes pas encore installé »).

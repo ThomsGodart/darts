@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../session/session.dart';
+import '../sync/cloud.dart';
 import '../sync/sync_engine.dart';
 import 'account.dart';
 
@@ -17,8 +19,14 @@ class UnsyncedChanges implements Exception {
 
 /// The account the app is signed in to, and its sync (docs/adr/0008).
 class AccountController extends ChangeNotifier {
-  AccountController(this._gateway, this._sync, {DateTime Function()? now})
-    : _now = now ?? DateTime.now {
+  /// [players] is the device's catalog, where the account's own player
+  /// lives; without it the account has none.
+  AccountController(
+    this._gateway,
+    this._sync, {
+    this._players,
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now {
     _user = _gateway.user;
     _subscription = _gateway.changes.listen(_userChanged);
     _lifecycle = AppLifecycleListener(onPause: _syncInBackground);
@@ -27,7 +35,12 @@ class AccountController extends ChangeNotifier {
 
   final AccountGateway _gateway;
   final SyncEngine _sync;
+  final PlayerCatalog? _players;
   final DateTime Function() _now;
+
+  /// How long a sync may take before it counts as failed: a request
+  /// that never answers must not keep the account screen waiting.
+  static const syncTimeout = Duration(seconds: 30);
   late final StreamSubscription<AccountUser?> _subscription;
   late final AppLifecycleListener _lifecycle;
   AccountUser? _user;
@@ -43,12 +56,23 @@ class AccountController extends ChangeNotifier {
 
   SyncStatus status = SyncStatus.idle;
 
+  /// Whether the last sync failed because the server lacks the accounts'
+  /// tables: its migration was not applied.
+  bool serverNotReady = false;
+
+  Player? _ownPlayer;
+
+  /// The player who is the person signed in: listed first and picked by
+  /// default. Null when signed out, and until this device has it.
+  Player? get ownPlayer => _ownPlayer;
+
   /// When the last sync ended well, in this run of the app.
   DateTime? lastSynced;
 
   void _userChanged(AccountUser? user) {
     final signedIn = _user == null && user != null;
     _user = user;
+    if (user == null) _ownPlayer = null;
     notifyListeners();
     // The first sync of a device uploads what it played without account.
     if (signedIn && !_leaving) _syncInBackground();
@@ -70,17 +94,77 @@ class AccountController extends ChangeNotifier {
   Future<void> _runSync(String accountId) async {
     status = SyncStatus.syncing;
     notifyListeners();
+    var reached = false;
     try {
-      await _sync.run(accountId);
+      await _sync.run(accountId).timeout(syncTimeout);
+      reached = true;
       status = SyncStatus.idle;
+      serverNotReady = false;
       lastSynced = _now();
     } catch (error) {
       debugPrint('Sync failed: $error');
       status = SyncStatus.failed;
+      serverNotReady = error is CloudNotReady;
       rethrow;
     } finally {
+      // After the pull: the account's player may have just arrived.
+      await _ensureOwnPlayer(reached: reached);
       notifyListeners();
     }
+  }
+
+  /// Finds the account's own player on this device, or makes it: a
+  /// player already named as the account becomes it. While the account
+  /// is out of reach, a player it names that this device lacks is waited
+  /// for rather than made twice.
+  Future<void> _ensureOwnPlayer({required bool reached}) async {
+    final players = _players;
+    final user = _user;
+    if (players == null || user == null || _leaving) return;
+    try {
+      final active = await players.active();
+      if (user.playerId case final id?) {
+        final found = active.where((p) => p.id == id).firstOrNull;
+        if (found != null || !reached) {
+          _ownPlayer = found;
+          return;
+        }
+      }
+      final name = user.suggestedName;
+      final own =
+          active
+              .where((p) => p.name.toLowerCase() == name.toLowerCase())
+              .firstOrNull ??
+          await players.add(await _freeName(players, name));
+      _ownPlayer = own;
+      if (user.playerId != own.id) await _gateway.setPlayerId(own.id);
+    } catch (error) {
+      // Tried again at the next sync.
+      debugPrint('Own player not set: $error');
+    }
+  }
+
+  /// [name], or [name] followed by the first number that makes it free.
+  static Future<String> _freeName(PlayerCatalog players, String name) async {
+    var candidate = name;
+    for (var n = 2; await players.nameProblem(candidate) != null; n++) {
+      candidate = '$name $n';
+    }
+    return candidate;
+  }
+
+  /// Renames the own player; says why not when the name cannot be used.
+  Future<PlayerNameProblem?> renameOwnPlayer(String name) async {
+    final players = _players;
+    final own = _ownPlayer;
+    if (players == null || own == null) return null;
+    final problem = await players.nameProblem(name, renaming: own);
+    if (problem != null) return problem;
+    await players.rename(own, name.trim());
+    _ownPlayer = (await players.active()).firstWhere((p) => p.id == own.id);
+    notifyListeners();
+    _syncInBackground();
+    return null;
   }
 
   Future<void> signIn(String email, String password) =>

@@ -13,6 +13,14 @@ An account owns its players: the player catalog of a device signed in to it beco
 - **Deletions** are tombstones: `deleted_at` on the server, a local `sync_deletions` row until it is pushed.
 - **When.** At startup when signed in, right after signing in, when the app goes to the background, and on demand from the account screen.
 
+## The account's own player
+
+An account has one player who is the person signed in. Its id is kept in the account itself (Supabase user metadata `player_id`), so every device of the account knows it without a new table. On sign-in, a device adopts its player of the same name as the account (Google's name, or the part of the email before the @), or makes one. A device that has not received that player yet, with the account out of reach, waits rather than make a second one. The own player is listed first, picked for a new session, renamed from the account screen, and cannot be removed.
+
+## The welcome screen
+
+Signed out, the app opens on signing in or creating an account, with "Jouer hors ligne" under it. Playing offline is remembered; signing out or deleting the account asks again.
+
 ## Signing in, out, and deleting
 
 - **First sign-in** on a device uploads the local history and players to the account.

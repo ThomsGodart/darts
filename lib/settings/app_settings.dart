@@ -41,6 +41,7 @@ class AppSettings extends ChangeNotifier {
   /// Keys are stored: never rename one.
   static const _portraitLockKey = 'portraitLock';
   static const _statsHiddenPlayersKey = 'statsHiddenPlayers';
+  static const _playsOfflineKey = 'playsOffline';
 
   final SettingsStore _store;
   bool _portraitLock = false;
@@ -48,6 +49,17 @@ class AppSettings extends ChangeNotifier {
   /// Whether the game screen stays in portrait when the phone is turned.
   /// Off by default: the game screen follows the phone.
   bool get portraitLock => _portraitLock;
+
+  bool _loaded = false;
+
+  /// Whether the stored settings were read: until then, defaults apply.
+  bool get loaded => _loaded;
+
+  bool _playsOffline = false;
+
+  /// Whether the person chose to play without an account, rather than
+  /// sign in from the welcome screen. Signing out asks again.
+  bool get playsOffline => _playsOffline;
 
   Set<String> _statsHiddenPlayers = const {};
 
@@ -60,14 +72,27 @@ class AppSettings extends ChangeNotifier {
   Future<void> load() async {
     try {
       _portraitLock = await _store.readBool(_portraitLockKey) ?? false;
+      _playsOffline = await _store.readBool(_playsOfflineKey) ?? false;
       final hidden = await _store.readString(_statsHiddenPlayersKey);
       if (hidden != null) {
         _statsHiddenPlayers = {...(jsonDecode(hidden) as List).cast<String>()};
       }
     } catch (_) {
-      return;
+      // The defaults stay.
     }
+    _loaded = true;
     notifyListeners();
+  }
+
+  /// Changes the choice at once, then stores it.
+  Future<void> setPlaysOffline(bool value) async {
+    _playsOffline = value;
+    notifyListeners();
+    try {
+      await _store.writeBool(_playsOfflineKey, value: value);
+    } catch (_) {
+      // The choice still applies until the app closes.
+    }
   }
 
   /// Changes the setting at once, then stores it. A store that cannot be

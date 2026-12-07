@@ -2,10 +2,25 @@ import 'dart:async';
 
 /// Who is signed in.
 class AccountUser {
-  const AccountUser({required this.id, this.email});
+  const AccountUser({required this.id, this.email, this.playerId, this.name});
 
   final String id;
   final String? email;
+
+  /// The id of the account's own player, once it has one.
+  final String? playerId;
+
+  /// The name the account came with (Google's), if any.
+  final String? name;
+
+  /// The name its own player starts with: the account's, or the part of
+  /// the email before the @.
+  String get suggestedName {
+    final given = name?.trim() ?? '';
+    if (given.isNotEmpty) return given;
+    final local = email?.split('@').first.trim() ?? '';
+    return local.isEmpty ? 'Moi' : local;
+  }
 }
 
 /// Why an account request failed.
@@ -17,6 +32,9 @@ enum AccountProblem {
   invalidEmail,
   tooManyEmails,
   network,
+
+  /// The server lacks what accounts need: its migration was not applied.
+  serverNotReady,
 
   /// The person closed the Google window: nothing to say.
   cancelled,
@@ -73,6 +91,9 @@ abstract interface class AccountGateway {
 
   /// Deletes the account and everything it keeps on the server.
   Future<void> deleteAccount();
+
+  /// Records [playerId] as the account's own player, on every device.
+  Future<void> setPlayerId(String playerId);
 }
 
 /// Accounts kept in memory, for tests.
@@ -89,6 +110,12 @@ class InMemoryAccountGateway implements AccountGateway {
   final bool confirmsEmail;
 
   final _passwords = <String, String>{};
+
+  /// Each account's own player, by account id.
+  final _playerIds = <String, String>{};
+
+  /// The name Google gives the accounts it signs in.
+  String? googleName;
   final _unconfirmed = <String>{};
   final _changes = StreamController<AccountUser?>.broadcast();
   final _recovery = StreamController<void>.broadcast();
@@ -99,6 +126,11 @@ class InMemoryAccountGateway implements AccountGateway {
 
   /// Makes the next request fail with [problem].
   void failNext(AccountProblem problem) => _nextProblem = problem;
+
+  /// Records [playerId] as the own player of account [accountId], as
+  /// another device would have.
+  void linkPlayer(String accountId, String playerId) =>
+      _playerIds[accountId] = playerId;
 
   /// Adds an account, confirmed.
   void register(String email, String password) => _passwords[email] = password;
@@ -140,8 +172,11 @@ class InMemoryAccountGateway implements AccountGateway {
     if (_unconfirmed.contains(email)) {
       throw const AccountException(AccountProblem.emailNotConfirmed);
     }
-    _become(AccountUser(id: 'user-$email', email: email));
+    _become(_account('user-$email', email));
   }
+
+  AccountUser _account(String id, String email, [String? name]) =>
+      AccountUser(id: id, email: email, playerId: _playerIds[id], name: name);
 
   @override
   Future<SignUpOutcome> signUp(String email, String password) async {
@@ -157,14 +192,14 @@ class InMemoryAccountGateway implements AccountGateway {
       _unconfirmed.add(email);
       return SignUpOutcome.confirmEmail;
     }
-    _become(AccountUser(id: 'user-$email', email: email));
+    _become(_account('user-$email', email));
     return SignUpOutcome.signedIn;
   }
 
   @override
   Future<void> signInWithGoogle() async {
     _check();
-    _become(AccountUser(id: 'google-${_ids++}', email: 'google@example.com'));
+    _become(_account('google-${_ids++}', 'google@example.com', googleName));
   }
 
   @override
@@ -192,6 +227,23 @@ class InMemoryAccountGateway implements AccountGateway {
   Future<void> deleteAccount() async {
     _check();
     if (_user?.email case final email?) _passwords.remove(email);
+    _playerIds.remove(_user?.id);
     _become(null);
+  }
+
+  @override
+  Future<void> setPlayerId(String playerId) async {
+    _check();
+    final user = _user;
+    if (user == null) return;
+    _playerIds[user.id] = playerId;
+    _become(
+      AccountUser(
+        id: user.id,
+        email: user.email,
+        playerId: playerId,
+        name: user.name,
+      ),
+    );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../session/session.dart';
 import '../theme/darts_space.dart';
 import 'account.dart';
 import 'account_controller.dart';
@@ -18,6 +19,8 @@ String? accountProblemText(AccountProblem problem) => switch (problem) {
   AccountProblem.tooManyEmails =>
     'Trop de tentatives. Réessayez dans quelques minutes.',
   AccountProblem.network => 'Connexion impossible. Vérifiez le réseau.',
+  AccountProblem.serverNotReady =>
+    'Le serveur des comptes n’est pas encore installé. Réessayez plus tard.',
   AccountProblem.cancelled => null,
   AccountProblem.unknown => 'Une erreur est survenue. Réessayez.',
 };
@@ -38,7 +41,7 @@ class AccountScreen extends StatelessWidget {
     body: ListenableBuilder(
       listenable: account,
       builder: (context, _) => account.user == null
-          ? _SignedOut(account: account)
+          ? SignInPanel(account: account)
           : _SignedIn(account: account, user: account.user!),
     ),
   );
@@ -46,16 +49,28 @@ class AccountScreen extends StatelessWidget {
 
 enum _Mode { signIn, signUp }
 
-class _SignedOut extends StatefulWidget {
-  const _SignedOut({required this.account});
+/// Signing in or creating an account: email and password, or Google.
+class SignInPanel extends StatefulWidget {
+  const SignInPanel({
+    super.key,
+    required this.account,
+    this.header = const [],
+    this.footer = const [],
+  });
 
   final AccountController account;
 
+  /// Shown above the form, in place of the line on what an account does.
+  final List<Widget> header;
+
+  /// Shown under the form.
+  final List<Widget> footer;
+
   @override
-  State<_SignedOut> createState() => _SignedOutState();
+  State<SignInPanel> createState() => _SignInPanelState();
 }
 
-class _SignedOutState extends State<_SignedOut> {
+class _SignInPanelState extends State<SignInPanel> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
@@ -133,11 +148,15 @@ class _SignedOutState extends State<_SignedOut> {
     return ListView(
       padding: const EdgeInsets.all(DartsSpace.lg),
       children: [
-        Text(
-          'Avec un compte, votre historique et vos statistiques vous suivent '
-          'sur tous vos appareils. Sans compte, tout reste sur cet appareil.',
-          style: theme.textTheme.bodyLarge,
-        ),
+        if (widget.header.isNotEmpty)
+          ...widget.header
+        else
+          Text(
+            'Avec un compte, votre historique et vos statistiques vous '
+            'suivent sur tous vos appareils. Sans compte, tout reste sur cet '
+            'appareil.',
+            style: theme.textTheme.bodyLarge,
+          ),
         const SizedBox(height: DartsSpace.xl),
         SegmentedButton<_Mode>(
           segments: const [
@@ -281,6 +300,7 @@ class _SignedOutState extends State<_SignedOut> {
             label: const Text('Continuer avec Google'),
           ),
         ],
+        ...widget.footer,
       ],
     );
   }
@@ -380,6 +400,11 @@ class _SignedInState extends State<_SignedIn> {
     }
   }
 
+  Future<void> _renameOwnPlayer() => showDialog<void>(
+    context: context,
+    builder: (_) => _OwnNameDialog(account: _account),
+  );
+
   Future<void> _signOut() async {
     setState(() {
       _busy = true;
@@ -455,6 +480,9 @@ class _SignedInState extends State<_SignedIn> {
 
   String _syncLine() => switch (_account.status) {
     SyncStatus.syncing => 'Synchronisation…',
+    SyncStatus.failed when _account.serverNotReady =>
+      'Le serveur des comptes n’est pas encore installé : rien n’a pu être '
+          'synchronisé. Vos parties restent sur cet appareil.',
     SyncStatus.failed =>
       'Dernière synchronisation échouée. Vos parties restent sur cet '
           'appareil et partiront à la prochaine.',
@@ -479,6 +507,29 @@ class _SignedInState extends State<_SignedIn> {
           widget.user.email ?? '',
           key: const Key('account-email-shown'),
           style: theme.textTheme.bodyLarge,
+        ),
+        const SizedBox(height: DartsSpace.xl),
+        Text('Votre joueur', style: theme.textTheme.titleLarge),
+        const SizedBox(height: DartsSpace.xs),
+        ListTile(
+          key: const Key('own-player'),
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.person_outline),
+          title: Text(
+            _account.ownPlayer?.name ?? 'En attente de synchronisation…',
+          ),
+          subtitle: const Text(
+            'Toujours dans la liste des joueurs, coché pour une nouvelle '
+            'session.',
+          ),
+          trailing: _account.ownPlayer == null
+              ? null
+              : IconButton(
+                  key: const Key('rename-own-player'),
+                  tooltip: 'Renommer',
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: _busy ? null : _renameOwnPlayer,
+                ),
         ),
         const SizedBox(height: DartsSpace.xl),
         Text('Synchronisation', style: theme.textTheme.titleLarge),
@@ -636,4 +687,62 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
       ],
     );
   }
+}
+
+/// Renames the account's own player, the problem told under the field.
+class _OwnNameDialog extends StatefulWidget {
+  const _OwnNameDialog({required this.account});
+
+  final AccountController account;
+
+  @override
+  State<_OwnNameDialog> createState() => _OwnNameDialogState();
+}
+
+class _OwnNameDialogState extends State<_OwnNameDialog> {
+  late final _name = TextEditingController(
+    text: widget.account.ownPlayer?.name,
+  );
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final problem = await widget.account.renameOwnPlayer(_name.text);
+    if (!mounted) return;
+    if (problem == null) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(
+      () => _error = switch (problem) {
+        PlayerNameProblem.empty => 'Saisissez un nom.',
+        PlayerNameProblem.taken => 'Un autre joueur porte déjà ce nom.',
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Votre nom'),
+    content: TextField(
+      key: const Key('own-player-name'),
+      controller: _name,
+      autofocus: true,
+      textCapitalization: TextCapitalization.words,
+      decoration: InputDecoration(errorText: _error),
+      onSubmitted: (_) => _save(),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Annuler'),
+      ),
+      FilledButton(onPressed: _save, child: const Text('Renommer')),
+    ],
+  );
 }

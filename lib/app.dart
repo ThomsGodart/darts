@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'account/account_controller.dart';
 import 'account/account_screen.dart';
+import 'account/welcome_screen.dart';
 
 import 'home/home_screen.dart';
 import 'session/session.dart';
@@ -69,6 +70,8 @@ class _DartsAppState extends State<DartsApp> {
   void initState() {
     super.initState();
     _settings.load();
+    _signedIn = widget.account?.user != null;
+    widget.account?.addListener(_accountChanged);
     _recovery = widget.account?.passwordRecovery.listen((_) {
       final navigator = _navigator.currentState;
       if (navigator != null && navigator.mounted) {
@@ -81,8 +84,22 @@ class _DartsAppState extends State<DartsApp> {
   final _navigator = GlobalKey<NavigatorState>();
   StreamSubscription<void>? _recovery;
 
+  bool _signedIn = false;
+
+  /// Signing out (or deleting the account) leads back to the welcome
+  /// screen, over whatever screen it was done from.
+  void _accountChanged() {
+    final signedIn = widget.account?.user != null;
+    if (_signedIn && !signedIn) {
+      unawaited(_settings.setPlaysOffline(false));
+      _navigator.currentState?.popUntil((route) => route.isFirst);
+    }
+    _signedIn = signedIn;
+  }
+
   @override
   void dispose() {
+    widget.account?.removeListener(_accountChanged);
     if (widget.fullscreen == null) _fullscreen.dispose();
     _settings.dispose();
     _launcher.dispose();
@@ -102,11 +119,28 @@ class _DartsAppState extends State<DartsApp> {
       supportedLocales: const [Locale('fr'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: themeById(widget.themeId),
-      home: HomeScreen(
-        launcher: _launcher,
-        settings: _settings,
-        fullscreen: _fullscreen,
-        account: widget.account,
+      home: ListenableBuilder(
+        listenable: Listenable.merge([_settings, ?widget.account]),
+        builder: (context, _) {
+          final account = widget.account;
+          // Signed out, without having chosen to play offline: the welcome
+          // screen. A build without accounts goes straight home.
+          if (account != null && account.user == null) {
+            if (!_settings.loaded) return const Scaffold();
+            if (!_settings.playsOffline) {
+              return WelcomeScreen(
+                account: account,
+                onPlayOffline: () => _settings.setPlaysOffline(true),
+              );
+            }
+          }
+          return HomeScreen(
+            launcher: _launcher,
+            settings: _settings,
+            fullscreen: _fullscreen,
+            account: account,
+          );
+        },
       ),
     );
   }

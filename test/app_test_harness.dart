@@ -1,3 +1,4 @@
+import 'package:darts_points_counter/account/account_controller.dart';
 import 'package:darts_points_counter/app.dart';
 import 'package:darts_points_counter/session/session.dart';
 import 'package:darts_points_counter/settings/app_settings.dart';
@@ -33,6 +34,7 @@ Future<void> pumpApp(
   SettingsStore? settingsStore,
   ShareTransport? shareTransport,
   AppFullscreen? fullscreen,
+  AccountController? account,
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.75;
@@ -44,6 +46,7 @@ Future<void> pumpApp(
       settingsStore: settingsStore,
       shareTransport: shareTransport,
       fullscreen: fullscreen,
+      account: account,
     ),
   );
   await tester.pumpAndSettle();

@@ -1,4 +1,5 @@
 import 'package:darts_points_counter/account/account_controller.dart';
+import 'package:darts_points_counter/session/session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -67,5 +68,94 @@ void main() {
     final rig = AccountRig();
     await rig.controller.sync();
     expect(rig.local.pulls, 0);
+  });
+
+  group('own player', () {
+    Future<AccountRig> signedIn({String email = 'ana@example.com'}) async {
+      final rig = AccountRig();
+      rig.gateway.register(email, 'secret-123');
+      await rig.controller.signIn(email, 'secret-123');
+      await pumpEventQueue();
+      return rig;
+    }
+
+    test('signing in gives the account its own player, named after the '
+        'email, and records it on the account', () async {
+      final rig = await signedIn();
+      final own = rig.controller.ownPlayer!;
+      expect(own.name, 'ana');
+      expect(rig.controller.user!.playerId, own.id);
+      expect([for (final p in await rig.players.active()) p.id], [own.id]);
+    });
+
+    test('a player of this device with that name becomes it', () async {
+      final rig = AccountRig();
+      final mine = await rig.players.add('Ana');
+      rig.gateway.register('ana@example.com', 'secret-123');
+      await rig.controller.signIn('ana@example.com', 'secret-123');
+      await pumpEventQueue();
+      expect(rig.controller.ownPlayer!.id, mine.id);
+      expect(await rig.players.active(), hasLength(1));
+    });
+
+    test('the account keeps its player from one sign-in to the next', () async {
+      final rig = await signedIn();
+      final own = rig.controller.ownPlayer!;
+      await rig.controller.signOut();
+      expect(rig.controller.ownPlayer, isNull);
+      await rig.controller.signIn('ana@example.com', 'secret-123');
+      await pumpEventQueue();
+      expect(rig.controller.ownPlayer!.id, own.id);
+    });
+
+    test('Google gives its name to the player', () async {
+      final rig = AccountRig();
+      rig.gateway.googleName = 'Thomas G.';
+      await rig.controller.signInWithGoogle();
+      await pumpEventQueue();
+      expect(rig.controller.ownPlayer!.name, 'Thomas G.');
+    });
+
+    test('the own player can be renamed, not to a name taken', () async {
+      final rig = await signedIn();
+      await rig.players.add('Bob');
+      expect(await rig.controller.renameOwnPlayer('Annie'), isNull);
+      expect(rig.controller.ownPlayer!.name, 'Annie');
+      expect(
+        await rig.controller.renameOwnPlayer('bob'),
+        PlayerNameProblem.taken,
+      );
+      expect(rig.controller.ownPlayer!.name, 'Annie');
+    });
+
+    test('a player the account names but this device lacks yet is not '
+        'made twice while the sync fails', () async {
+      // A device whose catalog is empty, the account out of reach.
+      final rig = AccountRig()..cloud.offline = true;
+      rig.gateway
+        ..register('ana@example.com', 'secret-123')
+        ..linkPlayer('user-ana@example.com', 'p-from-another-device');
+      await rig.controller.signIn('ana@example.com', 'secret-123');
+      await pumpEventQueue();
+      expect(rig.controller.ownPlayer, isNull);
+      expect(await rig.players.active(), isEmpty);
+
+      // Once reached, a player still missing is made again.
+      rig.cloud.offline = false;
+      await rig.controller.sync();
+      await pumpEventQueue();
+      expect(rig.controller.ownPlayer, isNotNull);
+      expect(rig.controller.user!.playerId, rig.controller.ownPlayer!.id);
+    });
+  });
+
+  test('a server without the accounts\' tables is told apart', () async {
+    final rig = AccountRig();
+    rig.gateway.register('ana@example.com', 'secret-123');
+    rig.cloud.notReady = true;
+    await rig.controller.signIn('ana@example.com', 'secret-123');
+    await pumpEventQueue();
+    expect(rig.controller.status, SyncStatus.failed);
+    expect(rig.controller.serverNotReady, isTrue);
   });
 }

@@ -17,15 +17,17 @@ Future<void> main() async {
   unawaited(initCrashReporting());
   final database = AppDatabase.onDevice();
   final repository = DriftSessionRepository(database);
+  final catalog = DriftPlayerCatalog(database);
   // Restoring a signed-in account reads the device, not the network.
   final AccountController? account = await accountController(
     database,
+    players: catalog,
     beforeSync: repository.flush,
   );
   runApp(
     DartsApp(
       repository: repository,
-      catalog: DriftPlayerCatalog(database),
+      catalog: catalog,
       settingsStore: DriftSettingsStore(database),
       shareTransport: shareTransport(),
       account: account,

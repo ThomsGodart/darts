@@ -155,7 +155,9 @@ class _SetupScreenState extends State<SetupScreen> {
                   onChanged: setup.canPick(player)
                       ? (_) => setup.toggle(player)
                       : null,
-                  title: Text(player.name),
+                  title: Text(
+                    setup.isOwn(player) ? '${player.name} (vous)' : player.name,
+                  ),
                   controlAffinity: ListTileControlAffinity.leading,
                   secondary: PopupMenuButton<void Function()>(
                     tooltip: 'Options de ${player.name}',
@@ -165,10 +167,12 @@ class _SetupScreenState extends State<SetupScreen> {
                         value: () => _rename(player),
                         child: const Text('Renommer'),
                       ),
-                      PopupMenuItem(
-                        value: () => _remove(player),
-                        child: const Text('Supprimer'),
-                      ),
+                      // The account's own player stays: it is who plays.
+                      if (!setup.isOwn(player))
+                        PopupMenuItem(
+                          value: () => _remove(player),
+                          child: const Text('Supprimer'),
+                        ),
                     ],
                   ),
                 ),

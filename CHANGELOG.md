@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Signed out, the app opens on signing in or creating an account, with "Jouer hors ligne" under it.
+- An account has its own player: listed first, picked for a new session, renamed from the account screen, never removed.
+- Sync and account requests give up after a time limit, and a server without the accounts' tables is said plainly.
+
 - New games: Minigolf, Football, Warlord, Petits chevaux.
 - New game: Radar. "Aléatoire" in the setup picks a game and rules the players can play.
 - New games: Hit and Beat, Puissances de deux, Tireuse à bière, Combat, with their rules, end-of-game stats and history stats. Virtual opponents play Hit and Beat and Puissances de deux.

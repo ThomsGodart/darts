@@ -1,5 +1,6 @@
 import 'package:darts_points_counter/account/account.dart';
 import 'package:darts_points_counter/account/account_controller.dart';
+import 'package:darts_points_counter/session/session.dart';
 import 'package:darts_points_counter/sync/cloud.dart';
 import 'package:darts_points_counter/sync/sync_engine.dart';
 
@@ -39,19 +40,27 @@ class FakeSyncLocal implements SyncLocal {
 
 /// An account, its sync and what they touched.
 class AccountRig {
-  AccountRig({bool confirmsEmail = false, bool offersGoogle = true})
-    : gateway = InMemoryAccountGateway(
-        confirmsEmail: confirmsEmail,
-        offersGoogle: offersGoogle,
-      ) {
+  /// [playerStorage] holds the device's players: the app's, when it
+  /// runs on the same storage.
+  AccountRig({
+    bool confirmsEmail = false,
+    bool offersGoogle = true,
+    InMemoryPlayerStorage? playerStorage,
+  }) : gateway = InMemoryAccountGateway(
+         confirmsEmail: confirmsEmail,
+         offersGoogle: offersGoogle,
+       ),
+       players = InMemoryPlayerCatalog(playerStorage) {
     controller = AccountController(
       gateway,
       SyncEngine(local, cloud),
+      players: players,
       now: () => DateTime(2026, 12, 7, 18, 5),
     );
   }
 
   final InMemoryAccountGateway gateway;
+  final InMemoryPlayerCatalog players;
   final local = FakeSyncLocal();
   final cloud = InMemoryCloudStore();
   late final AccountController controller;

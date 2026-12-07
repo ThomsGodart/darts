@@ -192,4 +192,29 @@ void main() {
       expect(setup.kind, setup.config.kind);
     }
   });
+
+  test('the account\'s own player comes first and starts picked', () async {
+    final catalog = InMemoryPlayerCatalog();
+    await catalog.add('Bob');
+    final me = await catalog.add('Ana');
+    final setup = SetupController(catalog, ownPlayerId: me.id);
+    await setup.load();
+
+    expect([for (final p in setup.players) p.name], ['Ana', 'Bob']);
+    expect(setup.picked, [me]);
+    expect(setup.isOwn(me), isTrue);
+  });
+
+  test('a new session from the last game adds the own player first', () async {
+    final catalog = InMemoryPlayerCatalog();
+    final bob = await catalog.add('Bob');
+    final me = await catalog.add('Ana');
+    final setup = SetupController(
+      catalog,
+      from: (players: [bob], config: const X01Config()),
+      ownPlayerId: me.id,
+    );
+    await setup.load();
+    expect(setup.picked, [me, bob]);
+  });
 }

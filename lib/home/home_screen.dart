@@ -69,8 +69,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Shows the setup screen; null if the user backed out.
-  Future<GameSetup?> _askSetup({GameSetup? from, String? title}) async {
-    final setupController = widget.launcher.newSetup(from: from);
+  Future<GameSetup?> _askSetup({
+    GameSetup? from,
+    String? title,
+    bool newSession = false,
+  }) async {
+    final setupController = widget.launcher.newSetup(
+      from: from,
+      ownPlayerId: widget.account?.ownPlayer?.id,
+      pickOwnPlayer: newSession,
+    );
     final setup = await Navigator.of(context).push<GameSetup>(
       MaterialPageRoute(
         builder: (_) => title == null
@@ -90,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // Same players, same game as last time: one tap to play again.
     final last = await widget.launcher.lastSetup();
     if (!mounted) return;
-    final setup = await _askSetup(from: last);
+    final setup = await _askSetup(from: last, newSession: true);
     if (setup == null || !mounted) return;
     final controller = await widget.launcher.newGame(setup);
     if (!mounted) return controller.dispose();

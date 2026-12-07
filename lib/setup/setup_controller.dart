@@ -26,14 +26,23 @@ enum SetupProblem {
 /// State of the session setup screen, over the player catalog.
 class SetupController extends ChangeNotifier {
   /// A blank setup, or one starting from the players and rules of [from].
-  SetupController(this._catalog, {GameSetup? from})
-    : _picked = [
-        // Teams open on their members: they are put back together on the
-        // way out.
-        for (final side in from?.players ?? const <Player>[])
-          if (side.isTeam) ...side.members else side,
-      ],
-      _kind = from?.config.kind ?? GameKind.x01 {
+  ///
+  /// [ownPlayerId] is the signed-in person's player: listed first, and
+  /// picked first when the setup opens if [pickOwnPlayer] (a new
+  /// session; the next game of one keeps who was playing).
+  SetupController(
+    this._catalog, {
+    GameSetup? from,
+    this.ownPlayerId,
+    bool pickOwnPlayer = true,
+  }) : _ownOffered = !pickOwnPlayer,
+       _picked = [
+         // Teams open on their members: they are put back together on the
+         // way out.
+         for (final side in from?.players ?? const <Player>[])
+           if (side.isTeam) ...side.members else side,
+       ],
+       _kind = from?.config.kind ?? GameKind.x01 {
     if (from == null) return;
     _configs[from.config.kind] = from.config;
     if (!from.players.any((side) => side.isTeam)) return;
@@ -46,6 +55,22 @@ class SetupController extends ChangeNotifier {
   }
 
   final PlayerCatalog _catalog;
+
+  /// The signed-in person's player, if any.
+  final String? ownPlayerId;
+
+  /// Whether the own player was already picked once: unpicking it
+  /// sticks.
+  bool _ownOffered;
+
+  /// Whether [player] is the signed-in person's player.
+  bool isOwn(Player player) => player.id == ownPlayerId;
+
+  /// The catalog's players, the own player first.
+  Future<List<Player>> _active() async {
+    final players = await _catalog.active();
+    return [...players.where(isOwn), ...players.where((p) => !isOwn(p))];
+  }
 
   List<Player> _players = const [];
   bool _disposed = false;
@@ -175,7 +200,7 @@ class SetupController extends ChangeNotifier {
     _loadError = null;
     _notify();
     try {
-      _players = await _catalog.active();
+      _players = await _active();
       // A prefilled setup may carry names changed since, or players
       // removed since: take the catalog's word for both.
       final current = {for (final player in _players) player.id: player};
@@ -187,6 +212,11 @@ class SetupController extends ChangeNotifier {
       _picked
         ..clear()
         ..addAll(stillThere);
+      final own = _players.where(isOwn).firstOrNull;
+      if (!_ownOffered && own != null && !isPicked(own)) {
+        if (_picked.length < maxPlayers) _picked.insert(0, own);
+      }
+      _ownOffered = true;
     } catch (_) {
       _loadError = 'Impossible de charger les joueurs.';
     }
@@ -260,7 +290,7 @@ class SetupController extends ChangeNotifier {
       // Someone took the name between the check and the add.
       return PlayerNameProblem.taken;
     }
-    _players = await _catalog.active();
+    _players = await _active();
     if (canPick(player)) _pick(player);
     _notify();
     return null;
@@ -274,7 +304,7 @@ class SetupController extends ChangeNotifier {
     } on ArgumentError {
       return PlayerNameProblem.taken;
     }
-    _players = await _catalog.active();
+    _players = await _active();
     final renamed = _players.where((p) => p.id == player.id).firstOrNull;
     final index = _picked.indexWhere((p) => p.id == player.id);
     if (renamed != null && index != -1) _picked[index] = renamed;
@@ -285,7 +315,7 @@ class SetupController extends ChangeNotifier {
   Future<void> removePlayer(Player player) async {
     await _catalog.remove(player);
     _picked.removeWhere((p) => p.id == player.id);
-    _players = await _catalog.active();
+    _players = await _active();
     _notify();
   }
 }
