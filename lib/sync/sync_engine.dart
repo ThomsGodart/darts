@@ -1,0 +1,105 @@
+import 'cloud.dart';
+
+/// What this device changed since its last push.
+class LocalChanges {
+  const LocalChanges({
+    this.players = const [],
+    this.sessions = const [],
+    this.deletedPlayers = const [],
+    this.deletedSessions = const [],
+  });
+
+  final List<CloudPlayer> players;
+  final List<CloudSession> sessions;
+  final List<String> deletedPlayers;
+  final List<String> deletedSessions;
+}
+
+/// The device's side of a sync.
+abstract interface class SyncLocal {
+  /// The rows changed since the last push, marked as pushed. A change
+  /// made meanwhile marks its row again.
+  Future<LocalChanges> takeChanges();
+
+  /// Marks [changes] as not pushed again, after a push failed.
+  Future<void> restoreChanges(LocalChanges changes);
+
+  /// Forgets the deletions of [changes]: the account was told.
+  Future<void> forgetDeletions(LocalChanges changes);
+
+  /// Takes the players changed in the account. A player still changed
+  /// here is kept as it is: it is pushed next.
+  Future<void> applyPlayers(List<CloudPlayer> players);
+
+  /// Takes the sessions changed in the account, but neither a session
+  /// still changed here nor the open one.
+  Future<void> applySessions(List<CloudSession> sessions);
+
+  Future<String?> readCursor(String accountId);
+
+  Future<void> writeCursor(String accountId, String cursor);
+
+  /// Removes every session and player: the device is signed out.
+  Future<void> clear();
+
+  /// Marks every row as never pushed: the account is gone, and the data
+  /// would go to the next one this device signs in to.
+  Future<void> markAllUnsynced();
+}
+
+/// Brings the device and the signed-in account to the same rows
+/// (docs/adr/0008): pushes what changed here, then pulls what changed
+/// there.
+class SyncEngine {
+  SyncEngine(this._local, this._cloud, {this.beforeSync});
+
+  final SyncLocal _local;
+  final CloudStore _cloud;
+
+  /// Runs first: stores what was played, so that the push takes it.
+  final Future<void> Function()? beforeSync;
+
+  /// Throws when the account could not be reached; nothing is lost.
+  Future<void> run(String accountId) async {
+    await beforeSync?.call();
+    await _push();
+    final cursor = await _local.readCursor(accountId);
+    final changes = await _cloud.changesSince(cursor);
+    await _local.applyPlayers(changes.players);
+    await _local.applySessions(changes.sessions);
+    if (changes.cursor case final next?) {
+      await _local.writeCursor(accountId, next);
+    }
+  }
+
+  Future<void> _push() async {
+    final changes = await _local.takeChanges();
+    try {
+      if (changes.players.isNotEmpty) {
+        await _cloud.pushPlayers(changes.players);
+      }
+      for (var i = 0; i < changes.sessions.length; i += _batch) {
+        await _cloud.pushSessions(
+          changes.sessions.skip(i).take(_batch).toList(),
+        );
+      }
+      if (changes.deletedPlayers.isNotEmpty) {
+        await _cloud.deletePlayers(changes.deletedPlayers);
+      }
+      if (changes.deletedSessions.isNotEmpty) {
+        await _cloud.deleteSessions(changes.deletedSessions);
+      }
+    } catch (_) {
+      await _local.restoreChanges(changes);
+      rethrow;
+    }
+    await _local.forgetDeletions(changes);
+  }
+
+  /// Sessions per request: a journal is a few kilobytes.
+  static const _batch = 50;
+
+  Future<void> clear() => _local.clear();
+
+  Future<void> markAllUnsynced() => _local.markAllUnsynced();
+}

@@ -29,6 +29,13 @@ class DriftSessionRepository implements SessionRepository {
   @override
   void watchPersistFailure(void Function() onFailure) => _onFailure = onFailure;
 
+  /// By creation time: a session pulled from an account may be older than
+  /// those created here, whatever its row id.
+  static final _newestFirst = <OrderClauseGenerator<$SessionsTable>>[
+    (s) => OrderingTerm.desc(s.createdAt),
+    (s) => OrderingTerm.desc(s.id),
+  ];
+
   @override
   Future<Session> create() async {
     await _writes;
@@ -43,7 +50,7 @@ class DriftSessionRepository implements SessionRepository {
     await _writes;
     final session =
         await (_db.select(_db.sessions)
-              ..orderBy([(s) => OrderingTerm.desc(s.id)])
+              ..orderBy(_newestFirst)
               ..limit(1))
             .getSingleOrNull();
     if (session == null) return null;
@@ -56,7 +63,7 @@ class DriftSessionRepository implements SessionRepository {
     await _writes;
     final sessions = await (_db.select(
       _db.sessions,
-    )..orderBy([(s) => OrderingTerm.desc(s.id)])).get();
+    )..orderBy(_newestFirst)).get();
     // One query for every journal, grouped here, rather than one per session.
     final eventsBySession = <int, List<SessionEvent>>{};
     final gameStartsBySession = <int, List<DateTime>>{};
