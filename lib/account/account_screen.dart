@@ -574,8 +574,8 @@ class _SignedInState extends State<_SignedIn> {
         ),
         const SizedBox(height: DartsSpace.xs),
         Text(
-          'Vos parties restent dans votre compte ; elles quittent cet '
-          'appareil.',
+          'Les parties jouées connecté restent dans votre compte et quittent '
+          'cet appareil. Celles jouées sans compte restent ici.',
           style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: DartsSpace.xxl),

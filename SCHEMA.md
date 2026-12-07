@@ -6,7 +6,7 @@
 
 | Où | Technologie | Contenu | Persistant |
 |---|---|---|---|
-| Appareil (fichier `darts`) | SQLite via Drift, `schemaVersion = 5` | Sessions, journal d'événements, joueurs, réglages, suppressions à synchroniser | Oui |
+| Appareil (fichier `darts`) | SQLite via Drift, `schemaVersion = 6` | Sessions, journal d'événements, joueurs, réglages, suppressions à synchroniser | Oui |
 | Supabase, tables | Postgres, RLS | Joueurs et sessions des comptes (facultatifs) | Oui |
 | Supabase, Auth | Supabase Auth | Comptes : email + mot de passe, ou Google | Oui |
 | Supabase, Realtime | Diffusion (*broadcast*) | Messages de partage d'une session en direct | Non |
@@ -23,7 +23,7 @@ Synchronisation entre l'appareil et le compte : [docs/adr/0008](docs/adr/0008-ac
 | `settings` | `key` | Réglages, une ligne par clé ; aussi le curseur de synchro `sync.cursor.<compte>` |
 | `sync_deletions` | `uid` | Session ou joueur supprimé ici, en attente d'être signalé au compte |
 
-`sessions` et `players` portent aussi `dirty` : modifié depuis le dernier envoi au compte. Index uniques : `sessions_uid`, `players_uid`.
+`sessions` et `players` portent aussi `dirty` : modifié depuis le dernier envoi au compte. `sessions.in_account` : session du compte connecté (envoyée ou reçue) ; une partie jouée avant la connexion reste sur l’appareil. Réglage `sync.since.<compte>` : instant de connexion de l’appareil au compte. Index uniques : `sessions_uid`, `players_uid`.
 
 Le fichier SQLite s'appelle `darts`. Sur le web, il passe par un worker WebAssembly placé dans `web/` (voir README).
 

@@ -17,9 +17,11 @@ class LocalChanges {
 
 /// The device's side of a sync.
 abstract interface class SyncLocal {
-  /// The rows changed since the last push, marked as pushed. A change
-  /// made meanwhile marks its row again.
-  Future<LocalChanges> takeChanges();
+  /// The rows changed since the last push that belong in account
+  /// [accountId], marked as pushed: every player, but only the sessions
+  /// played since this device signed in to it, or pulled from it. A
+  /// change made meanwhile marks its row again.
+  Future<LocalChanges> takeChanges(String accountId);
 
   /// Marks [changes] as not pushed again, after a push failed.
   Future<void> restoreChanges(LocalChanges changes);
@@ -39,11 +41,12 @@ abstract interface class SyncLocal {
 
   Future<void> writeCursor(String accountId, String cursor);
 
-  /// Removes every session and player: the device is signed out.
+  /// Removes the account's sessions, and every player: the device is
+  /// signed out. Sessions played without the account stay.
   Future<void> clear();
 
-  /// Marks every row as never pushed: the account is gone, and the data
-  /// would go to the next one this device signs in to.
+  /// Marks every row as never pushed: the account is gone. Its sessions
+  /// stay on the device only; its players would go to the next account.
   Future<void> markAllUnsynced();
 }
 
@@ -62,7 +65,7 @@ class SyncEngine {
   /// Throws when the account could not be reached; nothing is lost.
   Future<void> run(String accountId) async {
     await beforeSync?.call();
-    await _push();
+    await _push(accountId);
     final cursor = await _local.readCursor(accountId);
     final changes = await _cloud.changesSince(cursor);
     await _local.applyPlayers(changes.players);
@@ -72,8 +75,8 @@ class SyncEngine {
     }
   }
 
-  Future<void> _push() async {
-    final changes = await _local.takeChanges();
+  Future<void> _push(String accountId) async {
+    final changes = await _local.takeChanges(accountId);
     try {
       if (changes.players.isNotEmpty) {
         await _cloud.pushPlayers(changes.players);

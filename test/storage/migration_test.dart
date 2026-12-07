@@ -199,6 +199,52 @@ void main() {
       expect(session.dirty, isTrue, reason: 'not uploaded to any account');
     },
   );
+
+  test('a v5 database marks the sessions an account already holds', () async {
+    final database = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          // Schema as shipped with accounts.
+          raw.execute('''
+          CREATE TABLE sessions (
+            id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+            created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+            uid TEXT NULL,
+            dirty INTEGER NOT NULL DEFAULT 1 CHECK (dirty IN (0, 1))
+          );
+          CREATE TABLE session_events (
+            session_id INTEGER NOT NULL REFERENCES sessions (id),
+            seq INTEGER NOT NULL,
+            type TEXT NOT NULL,
+            payload TEXT NOT NULL,
+            recorded_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+            PRIMARY KEY (session_id, seq)
+          );
+          CREATE TABLE players (
+            id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1)),
+            has_played INTEGER NOT NULL DEFAULT 0 CHECK (has_played IN (0, 1)),
+            uid TEXT NULL,
+            dirty INTEGER NOT NULL DEFAULT 1 CHECK (dirty IN (0, 1))
+          );
+          CREATE TABLE settings ("key" TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL);
+          CREATE TABLE sync_deletions (uid TEXT NOT NULL PRIMARY KEY, kind TEXT NOT NULL);
+          INSERT INTO sessions (id, uid, dirty) VALUES (1, 'pushed', 0), (2, 'not-pushed', 1);
+          INSERT INTO settings ("key", value) VALUES ('sync.cursor.user-1', '7');
+        ''');
+          raw.userVersion = 5;
+        },
+      ),
+    );
+    addTearDown(database.close);
+
+    final sessions = {
+      for (final s in await database.select(database.sessions).get())
+        s.uid: s.inAccount,
+    };
+    expect(sessions, {'pushed': true, 'not-pushed': false});
+  });
 }
 
 final _uuid = RegExp(

@@ -11,7 +11,8 @@ class FakeSyncLocal implements SyncLocal {
   bool unsynced = false;
 
   @override
-  Future<LocalChanges> takeChanges() async => const LocalChanges();
+  Future<LocalChanges> takeChanges(String accountId) async =>
+      const LocalChanges();
 
   @override
   Future<void> restoreChanges(LocalChanges changes) async {}

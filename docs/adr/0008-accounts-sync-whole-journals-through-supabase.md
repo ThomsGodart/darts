@@ -23,8 +23,8 @@ Signed out, the app opens on signing in or creating an account, with "Jouer hors
 
 ## Signing in, out, and deleting
 
-- **First sign-in** on a device uploads the local history and players to the account.
-- **Signing out** pushes what is left, then removes the account's sessions and players from the device: they stay in the account, and the device is clean for the next person. If the push fails, the person chooses between waiting and losing the unsynced changes.
+- **Only games played signed in.** A device records when it signed in to the account (`sync.since.<account>`). It pushes the sessions started since then, and marks them, like the ones it pulls, as the account's (`sessions.in_account`). Games played before signing in stay on the device only (decided 2026-12-07; it replaced uploading the whole local history). Players all go to the account: it owns them.
+- **Signing out** pushes what is left, then removes the account's sessions and every player from the device: they stay in the account. Games played without the account stay on the device. If the push fails, the person chooses between waiting and losing the unsynced changes.
 - **Deleting the account** (`delete_my_account()`, required by both stores) removes the user and, by cascade, every row on the server. The device keeps its local copy, now local-only.
 
 ## Considered options

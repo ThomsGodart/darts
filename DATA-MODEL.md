@@ -12,6 +12,7 @@
 | `createdAt` | date-heure | défaut : instant de création |
 | `uid` | texte (UUID) | unique ; même valeur sur tous les appareils d'un compte |
 | `dirty` | booléen | défaut `true` : modifiée depuis le dernier envoi au compte |
+| `inAccount` | booléen | défaut `false` : session du compte connecté (envoyée ou reçue) ; une partie jouée avant la connexion reste sur l'appareil |
 
 Une session est une coquille : son contenu est entièrement porté par son journal.
 

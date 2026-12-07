@@ -5,6 +5,7 @@ import 'package:darts_points_counter/storage/drift_session_repository.dart';
 import 'package:darts_points_counter/storage/drift_sync_store.dart';
 import 'package:darts_points_counter/sync/cloud.dart';
 import 'package:darts_points_counter/sync/sync_engine.dart';
+import 'package:drift/drift.dart' show TableUpdateQuery, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,10 +15,15 @@ const account = 'user-1';
 
 /// One phone: its database, and a sync with [cloud].
 class Device {
-  Device(CloudStore cloud) : db = AppDatabase(NativeDatabase.memory()) {
+  Device(CloudStore cloud, {DateTime Function()? now})
+    : db = AppDatabase(NativeDatabase.memory()) {
     repository = DriftSessionRepository(db);
     catalog = DriftPlayerCatalog(db);
-    sync = SyncEngine(DriftSyncStore(db), cloud, beforeSync: repository.flush);
+    sync = SyncEngine(
+      DriftSyncStore(db, now: now),
+      cloud,
+      beforeSync: repository.flush,
+    );
   }
 
   final AppDatabase db;
@@ -42,6 +48,16 @@ class Device {
     for (final p in await catalog.active()) p.name,
   ];
 
+  /// Makes every session stored so far a day old: played long before
+  /// signing in.
+  Future<void> age() => db
+      .update(db.sessions)
+      .write(
+        SessionsCompanion(
+          createdAt: Value(DateTime.now().subtract(const Duration(days: 1))),
+        ),
+      );
+
   /// Who played each session in the history, by id, newest first.
   Future<List<List<String>>> history() async => [
     for (final r in await repository.history())
@@ -54,12 +70,46 @@ void main() {
   late Device phone;
   late Device tablet;
 
-  setUp(() {
+  setUp(() async {
     cloud = InMemoryCloudStore();
     phone = Device(cloud);
     tablet = Device(cloud);
     addTearDown(phone.db.close);
     addTearDown(tablet.db.close);
+    // Both signed in before anything is played.
+    await phone.run();
+    await tablet.run();
+  });
+
+  test('games played before signing in stay on the device; games played '
+      'since go to the account', () async {
+    final device = Device(cloud);
+    addTearDown(device.db.close);
+    final ana = await device.catalog.add('Ana');
+    await device.play([ana]);
+    await device.age();
+    await device.run();
+    expect(cloud.sessions, isEmpty);
+    expect(cloud.players, hasLength(1), reason: 'the account owns players');
+
+    await device.play([ana]);
+    await device.run();
+    expect(cloud.sessions, hasLength(1));
+  });
+
+  test('signing out keeps the games played without the account', () async {
+    final device = Device(cloud);
+    addTearDown(device.db.close);
+    final ana = await device.catalog.add('Ana');
+    await device.play([ana]);
+    await device.age();
+    await device.run();
+    await device.play([ana]);
+    await device.run();
+
+    await device.sync.clear();
+    expect(await device.history(), hasLength(1));
+    expect(await device.names(), isEmpty);
   });
 
   test(
@@ -202,19 +252,100 @@ void main() {
     expect(resumed!.state.game, isNotNull);
   });
 
-  test('signing out empties the device; a deleted account leaves its data '
-      'to be uploaded again', () async {
+  test('signing out empties the device of the account\'s games', () async {
     final ana = await phone.catalog.add('Ana');
     await phone.play([ana]);
     await phone.run();
-
-    await phone.sync.markAllUnsynced();
-    final changes = await DriftSyncStore(phone.db).takeChanges();
-    expect(changes.players, hasLength(1));
-    expect(changes.sessions, hasLength(1));
 
     await phone.sync.clear();
     expect(await phone.names(), isEmpty);
     expect(await phone.history(), isEmpty);
   });
+
+  test('a deleted account\'s games stay on the device and do not go to the '
+      'next account; its players do', () async {
+    final ana = await phone.catalog.add('Ana');
+    await phone.play([ana]);
+    await phone.run();
+
+    await phone.sync.markAllUnsynced();
+    final later = DriftSyncStore(
+      phone.db,
+      now: () => DateTime.now().add(const Duration(hours: 1)),
+    );
+    final changes = await later.takeChanges('user-2');
+    expect(changes.players, hasLength(1));
+    expect(changes.sessions, isEmpty);
+  });
+
+  test('a journal the server sends back with its keys reordered, as '
+      'Postgres JSONB does, is not rewritten', () async {
+    final jsonb = _JsonbCloud(cloud);
+    final device = Device(jsonb);
+    addTearDown(device.db.close);
+    await device.run();
+    final ana = await device.catalog.add('Ana');
+    await device.play([ana]);
+    await device.play([ana]);
+
+    // The sync pulls back what it has just pushed.
+    var writes = 0;
+    final watching = device.db
+        .tableUpdates(TableUpdateQuery.onTable(device.db.sessionEvents))
+        .listen((_) => writes++);
+    await device.run();
+    await pumpEventQueue();
+    await watching.cancel();
+    expect(writes, 0);
+  });
+}
+
+/// The server as Postgres keeps a journal: JSONB, whose objects come back
+/// with their keys in its own order.
+class _JsonbCloud implements CloudStore {
+  _JsonbCloud(this._inner);
+
+  final CloudStore _inner;
+
+  static Object? _reordered(Object? value) => switch (value) {
+    final Map<String, Object?> map => {
+      for (final key in map.keys.toList().reversed) key: _reordered(map[key]),
+    },
+    final List<Object?> list => [for (final item in list) _reordered(item)],
+    _ => value,
+  };
+
+  @override
+  Future<CloudChanges> changesSince(String? cursor) async {
+    final changes = await _inner.changesSince(cursor);
+    return CloudChanges(
+      players: changes.players,
+      sessions: [
+        for (final s in changes.sessions)
+          CloudSession(
+            id: s.id,
+            createdAt: s.createdAt,
+            deleted: s.deleted,
+            events: [
+              for (final e in s.events) _reordered(e)! as Map<String, Object?>,
+            ],
+          ),
+      ],
+      cursor: changes.cursor,
+    );
+  }
+
+  @override
+  Future<void> pushPlayers(List<CloudPlayer> players) =>
+      _inner.pushPlayers(players);
+
+  @override
+  Future<void> pushSessions(List<CloudSession> sessions) =>
+      _inner.pushSessions(sessions);
+
+  @override
+  Future<void> deletePlayers(List<String> ids) => _inner.deletePlayers(ids);
+
+  @override
+  Future<void> deleteSessions(List<String> ids) => _inner.deleteSessions(ids);
 }

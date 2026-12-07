@@ -56,8 +56,23 @@ class $SessionsTable extends Sessions
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _inAccountMeta = const VerificationMeta(
+    'inAccount',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, createdAt, uid, dirty];
+  late final GeneratedColumn<bool> inAccount = GeneratedColumn<bool>(
+    'in_account',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("in_account" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, createdAt, uid, dirty, inAccount];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -91,6 +106,12 @@ class $SessionsTable extends Sessions
         dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
       );
     }
+    if (data.containsKey('in_account')) {
+      context.handle(
+        _inAccountMeta,
+        inAccount.isAcceptableOrUnknown(data['in_account']!, _inAccountMeta),
+      );
+    }
     return context;
   }
 
@@ -116,6 +137,10 @@ class $SessionsTable extends Sessions
         DriftSqlType.bool,
         data['${effectivePrefix}dirty'],
       )!,
+      inAccount: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}in_account'],
+      )!,
     );
   }
 
@@ -135,11 +160,16 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
 
   /// Changed since it was last pushed to an account.
   final bool dirty;
+
+  /// Held by the signed-in account: pushed to it, or pulled from it. A
+  /// session played before signing in stays on the device only.
+  final bool inAccount;
   const StoredSession({
     required this.id,
     required this.createdAt,
     this.uid,
     required this.dirty,
+    required this.inAccount,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -150,6 +180,7 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
       map['uid'] = Variable<String>(uid);
     }
     map['dirty'] = Variable<bool>(dirty);
+    map['in_account'] = Variable<bool>(inAccount);
     return map;
   }
 
@@ -159,6 +190,7 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
       createdAt: Value(createdAt),
       uid: uid == null && nullToAbsent ? const Value.absent() : Value(uid),
       dirty: Value(dirty),
+      inAccount: Value(inAccount),
     );
   }
 
@@ -172,6 +204,7 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       uid: serializer.fromJson<String?>(json['uid']),
       dirty: serializer.fromJson<bool>(json['dirty']),
+      inAccount: serializer.fromJson<bool>(json['inAccount']),
     );
   }
   @override
@@ -182,6 +215,7 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'uid': serializer.toJson<String?>(uid),
       'dirty': serializer.toJson<bool>(dirty),
+      'inAccount': serializer.toJson<bool>(inAccount),
     };
   }
 
@@ -190,11 +224,13 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
     DateTime? createdAt,
     Value<String?> uid = const Value.absent(),
     bool? dirty,
+    bool? inAccount,
   }) => StoredSession(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
     uid: uid.present ? uid.value : this.uid,
     dirty: dirty ?? this.dirty,
+    inAccount: inAccount ?? this.inAccount,
   );
   StoredSession copyWithCompanion(SessionsCompanion data) {
     return StoredSession(
@@ -202,6 +238,7 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       uid: data.uid.present ? data.uid.value : this.uid,
       dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      inAccount: data.inAccount.present ? data.inAccount.value : this.inAccount,
     );
   }
 
@@ -211,13 +248,14 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
           ..write('id: $id, ')
           ..write('createdAt: $createdAt, ')
           ..write('uid: $uid, ')
-          ..write('dirty: $dirty')
+          ..write('dirty: $dirty, ')
+          ..write('inAccount: $inAccount')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, createdAt, uid, dirty);
+  int get hashCode => Object.hash(id, createdAt, uid, dirty, inAccount);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -225,7 +263,8 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
           other.id == this.id &&
           other.createdAt == this.createdAt &&
           other.uid == this.uid &&
-          other.dirty == this.dirty);
+          other.dirty == this.dirty &&
+          other.inAccount == this.inAccount);
 }
 
 class SessionsCompanion extends UpdateCompanion<StoredSession> {
@@ -233,29 +272,34 @@ class SessionsCompanion extends UpdateCompanion<StoredSession> {
   final Value<DateTime> createdAt;
   final Value<String?> uid;
   final Value<bool> dirty;
+  final Value<bool> inAccount;
   const SessionsCompanion({
     this.id = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.uid = const Value.absent(),
     this.dirty = const Value.absent(),
+    this.inAccount = const Value.absent(),
   });
   SessionsCompanion.insert({
     this.id = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.uid = const Value.absent(),
     this.dirty = const Value.absent(),
+    this.inAccount = const Value.absent(),
   });
   static Insertable<StoredSession> custom({
     Expression<int>? id,
     Expression<DateTime>? createdAt,
     Expression<String>? uid,
     Expression<bool>? dirty,
+    Expression<bool>? inAccount,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (createdAt != null) 'created_at': createdAt,
       if (uid != null) 'uid': uid,
       if (dirty != null) 'dirty': dirty,
+      if (inAccount != null) 'in_account': inAccount,
     });
   }
 
@@ -264,12 +308,14 @@ class SessionsCompanion extends UpdateCompanion<StoredSession> {
     Value<DateTime>? createdAt,
     Value<String?>? uid,
     Value<bool>? dirty,
+    Value<bool>? inAccount,
   }) {
     return SessionsCompanion(
       id: id ?? this.id,
       createdAt: createdAt ?? this.createdAt,
       uid: uid ?? this.uid,
       dirty: dirty ?? this.dirty,
+      inAccount: inAccount ?? this.inAccount,
     );
   }
 
@@ -288,6 +334,9 @@ class SessionsCompanion extends UpdateCompanion<StoredSession> {
     if (dirty.present) {
       map['dirty'] = Variable<bool>(dirty.value);
     }
+    if (inAccount.present) {
+      map['in_account'] = Variable<bool>(inAccount.value);
+    }
     return map;
   }
 
@@ -297,7 +346,8 @@ class SessionsCompanion extends UpdateCompanion<StoredSession> {
           ..write('id: $id, ')
           ..write('createdAt: $createdAt, ')
           ..write('uid: $uid, ')
-          ..write('dirty: $dirty')
+          ..write('dirty: $dirty, ')
+          ..write('inAccount: $inAccount')
           ..write(')'))
         .toString();
   }
@@ -1517,12 +1567,14 @@ typedef $$SessionsTableCreateCompanionBuilder = SessionsCompanion Function({
   Value<DateTime> createdAt,
   Value<String?> uid,
   Value<bool> dirty,
+  Value<bool> inAccount,
 });
 typedef $$SessionsTableUpdateCompanionBuilder = SessionsCompanion Function({
   Value<int> id,
   Value<DateTime> createdAt,
   Value<String?> uid,
   Value<bool> dirty,
+  Value<bool> inAccount,
 });
 
 final class $$SessionsTableReferences
@@ -1574,6 +1626,11 @@ class $$SessionsTableFilterComposer
 
   ColumnFilters<bool> get dirty => $composableBuilder(
     column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get inAccount => $composableBuilder(
+    column: $table.inAccount,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1631,6 +1688,11 @@ class $$SessionsTableOrderingComposer
     column: $table.dirty,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get inAccount => $composableBuilder(
+    column: $table.inAccount,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SessionsTableAnnotationComposer
@@ -1653,6 +1715,9 @@ class $$SessionsTableAnnotationComposer
 
   GeneratedColumn<bool> get dirty =>
       $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<bool> get inAccount =>
+      $composableBuilder(column: $table.inAccount, builder: (column) => column);
 
   Expression<T> sessionEventsRefs<T extends Object>(
     Expression<T> Function($$SessionEventsTableAnnotationComposer a) f,
@@ -1712,11 +1777,13 @@ class $$SessionsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String?> uid = const Value.absent(),
                 Value<bool> dirty = const Value.absent(),
+                Value<bool> inAccount = const Value.absent(),
               }) => SessionsCompanion(
                 id: id,
                 createdAt: createdAt,
                 uid: uid,
                 dirty: dirty,
+                inAccount: inAccount,
               ),
           createCompanionCallback:
               ({
@@ -1724,11 +1791,13 @@ class $$SessionsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String?> uid = const Value.absent(),
                 Value<bool> dirty = const Value.absent(),
+                Value<bool> inAccount = const Value.absent(),
               }) => SessionsCompanion.insert(
                 id: id,
                 createdAt: createdAt,
                 uid: uid,
                 dirty: dirty,
+                inAccount: inAccount,
               ),
           withReferenceMapper: (p0) => p0
               .map(

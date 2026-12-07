@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Only the games played while signed in go to the account; games played before stay on the device, and signing out keeps them.
+- A sync no longer rewrites every journal the account sends back, and no longer holds the database for the whole pull.
+
 - Signed out, the app opens on signing in or creating an account, with "Jouer hors ligne" under it.
 - An account has its own player: listed first, picked for a new session, renamed from the account screen, never removed.
 - Sync and account requests give up after a time limit, and a server without the accounts' tables is said plainly.

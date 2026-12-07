@@ -20,6 +20,10 @@ class Sessions extends Table {
 
   /// Changed since it was last pushed to an account.
   BoolColumn get dirty => boolean().withDefault(const Constant(true))();
+
+  /// Held by the signed-in account: pushed to it, or pulled from it. A
+  /// session played before signing in stays on the device only.
+  BoolColumn get inAccount => boolean().withDefault(const Constant(false))();
 }
 
 /// The journal of each session: one row per event, in order.
@@ -98,7 +102,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -127,6 +131,9 @@ class AppDatabase extends _$AppDatabase {
         // Universal ids, for accounts (docs/adr/0008).
         await m.addColumn(sessions, sessions.uid);
         await m.addColumn(sessions, sessions.dirty);
+        // Migration 6's column, here already: reading sessions below
+        // reads every column of the current schema.
+        await m.addColumn(sessions, sessions.inAccount);
         if (from >= 2) {
           await m.addColumn(players, players.uid);
           await m.addColumn(players, players.dirty);
@@ -134,6 +141,15 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(syncDeletions);
         await _giveUniversalIds();
         await _createUidIndexes();
+      }
+      if (from < 6) {
+        // Only the games played while signed in belong to the account.
+        if (from == 5) await m.addColumn(sessions, sessions.inAccount);
+        // A device that has synced holds sessions the account has too.
+        await customStatement(
+          'UPDATE sessions SET in_account = 1 WHERE dirty = 0 AND EXISTS '
+          "(SELECT 1 FROM settings WHERE key LIKE 'sync.cursor.%')",
+        );
       }
     },
   );

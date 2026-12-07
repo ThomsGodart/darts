@@ -9,47 +9,81 @@ import 'app_database.dart';
 
 /// The device database's side of a sync with an account.
 class DriftSyncStore implements SyncLocal {
-  DriftSyncStore(this._db);
+  /// [now] tells when this device signs in to an account; the clock when
+  /// not given.
+  DriftSyncStore(this._db, {DateTime Function()? now})
+    : _now = now ?? DateTime.now;
 
   final AppDatabase _db;
+  final DateTime Function() _now;
 
   static String _cursorKey(String accountId) => 'sync.cursor.$accountId';
 
-  @override
-  Future<LocalChanges> takeChanges() => _db.transaction(() async {
-    final players = await (_db.select(
-      _db.players,
-    )..where((p) => p.dirty.equals(true))).get();
-    final sessions = await (_db.select(
-      _db.sessions,
-    )..where((s) => s.dirty.equals(true))).get();
-    final deletions = await _db.select(_db.syncDeletions).get();
-    await _db
-        .update(_db.players)
-        .write(const PlayersCompanion(dirty: Value(false)));
-    await _db
-        .update(_db.sessions)
-        .write(const SessionsCompanion(dirty: Value(false)));
-    return LocalChanges(
-      players: [for (final p in players) _cloudPlayer(p)],
-      sessions: [
-        for (final s in sessions)
-          CloudSession(
-            id: s.uid!,
-            createdAt: s.createdAt,
-            events: await _eventsOf(s.id),
-          ),
-      ],
-      deletedPlayers: [
-        for (final d in deletions)
-          if (d.kind == 'player') d.uid,
-      ],
-      deletedSessions: [
-        for (final d in deletions)
-          if (d.kind == 'session') d.uid,
-      ],
+  static String _sinceKey(String accountId) => 'sync.since.$accountId';
+
+  /// When this device signed in to [accountId], to the second (as
+  /// sessions keep their start): set by its first sync.
+  Future<DateTime> _since(String accountId) async {
+    final key = _sinceKey(accountId);
+    final row = await (_db.select(
+      _db.settings,
+    )..where((s) => s.key.equals(key))).getSingleOrNull();
+    if (row != null) return DateTime.parse(row.value);
+    final now = _now();
+    final since = now.subtract(
+      Duration(milliseconds: now.millisecond, microseconds: now.microsecond),
     );
-  });
+    await _db
+        .into(_db.settings)
+        .insert(
+          SettingsCompanion.insert(key: key, value: since.toIso8601String()),
+        );
+    return since;
+  }
+
+  /// Sessions that belong to an account signed in at [since].
+  Expression<bool> _ofAccount($SessionsTable s, DateTime since) =>
+      s.inAccount.equals(true) | s.createdAt.isBiggerOrEqualValue(since);
+
+  @override
+  Future<LocalChanges> takeChanges(String accountId) =>
+      _db.transaction(() async {
+        final since = await _since(accountId);
+        final players = await (_db.select(
+          _db.players,
+        )..where((p) => p.dirty.equals(true))).get();
+        final sessions = await (_db.select(
+          _db.sessions,
+        )..where((s) => s.dirty.equals(true) & _ofAccount(s, since))).get();
+        final deletions = await _db.select(_db.syncDeletions).get();
+        await _db
+            .update(_db.players)
+            .write(const PlayersCompanion(dirty: Value(false)));
+        await (_db.update(
+          _db.sessions,
+        )..where((s) => s.id.isIn([for (final s in sessions) s.id]))).write(
+          const SessionsCompanion(dirty: Value(false), inAccount: Value(true)),
+        );
+        return LocalChanges(
+          players: [for (final p in players) _cloudPlayer(p)],
+          sessions: [
+            for (final s in sessions)
+              CloudSession(
+                id: s.uid!,
+                createdAt: s.createdAt,
+                events: await _eventsOf(s.id),
+              ),
+          ],
+          deletedPlayers: [
+            for (final d in deletions)
+              if (d.kind == 'player') d.uid,
+          ],
+          deletedSessions: [
+            for (final d in deletions)
+              if (d.kind == 'session') d.uid,
+          ],
+        );
+      });
 
   @override
   Future<void> restoreChanges(LocalChanges changes) async {
@@ -147,41 +181,67 @@ class DriftSyncStore implements SyncLocal {
     dirty: const Value(false),
   );
 
+  // One transaction per session, not one for the whole pull: the first
+  // pull of an account brings its whole history, and the app's own reads
+  // (starting a session) must not wait behind it. A pull cut short is
+  // taken again: the cursor only moves once it is through.
   @override
-  Future<void> applySessions(List<CloudSession> sessions) =>
-      _db.transaction(() async {
-        final open = await _openSessionId();
-        for (final remote in sessions) {
-          final local = await (_db.select(
-            _db.sessions,
-          )..where((s) => s.uid.equals(remote.id))).getSingleOrNull();
-          if (local == null) {
-            if (remote.deleted) continue;
-            final id = await _db
-                .into(_db.sessions)
-                .insert(
-                  SessionsCompanion.insert(
-                    uid: Value(remote.id),
-                    createdAt: Value(remote.createdAt),
-                    dirty: const Value(false),
-                  ),
-                );
-            await _writeEvents(id, remote.events);
-            continue;
-          }
-          if (local.dirty || local.id == open) continue;
-          if (remote.deleted) {
-            await _deleteEvents(local.id);
-            await (_db.delete(
-              _db.sessions,
-            )..where((s) => s.id.equals(local.id))).go();
-          } else if (jsonEncode(await _eventsOf(local.id)) !=
-              jsonEncode(remote.events)) {
-            await _deleteEvents(local.id);
-            await _writeEvents(local.id, remote.events);
-          }
-        }
-      });
+  Future<void> applySessions(List<CloudSession> sessions) async {
+    final open = await _openSessionId();
+    for (final remote in sessions) {
+      await _db.transaction(() => _applySession(remote, open));
+    }
+  }
+
+  Future<void> _applySession(CloudSession remote, int? open) async {
+    final local = await (_db.select(
+      _db.sessions,
+    )..where((s) => s.uid.equals(remote.id))).getSingleOrNull();
+    if (local == null) {
+      if (remote.deleted) return;
+      final id = await _db
+          .into(_db.sessions)
+          .insert(
+            SessionsCompanion.insert(
+              uid: Value(remote.id),
+              createdAt: Value(remote.createdAt),
+              dirty: const Value(false),
+              inAccount: const Value(true),
+            ),
+          );
+      await _writeEvents(id, remote.events);
+      return;
+    }
+    if (!local.inAccount) {
+      await (_db.update(_db.sessions)..where((s) => s.id.equals(local.id)))
+          .write(const SessionsCompanion(inAccount: Value(true)));
+    }
+    if (local.dirty || local.id == open) return;
+    if (remote.deleted) {
+      await _deleteEvents(local.id);
+      await (_db.delete(
+        _db.sessions,
+      )..where((s) => s.id.equals(local.id))).go();
+    } else if (_canonical(await _eventsOf(local.id)) !=
+        _canonical(remote.events)) {
+      await _deleteEvents(local.id);
+      await _writeEvents(local.id, remote.events);
+    }
+  }
+
+  /// [value] as JSON with every object's keys sorted: the server keeps
+  /// journals as JSONB, which gives keys back in its own order, so the
+  /// same journal must read the same whatever the order of its keys.
+  static String _canonical(Object? value) => jsonEncode(_sorted(value));
+
+  static Object? _sorted(Object? value) => switch (value) {
+    final Map<Object?, Object?> map => {
+      for (final key in map.keys.map((k) => k! as String).toList()..sort())
+        key: _sorted(map[key]),
+    },
+    final List<Object?> list => [for (final item in list) _sorted(item)],
+    _ => value,
+  };
 
   /// The session the app resumes: the latest, when not ended.
   Future<int?> _openSessionId() async {
@@ -261,14 +321,41 @@ class DriftSyncStore implements SyncLocal {
 
   @override
   Future<void> clear() => _db.transaction(() async {
-    await _db.delete(_db.sessionEvents).go();
-    await _db.delete(_db.sessions).go();
+    final signIns = await (_db.select(
+      _db.settings,
+    )..where((s) => s.key.like('sync.since.%'))).get();
+    final accountSessions = <int>{};
+    for (final since in [
+      for (final row in signIns) DateTime.parse(row.value),
+      // No sign-in recorded: only what the account holds.
+      if (signIns.isEmpty) null,
+    ]) {
+      final rows =
+          await (_db.select(_db.sessions)..where(
+                (s) => since == null
+                    ? s.inAccount.equals(true)
+                    : _ofAccount(s, since),
+              ))
+              .get();
+      accountSessions.addAll([for (final r in rows) r.id]);
+    }
+    await (_db.delete(
+      _db.sessionEvents,
+    )..where((e) => e.sessionId.isIn(accountSessions))).go();
+    await (_db.delete(
+      _db.sessions,
+    )..where((s) => s.id.isIn(accountSessions))).go();
     await _db.delete(_db.players).go();
     await _db.delete(_db.syncDeletions).go();
-    await (_db.delete(
-      _db.settings,
-    )..where((s) => s.key.like('sync.cursor.%'))).go();
+    await _forgetAccounts();
   });
+
+  /// Forgets every account's cursor and sign-in time.
+  Future<void> _forgetAccounts() =>
+      (_db.delete(_db.settings)..where(
+            (s) => s.key.like('sync.cursor.%') | s.key.like('sync.since.%'),
+          ))
+          .go();
 
   @override
   Future<void> markAllUnsynced() => _db.transaction(() async {
@@ -277,10 +364,10 @@ class DriftSyncStore implements SyncLocal {
         .write(const PlayersCompanion(dirty: Value(true)));
     await _db
         .update(_db.sessions)
-        .write(const SessionsCompanion(dirty: Value(true)));
+        .write(
+          const SessionsCompanion(dirty: Value(true), inAccount: Value(false)),
+        );
     await _db.delete(_db.syncDeletions).go();
-    await (_db.delete(
-      _db.settings,
-    )..where((s) => s.key.like('sync.cursor.%'))).go();
+    await _forgetAccounts();
   });
 }
