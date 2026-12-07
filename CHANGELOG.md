@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Optional accounts (email and password, or Google on Android, iOS and web) keep history and statistics across devices. The first sign-in uploads what the device played; signing out empties the device; the account can be deleted from the app. Local database migration 5 gives sessions and players universal ids.
+
 - Fixed: a shared change that keeps a negative number of events is ignored instead of throwing.
 - Fixed: the home menu scrolls, and the input pad stops growing past 1.3 times the text size, so a small phone or large text no longer overflows.
 - Framework labels and menus are in French (back tooltip, text selection, dates).

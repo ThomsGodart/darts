@@ -19,6 +19,14 @@ Nothing here has been done by the automated review. Each line needs the owner.
 - [ ] Firebase Crashlytics (optional): create the project, add `android/app/google-services.json` (gitignored), run `flutterfire configure`, set `DefaultFirebaseOptions.isConfigured = true`. If skipped, the Data safety form must say "no data collected" instead of "crash logs".
 - [ ] Supabase: the project behind `lib/backend.dart` is the maintainer's. Check that its plan limits (Realtime concurrent connections and messages per second) fit the expected use, and that no table or storage is exposed with the publishable key. The channel is public by design (ADR 0006): a guessable six-digit code is an accepted risk.
 
+## Accounts backend (docs/adr/0008)
+
+- [ ] Do every step of `.scratch/accounts/issues/05-console-setup.md`: apply `supabase/migrations/` to the project (`supabase db push`), create the Google OAuth clients (web, Android with the upload **and** Play App Signing SHA-1, iOS), configure Supabase's Google provider and URL settings, and build with `--dart-define=GOOGLE_WEB_CLIENT_ID=...` (and `GOOGLE_IOS_CLIENT_ID` for iOS, plus its reversed id as a URL scheme in `ios/Runner/Info.plist`).
+- [ ] Run the three RLS checks at the end of `RLS-POLICIES.md` against the real project.
+- [ ] Supabase sends confirmation and reset emails with a low hourly limit on its default mailer: set a custom SMTP sender before launch.
+- [ ] App Store guideline 4.8: an app that offers Google sign-in must also offer an equivalent privacy-focused login, such as Sign in with Apple. Email and password may not be enough for review. Decide before submitting to Apple; not built.
+- [ ] Give App Review and the Play pre-launch report a test account (email and password) in the review notes.
+
 ## Store content
 
 - [ ] Take 4 to 8 phone screenshots (portrait and landscape; no real names) and, for iOS, 6.9" and 6.5" sets; optionally tablet.

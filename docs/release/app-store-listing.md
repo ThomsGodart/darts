@@ -20,7 +20,8 @@ Bundle id: `com.godart.darts` (iOS project aligned with Android). Privacy manife
 ## App Privacy ("nutrition label")
 
 - Tracking: no.
-- Data collected: none by the app itself. Crash reports (Crashlytics) would be "Diagnostics > Crash data, not linked to identity, not used for tracking" **only once Firebase is configured for iOS** (it is not today: `lib/firebase_options.dart` has `isConfigured = false`).
+- Data collected, only when the user creates an optional account: **Contact Info > Email Address** and **User Content > Gameplay Content** (session history, player names), both linked to the user, used for App Functionality, not for tracking. Matches `ios/Runner/PrivacyInfo.xcprivacy`. Account deletion is in the app (Réglages > Compte).
+- Without an account: nothing collected by the app itself. Crash reports (Crashlytics) would be "Diagnostics > Crash data, not linked to identity, not used for tracking" **only once Firebase is configured for iOS** (it is not today: `lib/firebase_options.dart` has `isConfigured = false`).
 - A session shared with another device is relayed (Supabase Realtime) and not stored.
 - Privacy policy URL: `https://thomsgodart.github.io/darts/privacy.html`.
 - Age rating: 4+ (no objectionable content, no user-generated public content).

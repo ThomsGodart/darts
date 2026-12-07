@@ -1,28 +1,36 @@
 # Politiques RLS : darts
 
-> État au 2026-12-07.
+> État au 2026-12-07. Source : `supabase/migrations/20261207000000_accounts.sql`.
 
 ## Résumé
 
-**Aucune politique RLS n'existe**, parce qu'il n'y a aucune table dans le projet Supabase. Les données de l'application sont locales (SQLite) et ne quittent l'appareil que par le partage en direct.
+Les tables `public.players` et `public.sessions` ont la RLS activée. Un utilisateur connecté n'atteint que ses propres lignes ; un visiteur anonyme (clé publique seule) n'atteint rien.
+
+| Table | Opération | Rôle | Règle |
+|---|---|---|---|
+| `players`, `sessions` | `select` | `authenticated` | `owner_id = (select auth.uid())` |
+| `players`, `sessions` | `insert` | `authenticated` | `with check owner_id = (select auth.uid())` |
+| `players`, `sessions` | `update` | `authenticated` | `using` et `with check` : `owner_id = (select auth.uid())` |
+| `players`, `sessions` | `delete` | `authenticated` | `owner_id = (select auth.uid())` |
+
+Droits : `anon` n'a aucun droit sur ces tables ; `authenticated` a `select, insert, update, delete`, filtrés par les politiques.
+
+## Garde-fous hors politiques
+
+- `owner_id` vaut `auth.uid()` par défaut, et le trigger `touch_row` empêche un `update` de changer de propriétaire.
+- `updated_at` est posé par le serveur : un appareil ne peut pas antidater une ligne pour la cacher aux autres.
+- `delete_my_account()` est `security definer`, `search_path` vide, exécutable par `authenticated` seulement ; elle ne supprime que `auth.uid()`, et la cascade efface ses lignes.
 
 ## Partage en direct (Realtime)
 
-Le partage passe par des canaux de diffusion nommés `darts-share:<code>`, sans connexion utilisateur ni stockage.
-
-| Contrôle | État |
-|---|---|
-| Authentification | Aucune : le client utilise la clé publique (publishable) |
-| Autorisation par canal | Non vérifiée dans le dépôt : aucune politique sur `realtime.messages` n'est versionnée |
-| Confidentialité du code | Le code de partage est court : quiconque le connaît peut rejoindre le canal |
-
-**Risque :** une personne qui connaît le code peut lire les messages de la session et en envoyer. Les données sont des scores de fléchettes : sensibilité faible, mais le risque existe.
-
-**À faire :**
-1. Vérifier dans le tableau de bord Supabase si les canaux privés (*private channels*) sont exigés.
-2. Si oui, versionner la politique correspondante et allonger le code de partage.
-3. Si non, décider si le risque est accepté et le noter ici.
+Le partage passe par des canaux de diffusion nommés `darts-share:<code>`, sans connexion ni stockage. Quiconque connaît le code peut lire et envoyer des messages sur le canal : risque accepté, borné par l'appareil qui partage (ADR 0006).
 
 ## Clé publique
 
-La clé publiée dans le client est prévue pour être publique. Elle ne protège rien : la protection repose sur les politiques RLS, et ici sur l'absence totale de données serveur.
+La clé publiée dans le client est prévue pour être publique. Elle ne protège rien : la protection repose sur les politiques ci-dessus.
+
+## À vérifier après `supabase db push`
+
+1. Avec deux comptes, A ne lit ni ne modifie les lignes de B (requête directe à l'API REST avec le jeton de A).
+2. Sans jeton, `select` sur `players` et `sessions` renvoie une erreur ou zéro ligne.
+3. `delete_my_account()` sans jeton échoue.

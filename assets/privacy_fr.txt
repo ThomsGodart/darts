@@ -5,9 +5,18 @@ local-first. Les données de jeu (sessions, joueurs, scores) sont stockées sur
 votre appareil.
 
 Données collectées
-- Aucun compte n’est requis.
-- Aucune donnée de jeu (scores, noms, sessions) n’est envoyée à un serveur tant
-  que vous ne partagez pas de session.
+- Aucun compte n’est requis. Sans compte, aucune donnée de jeu (scores, noms,
+  sessions) n’est envoyée à un serveur tant que vous ne partagez pas de
+  session.
+- Compte (facultatif) : si vous créez un compte, nous conservons votre adresse
+  email (ou l’identifiant de votre compte Google), et l’historique de vos
+  sessions et votre liste de joueurs (noms, scores, réglages), pour les
+  retrouver sur vos autres appareils. Ces données sont hébergées par Supabase
+  et ne servent qu’à cela. Base légale : l’exécution du service que vous
+  demandez en créant le compte. Elles sont conservées tant que le compte
+  existe.
+- Supprimer votre compte (Réglages > Compte > Supprimer mon compte) efface
+  définitivement le compte et ses données de nos serveurs.
 - Si vous partagez une session avec un autre appareil, ou en rejoignez une, le
   contenu de cette session (noms des joueurs, réglages et scores) transite par
   un service de messagerie en temps réel (Supabase) jusqu’aux appareils qui
@@ -24,7 +33,9 @@ Données collectées
 Partage
 - Nous ne vendons pas vos données.
 - Pas de publicité ni d’achats intégrés dans l’application.
-- Une session partagée est relayée par Supabase selon sa politique respective.
+- Une session partagée est relayée par Supabase, qui héberge aussi les comptes,
+  selon sa politique respective.
+- La connexion avec Google est assurée par Google selon sa politique.
 - Les rapports de crash, lorsqu’ils sont activés, sont traités par Google
   Firebase selon leur politique respective.
 

@@ -4,10 +4,11 @@
 
 **Blocked by:** 01, 02, 03
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Tests contre un `CloudStore` en mémoire : premier import, deux appareils, conflit, suppression, fusion par nom
-- [ ] Déconnexion : pousser puis vider l'appareil ; échec → choix
-- [ ] État de la synchro sur l'écran Compte
+- [x] Tests contre un `CloudStore` en mémoire : premier import, deux appareils, conflit, suppression, fusion par nom
+- [x] Déconnexion : pousser puis vider l'appareil ; échec → choix
+- [x] État de la synchro sur l'écran Compte
 
 ## Comments
+- 2026-12-07: agent — tested on two in-memory SQLite devices sharing an in-memory server. Known limits in ADR 0008: a session open on a device is never replaced by a pull; the same session played on two devices of one account is two sessions.

@@ -4,10 +4,10 @@
 
 **Blocked by:** None.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Test de migration v4 → v5 : stats du même joueur inchangées, ids réécrits (équipes comprises)
-- [ ] Nouveaux joueurs et sessions : UUID
-- [ ] Toute écriture marque la ligne `dirty` ; une suppression laisse une trace dans `sync_deletions`
+- [x] Test de migration v4 → v5 : stats du même joueur inchangées, ids réécrits (équipes comprises)
+- [x] Nouveaux joueurs et sessions : UUID
+- [x] Toute écriture marque la ligne `dirty` ; une suppression laisse une trace dans `sync_deletions`
 
 ## Comments

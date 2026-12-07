@@ -4,11 +4,12 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `AccountGateway` (interface) + implémentation Supabase + implémentation mémoire pour les tests
-- [ ] Tests d'écran : connexion, création (email à confirmer), erreur, déconnexion, suppression confirmée
-- [ ] Google masqué sur ordinateur
-- [ ] Web : lien de réinitialisation → saisie du nouveau mot de passe
+- [x] `AccountGateway` (interface) + implémentation Supabase + implémentation mémoire pour les tests
+- [x] Tests d'écran : connexion, création (email à confirmer), erreur, déconnexion, suppression confirmée
+- [x] Google masqué sur ordinateur
+- [x] Web : lien de réinitialisation → saisie du nouveau mot de passe
 
 ## Comments
+- 2026-12-07: agent — tested against an in-memory gateway only. The Supabase gateway and native Google sign-in are unverified until the consoles are set up (ticket 05).

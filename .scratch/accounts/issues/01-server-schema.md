@@ -4,13 +4,14 @@
 
 **Blocked by:** None.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Migration SQL versionnée dans `supabase/migrations/`
-- [ ] RLS activée, une politique par opération, `owner_id = (select auth.uid())`
-- [ ] `updated_at` posé par le serveur (trigger)
-- [ ] `delete_my_account()` en `security definer`, `search_path` vide
-- [ ] `supabase/config.toml` : email, Google, URLs de redirection
-- [ ] SCHEMA.md, DATA-MODEL.md, MIGRATIONS.md, RLS-POLICIES.md à jour
+- [x] Migration SQL versionnée dans `supabase/migrations/`
+- [x] RLS activée, une politique par opération, `owner_id = (select auth.uid())`
+- [x] `updated_at` posé par le serveur (trigger)
+- [x] `delete_my_account()` en `security definer`, `search_path` vide
+- [x] `supabase/config.toml` : email, Google, URLs de redirection
+- [x] SCHEMA.md, DATA-MODEL.md, MIGRATIONS.md, RLS-POLICIES.md à jour
 
 ## Comments
+- 2026-12-07: agent — migration written but not run: no Docker or Supabase CLI here. To verify after `supabase db push` (checks at the end of `RLS-POLICIES.md`).

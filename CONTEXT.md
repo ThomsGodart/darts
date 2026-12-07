@@ -5,6 +5,7 @@ in French.
 
 | Term | Meaning | UI (fr) |
 | --- | --- | --- |
+| **Account** | Optional sign-in (email and password, or Google) that keeps the device's players and sessions, synced to its other devices. An account owns its players; a friend's games stay in the account of the phone they played on. | compte |
 | **Session** | A group of players chaining games in one sitting, whatever the time of day. Ends explicitly, then goes to the history. Never "night" or "soirée". | session |
 | **Game** | One game inside a session, of one **game kind** (X01, Cricket, Shanghai, Killer, Halve-It, Golf, Around the Clock, Bob's 27, Count-Up or Baseball), with its own config and winner. | partie |
 | **Game kind** | Which game is played; a game's config says its kind. Stored by name with every game started. | — |

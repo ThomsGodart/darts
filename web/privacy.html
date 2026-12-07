@@ -24,16 +24,20 @@
     <h2>Données traitées</h2>
     <ul>
       <li>Aucun compte n'est requis. Aucune publicité, aucun achat intégré, aucun suivi.</li>
-      <li>Aucune donnée de jeu (scores, noms, sessions) n'est envoyée à un serveur tant que vous ne partagez pas de session.</li>
+      <li>Sans compte, aucune donnée de jeu (scores, noms, sessions) n'est envoyée à un serveur tant que vous ne partagez pas de session.</li>
+      <li>Compte (facultatif) : si vous créez un compte, nous conservons votre adresse email (ou l'identifiant de votre compte Google), l'historique de vos sessions et votre liste de joueurs (noms, scores, réglages), pour les retrouver sur vos autres appareils. Ces données sont hébergées par Supabase et ne servent qu'à cela. Base légale : l'exécution du service que vous demandez en créant le compte. Elles sont conservées tant que le compte existe.</li>
       <li>Si vous partagez une session avec un autre appareil, ou en rejoignez une, son contenu (noms des joueurs, réglages, scores) transite en temps réel par le service Supabase jusqu'aux appareils qui ont saisi son code à six chiffres. Rien n'y est enregistré. Toute personne qui connaît le code peut voir la session et y saisir des scores tant qu'elle est partagée, sauf si vous réservez la saisie à votre téléphone. Évitez les noms réels si vous partagez la session avec des inconnus.</li>
       <li>Dans les versions de production pour mobile, l'application peut transmettre des rapports de plantage techniques (Firebase Crashlytics, Google) pour corriger des bugs. Pas d'analyse de comportement, pas de profilage.</li>
     </ul>
 
     <h2>Vos droits</h2>
-    <p>Vos données locales restent sous votre contrôle : l'historique se supprime depuis l'application (session par session ou en entier), et désinstaller l'application efface tout ce qu'elle stocke sur l'appareil. Nous ne tenons aucun compte ni base de données qui permettrait de vous identifier. Pour toute question ou demande relative à vos données (RGPD), ouvrez une demande sur <a href="https://github.com/ThomsGodart/darts/issues">https://github.com/ThomsGodart/darts/issues</a>.</p>
+    <p>Vos données locales restent sous votre contrôle : l'historique se supprime depuis l'application (session par session ou en entier), et désinstaller l'application efface tout ce qu'elle stocke sur l'appareil. Si vous avez créé un compte, « Supprimer mon compte » (Réglages &gt; Compte) l'efface définitivement de nos serveurs avec toutes ses données ; vous pouvez aussi demander l'accès à vos données ou leur rectification. Pour toute question ou demande relative à vos données (RGPD), ouvrez une demande sur <a href="https://github.com/ThomsGodart/darts/issues">https://github.com/ThomsGodart/darts/issues</a>.</p>
+
+    <h2 id="suppression">Supprimer votre compte</h2>
+    <p>Dans l'application : Réglages &gt; Compte &gt; Supprimer mon compte. Le compte, l'historique et les joueurs qu'il garde sont effacés définitivement et immédiatement de nos serveurs ; l'appareil garde sa copie locale. Si vous n'avez plus accès à l'application, écrivez à l'adresse de contact de la fiche de l'application sur le store, depuis l'adresse du compte (ne la publiez pas dans une demande GitHub, qui est publique) : la suppression est faite sous 30 jours.</p>
 
     <h2>Partage</h2>
-    <p>Vos données ne sont pas vendues. Une session partagée est relayée par Supabase, et les rapports de plantage, lorsqu'ils sont activés, sont traités par Google Firebase, chacun selon sa propre politique.</p>
+    <p>Vos données ne sont pas vendues. Une session partagée est relayée par Supabase, qui héberge aussi les comptes ; la connexion avec Google passe par Google ; les rapports de plantage, lorsqu'ils sont activés, sont traités par Google Firebase, chacun selon sa propre politique.</p>
 
     <p><small>Dernière mise à jour : décembre 2026.</small></p>
   </main>
@@ -47,16 +51,20 @@
     <h2>Data processed</h2>
     <ul>
       <li>No account is required. No ads, no in-app purchases, no tracking.</li>
-      <li>No game data (scores, names, sessions) is sent to a server unless you share a session.</li>
+      <li>Without an account, no game data (scores, names, sessions) is sent to a server unless you share a session.</li>
+      <li>Account (optional): if you create an account, we keep your email address (or your Google account identifier), your session history and your player list (names, scores, settings), so you find them on your other devices. This data is hosted by Supabase and used for nothing else. Legal basis: providing the service you ask for by creating the account. It is kept as long as the account exists.</li>
       <li>If you share a session with another device, or join one, its content (player names, settings, scores) is relayed live through the Supabase service to the devices that entered its six-digit code. Nothing is stored there. Anyone who knows the code can see the session and enter scores while it is shared, unless you keep the input to your own phone. Avoid real names if you share a session with strangers.</li>
       <li>In production mobile builds, the app may send technical crash reports (Firebase Crashlytics, Google) so bugs can be fixed. No behavioural analytics, no profiling.</li>
     </ul>
 
     <h2>Your rights</h2>
-    <p>Your local data stays under your control: history can be deleted in the app (one session at a time or all of it), and uninstalling the app erases everything it stores on the device. We keep no account or database that could identify you. For any question or request about your data (GDPR), open an issue at <a href="https://github.com/ThomsGodart/darts/issues">https://github.com/ThomsGodart/darts/issues</a>.</p>
+    <p>Your local data stays under your control: history can be deleted in the app (one session at a time or all of it), and uninstalling the app erases everything it stores on the device. If you created an account, "Supprimer mon compte" (Settings &gt; Account) erases it for good from our servers with all its data; you may also ask for access to your data or its correction. For any question or request about your data (GDPR), open an issue at <a href="https://github.com/ThomsGodart/darts/issues">https://github.com/ThomsGodart/darts/issues</a>.</p>
+
+    <h2 id="delete-account">Delete your account</h2>
+    <p>In the app: Réglages &gt; Compte &gt; Supprimer mon compte (Settings &gt; Account &gt; Delete my account). The account, and the history and players it keeps, are erased for good and at once from our servers; the device keeps its local copy. If you no longer have the app, write to the contact address on the app's store listing, from the account's address (do not post it in a GitHub issue, which is public): the deletion is done within 30 days.</p>
 
     <h2>Sharing</h2>
-    <p>Your data is not sold. A shared session is relayed by Supabase, and crash reports, when enabled, are processed by Google Firebase, each under its own policy.</p>
+    <p>Your data is not sold. A shared session is relayed by Supabase, which also hosts accounts; Google sign-in goes through Google; crash reports, when enabled, are processed by Google Firebase, each under its own policy.</p>
 
     <p><small>Last updated: December 2026.</small></p>
   </main>
