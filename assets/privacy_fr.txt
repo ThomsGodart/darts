@@ -33,7 +33,8 @@ Stockage local
 - Désinstaller l’application efface ces données locales.
 
 Contact
-- Pour toute question relative à cette politique, contactez le mainteneur via
-  la fiche Google Play lorsque l’application y est publiée.
+- Pour toute question ou demande relative à vos données, ouvrez une demande sur
+  https://github.com/ThomsGodart/darts/issues ou via la fiche de l’application.
+- Version complète : https://thomsgodart.github.io/darts/privacy.html
 
-Dernière mise à jour : octobre 2026
+Dernière mise à jour : décembre 2026
