@@ -40,10 +40,10 @@ void main() {
     );
   });
 
-  test('default release init is a quiet no-op without Firebase config', () async {
-    await expectLater(
-      initCrashReporting(releaseOnly: true),
-      completes,
-    );
-  });
+  test(
+    'default release init is a quiet no-op without Firebase config',
+    () async {
+      await expectLater(initCrashReporting(releaseOnly: true), completes);
+    },
+  );
 }

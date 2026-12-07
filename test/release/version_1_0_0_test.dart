@@ -7,6 +7,9 @@ void main() {
   test('store version is 1.0.0 in app and pubspec', () {
     expect(appVersionName, '1.0.0');
     final pubspec = File('pubspec.yaml').readAsStringSync();
-    expect(pubspec, contains(RegExp(r'^version:\s*1\.0\.0\+\d+', multiLine: true)));
+    expect(
+      pubspec,
+      contains(RegExp(r'^version:\s*1\.0\.0\+\d+', multiLine: true)),
+    );
   });
 }

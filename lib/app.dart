@@ -53,8 +53,7 @@ class _DartsAppState extends State<DartsApp> {
     widget.settingsStore ?? InMemorySettingsStore(),
   );
 
-  late final AppFullscreen _fullscreen =
-      widget.fullscreen ?? AppFullscreen();
+  late final AppFullscreen _fullscreen = widget.fullscreen ?? AppFullscreen();
 
   @override
   void initState() {

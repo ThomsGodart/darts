@@ -49,12 +49,13 @@ class _FailingCatalog implements PlayerCatalog {
   Future<List<Player>> archived() async => const [];
 
   @override
-  Future<PlayerNameProblem?> nameProblem(String name, {Player? renaming}) async =>
-      null;
+  Future<PlayerNameProblem?> nameProblem(
+    String name, {
+    Player? renaming,
+  }) async => null;
 
   @override
-  Future<Player> add(String name) async =>
-      throw UnsupportedError('add');
+  Future<Player> add(String name) async => throw UnsupportedError('add');
 
   @override
   Future<void> rename(Player player, String name) async {}
