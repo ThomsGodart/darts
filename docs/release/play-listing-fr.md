@@ -1,37 +1,51 @@
 # Listing Google Play (FR) — brouillon à coller
 
-Assets graphiques de base : `docs/release/assets/` (`icon-512.png`, `feature-graphic-1024x500.png`). Screenshots device : ticket humain 03.
+Assets graphiques de base : `docs/release/assets/` (`icon-512.png`, `feature-graphic-1024x500.png`). Screenshots device : à capturer (voir plus bas). Version anglaise : `play-listing-en.md`.
 
-## Titre
+## Titre (≤ 30 car.)
 
-Darts — compteur de fléchettes
+Darts — compteur fléchettes
 
 ## Description courte (≤ 80 car.)
 
-Compteur de fléchettes, hors ligne ou sur deux téléphones. Gratuit, sans pubs.
+Compteur de fléchettes : X01, Cricket et 8 jeux. Hors ligne, gratuit, sans pub.
 
 ## Description complète
 
-Darts est un compteur de fléchettes conçu pour le téléphone partagé près de la cible.
+Darts est un compteur de fléchettes pensé pour le téléphone posé près de la cible.
 
-Jouez une **session** complète avec vos amis : 501 (double-out), Cricket, Killer et Shanghai, dans n’importe quel ordre. Reprenez une session en cours, consultez l’historique et les moyennes.
+Lancez une **session** avec vos amis et enchaînez les parties dans l'ordre que vous voulez : X01 (170, 301, 501, 701), Cricket, Shanghai, Killer, Halve-It, Golf, Tour de l'horloge, Bob's 27, Count-Up et Baseball.
 
-**Gratuit. Sans publicité. Sans compte.** Les scores restent sur votre appareil (local-first), et tout marche hors ligne. Orientation portrait ou paysage pour saisir confortablement.
+**Gratuit. Sans publicité. Sans compte.** Les scores restent sur votre appareil et tout marche hors ligne.
 
-Fonctionnalités :
-- X01 (501 / 301), Cricket, Killer, Shanghai
-- Saisie rapide par volée ou fléchette par fléchette
-- Suggestions de checkout, undo honnête
-- Reprise de session et historique
-- Mode paysage score | saisie
-- Deux téléphones : l’un affiche le score près de la cible, l’autre saisit (session partagée par un code, rien n’est stocké en ligne)
+Compter
+- X01 : double-out, master-out, double-in, manches et sets, suggestions de checkout, pourcentage de checkout
+- Cricket standard ou cut-throat, saisi au clavier ou sur le tableau des marques
+- Saisie du total de la volée, ou fléchette par fléchette
+- Jusqu'à 8 joueurs, en équipes si vous voulez, avec un adversaire virtuel à votre niveau
+- Annuler revient en arrière saisie par saisie
 
-Pas d’achats intégrés. Pas de pub. Vos sessions restent sur l’appareil ; une session que vous partagez ne fait que transiter jusqu’à l’autre téléphone.
+Autour de la partie
+- Reprise de la session en cours, et rejouer en un appui
+- Historique des sessions et statistiques par joueur et par jeu
+- Portrait ou paysage, écran allumé pendant la partie
+- Mode écran : le score prend tout l'écran
 
-## Mentions Data safety / store
+À deux téléphones
+- L'un affiche le score près de la cible, l'autre saisit : la session se partage avec un code à six chiffres, et rien n'est stocké en ligne.
 
-Voir `docs/release/play-data-safety.md` et la privacy in-app (Réglages).
+Pas d'achats intégrés. Pas de pub. Vos sessions restent sur l'appareil ; une session que vous partagez ne fait que transiter jusqu'à l'autre téléphone.
+
+## Mots-clés (ASO)
+
+compteur fléchettes, darts, 501, X01, cricket, scoreboard fléchettes, checkout, score fléchettes, jeu de fléchettes, killer, shanghai.
+Placer « compteur de fléchettes » dans le titre et les premières lignes ; répéter X01 et Cricket dans le corps (Play n'a pas de champ mots-clés).
+
+## Données et confidentialité
+
+- Data safety : `docs/release/play-data-safety.md`.
+- URL de la politique de confidentialité (obligatoire) : `https://thomsgodart.github.io/darts/privacy.html` (publiée avec la version web).
 
 ## Screenshots (à capturer)
 
-4–8 captures, dont au moins une en paysage par type de jeu majeur (X01 + un autre) et l’accueil / réglages privacy. Après polish v1.4.
+4 à 8 captures téléphone, dont une en paysage : accueil, X01 en cours, Cricket, fin de partie, historique, statistiques, partage. Sans noms réels de joueurs.
