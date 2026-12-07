@@ -56,6 +56,14 @@ class SupabaseAccountGateway implements AccountGateway {
   @override
   Stream<void> get passwordRecovery => _recovery.stream;
 
+  /// Where links from Supabase (email confirmation, password reset,
+  /// Google on the web) lead back to: on the web, the page the app runs
+  /// on, without the query a previous link left there; elsewhere, the
+  /// site that opens the app. Without it Supabase falls back to the
+  /// project's Site URL. Either must be among its Redirect URLs.
+  static String get _linksUrl =>
+      kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : accountLinksUrl;
+
   @override
   bool get offersGoogle => kIsWeb || (_isPhone && googleWebClientId.isNotEmpty);
 
@@ -70,7 +78,7 @@ class SupabaseAccountGateway implements AccountGateway {
         final response = await _auth.signUp(
           email: email.trim(),
           password: password,
-          emailRedirectTo: kIsWeb ? null : accountLinksUrl,
+          emailRedirectTo: _linksUrl,
         );
         return response.session == null
             ? SignUpOutcome.confirmEmail
@@ -81,10 +89,7 @@ class SupabaseAccountGateway implements AccountGateway {
   Future<void> signInWithGoogle() => _guard(() async {
     if (kIsWeb) {
       // The page leaves for Google and comes back signed in.
-      await _auth.signInWithOAuth(
-        OAuthProvider.google,
-        redirectTo: Uri.base.toString(),
-      );
+      await _auth.signInWithOAuth(OAuthProvider.google, redirectTo: _linksUrl);
       return;
     }
     final google = GoogleSignIn.instance;
@@ -114,10 +119,7 @@ class SupabaseAccountGateway implements AccountGateway {
 
   @override
   Future<void> sendPasswordReset(String email) => _guard(
-    () => _auth.resetPasswordForEmail(
-      email.trim(),
-      redirectTo: kIsWeb ? Uri.base.toString() : accountLinksUrl,
-    ),
+    () => _auth.resetPasswordForEmail(email.trim(), redirectTo: _linksUrl),
   );
 
   @override
