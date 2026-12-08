@@ -20,10 +20,10 @@ void main() {
     await launchGame(tester);
     await joueur1Wins(tester);
 
-    await tester.tap(find.text('Partie suivante'));
+    await tester.tap(find.text('Autre jeu'));
     await tester.pumpAndSettle();
     await tapInSetup(tester, 'Shanghai');
-    await tester.tap(find.text('Lancer la partie'));
+    await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('shanghai-board')), findsOneWidget);
@@ -46,10 +46,10 @@ void main() {
     await tester.tap(find.text('T1'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Partie suivante'));
+    await tester.tap(find.text('Autre jeu'));
     await tester.pumpAndSettle();
     await tapInSetup(tester, 'Killer');
-    await tester.tap(find.text('Lancer la partie'));
+    await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('killer-board')), findsOneWidget);

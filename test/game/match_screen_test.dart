@@ -22,7 +22,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Joueur 1 gagne la manche'), findsOneWidget);
     expect(matchScore(tester), 'Manches : Joueur 1 1 · Joueur 2 0');
-    expect(find.text('Rejouer'), findsNothing);
+    expect(find.text('Revanche'), findsNothing);
 
     // The next leg: whoever started the last one now throws second.
     await tester.tap(find.text('Manche suivante'));
@@ -37,13 +37,18 @@ void main() {
     expect(find.text('Joueur 1 gagne le match !'), findsOneWidget);
     // The score line keeps its order, whoever threw first.
     expect(matchScore(tester), 'Manches : Joueur 1 2 · Joueur 2 0');
-    expect(find.text('Rejouer'), findsOneWidget);
+    expect(find.text('Revanche'), findsOneWidget);
   });
 
   testWidgets('sets are only offered for a match in legs', (tester) async {
     await pumpApp(tester, await AppStorage.withTwoPlayers());
     await tester.tap(find.text('Nouvelle session'));
     await tester.pumpAndSettle();
+    for (final name in ['Joueur 1', 'Joueur 2']) {
+      await tester.tap(find.widgetWithText(CheckboxListTile, name));
+      await tester.pump();
+    }
+    await chooseRules(tester);
 
     expect(find.byKey(const Key('sets-to-win')), findsNothing);
     await tapInSetup(tester, '1er à 3');

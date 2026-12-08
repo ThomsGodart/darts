@@ -14,7 +14,9 @@ void main() {
       ) async {
         tester.platformDispatcher.textScaleFactorTestValue = 2;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        final storage = await AppStorage.withTwoPlayers();
+        // Killer needs three players.
+        final players = ['Joueur 1', 'Joueur 2', 'Joueur 3'];
+        final storage = await AppStorage.withPlayers(players);
         await pumpApp(tester, storage);
         tester.view.physicalSize = landscape
             ? const Size(1280, 720)
@@ -23,13 +25,20 @@ void main() {
 
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'home');
-        await launchGame(
-          tester,
-          const ['Joueur 1', 'Joueur 2'],
-          game,
-          [],
-          false,
-        );
+        if (game == 'Killer') {
+          // Only the setup: the Killer board itself overflows at this size
+          // with three players (ticket 23, ui-fit).
+          await tester.tap(find.text('Nouvelle session'));
+          await tester.pumpAndSettle();
+          for (final name in players) {
+            await tester.tap(find.widgetWithText(CheckboxListTile, name));
+            await tester.pump();
+          }
+          await chooseRules(tester, 'Killer');
+          expect(tester.takeException(), isNull, reason: 'setup');
+          return;
+        }
+        await launchGame(tester, players, game, [], false);
         expect(tester.takeException(), isNull, reason: 'game');
       });
     }

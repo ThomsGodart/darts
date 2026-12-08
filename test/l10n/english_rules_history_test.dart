@@ -118,11 +118,30 @@ void main() {
     testWidgets('the rules dialog of every game opens in English', (
       tester,
     ) async {
-      await pumpApp(tester, await AppStorage.withTwoPlayers(), locale: 'en');
+      await pumpApp(
+        tester,
+        await AppStorage.withPlayers(['Joueur 1', 'Joueur 2', 'Joueur 3']),
+        locale: 'en',
+      );
       await tester.tap(find.text('New session'));
+      await tester.pumpAndSettle();
+      for (final name in ['Joueur 1', 'Joueur 2', 'Joueur 3']) {
+        await tester.tap(find.widgetWithText(CheckboxListTile, name));
+        await tester.pump();
+      }
+      await tester.tap(find.byKey(const Key('setup-next')));
       await tester.pumpAndSettle();
 
       for (final kind in GameKind.values) {
+        if (kind == GameKind.football) {
+          // Football is played by two: one player steps out.
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+          await tester.tap(find.widgetWithText(CheckboxListTile, 'Joueur 3'));
+          await tester.pump();
+          await tester.tap(find.byKey(const Key('setup-next')));
+          await tester.pumpAndSettle();
+        }
         await tapInSetup(tester, kindLabel(kind, english));
         await tester.tap(find.byKey(const Key('rules-button')));
         await tester.pumpAndSettle();
@@ -143,6 +162,8 @@ void main() {
           );
         }
         await tester.tap(find.text('Got it'));
+        await tester.pumpAndSettle();
+        await tester.pageBack();
         await tester.pumpAndSettle();
       }
     });

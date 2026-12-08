@@ -48,14 +48,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expectOnly(
-      ['Players', 'Virtual opponent', 'Start the game', 'Rules', 'Random'],
-      [
-        'Joueurs',
-        'Adversaire virtuel',
-        'Lancer la partie',
-        'Règles',
-        'Aléatoire',
-      ],
+      ['Players', 'Virtual opponent', 'Pick at least one player', '1/3'],
+      ['Joueurs', 'Adversaire virtuel', 'Choisissez au moins un joueur'],
     );
 
     // A count goes through its plural.
@@ -63,6 +57,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Average 60'), findsOneWidget);
     expect(find.text('Moyenne 60'), findsNothing);
+    await tester.tap(find.text('Average 60'));
+    await tester.pumpAndSettle();
+
+    // The games, then the rules of the one picked.
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Joueur 1'));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('setup-next')));
+    await tester.pumpAndSettle();
+    expectOnly(['Game', 'Random'], ['Jeu', 'Aléatoire']);
+    await tester.tap(find.text('X01'));
+    await tester.pumpAndSettle();
+    expectOnly(
+      ['Rules', 'Start', 'Game rules'],
+      ['Règles', 'Commencer', 'Règles du jeu'],
+    );
   });
 
   testWidgets('setup tells a problem in English', (tester) async {
@@ -75,17 +84,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Average 60'));
     await tester.pumpAndSettle();
-    // A virtual opponent cannot play Cricket.
-    await tester.tap(find.text('Cricket'));
+    await tester.tap(find.byKey(const Key('setup-next')));
     await tester.pumpAndSettle();
+    // A virtual opponent cannot play Cricket: told when it is tapped.
+    await tester.tap(find.text('Cricket'));
+    await tester.pump();
 
-    final finder = find.byKey(const Key('setup-problem'));
-    await tester.scrollUntilVisible(
-      finder,
-      100,
-      scrollable: find.byType(Scrollable).first,
+    final problem = tester.widget<Text>(
+      find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)),
     );
-    final problem = tester.widget<Text>(finder);
     expect(problem.data, contains('virtual opponent'));
     expect(problem.data, isNot(contains('adversaire')));
   });

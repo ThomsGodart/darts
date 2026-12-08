@@ -77,12 +77,26 @@ Future<void> launchGame(
     await tester.tap(find.widgetWithText(CheckboxListTile, name));
     await tester.pump();
   }
-  for (final choice in [?game, ...options]) {
-    await tapInSetup(tester, choice);
-  }
-  await tester.tap(find.text('Lancer la partie'));
+  await chooseRules(tester, game ?? 'X01', options);
+  await tester.tap(find.text('Commencer'));
   await tester.pumpAndSettle();
   if (totals) await switchToTotals(tester);
+}
+
+/// From the players step: on to the games, the one wanted, then the setup
+/// [options] of its rules tapped; 'Commencer' is left to tap.
+Future<void> chooseRules(
+  WidgetTester tester, [
+  String game = 'X01',
+  List<String> options = const [],
+]) async {
+  await tester.tap(find.byKey(const Key('setup-next')));
+  await tester.pumpAndSettle();
+  await tapInSetup(tester, game);
+  await tester.pumpAndSettle();
+  for (final option in options) {
+    await tapInSetup(tester, option);
+  }
 }
 
 /// X01 opens dart by dart; most tests enter totals. Switches once: the

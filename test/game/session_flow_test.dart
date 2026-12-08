@@ -34,7 +34,8 @@ void main() {
     await tester.tap(find.text('Nouvelle session'));
     await tester.pumpAndSettle();
     // Nothing to pick again: same players, same order, same rules.
-    await tester.tap(find.text('Lancer la partie'));
+    await chooseRules(tester, 'Golf');
+    await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();
 
     expect(
@@ -59,7 +60,7 @@ void main() {
     await joueur1Wins(tester);
     expect(find.byKey(const Key('game-averages')), findsOneWidget);
 
-    await tester.tap(find.text('Rejouer'));
+    await tester.tap(find.text('Revanche'));
     await tester.pumpAndSettle();
 
     expect(find.text('Joueur 1 gagne !'), findsNothing);
@@ -74,14 +75,18 @@ void main() {
     await launchGame(tester);
     await joueur1Wins(tester);
 
-    await tester.tap(find.text('Partie suivante'));
+    await tester.tap(find.text('Autre jeu'));
     await tester.pumpAndSettle();
-    expect(find.text('Partie suivante'), findsOneWidget);
+    // On the games, the players kept: back to the players to add one.
+    expect(find.text('2/3'), findsOneWidget);
+    await tester.goBack();
+    await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'Chloé');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Lancer la partie'));
+    await chooseRules(tester);
+    await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();
 
     expect(find.text('Chloé'), findsOneWidget);
@@ -115,7 +120,7 @@ void main() {
     await tester.tap(find.text('Reprendre'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Rejouer'), findsOneWidget);
+    expect(find.text('Revanche'), findsOneWidget);
   });
 
   testWidgets('a new session over an open one asks first, then ends it', (
@@ -153,6 +158,7 @@ Future<void> launchGameAfterConfirm(WidgetTester tester) async {
   await tester.tap(find.text('Terminer et commencer'));
   await tester.pumpAndSettle();
   // The players of the session being ended are picked already.
-  await tester.tap(find.text('Lancer la partie'));
+  await chooseRules(tester);
+  await tester.tap(find.text('Commencer'));
   await tester.pumpAndSettle();
 }

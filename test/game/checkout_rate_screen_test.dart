@@ -20,13 +20,14 @@ Future<void> launchOn40(WidgetTester tester, {required bool tracking}) async {
     await tester.tap(find.widgetWithText(CheckboxListTile, name));
     await tester.pump();
   }
+  await chooseRules(tester);
   await tapInSetup(tester, 'Autre score…');
   await tester.pumpAndSettle();
   await tester.enterText(find.byKey(const Key('start-score-field')), '40');
   await tester.tap(find.text('Valider'));
   await tester.pumpAndSettle();
   if (tracking) await tapInSetup(tester, 'Pourcentage de checkout');
-  await tester.tap(find.text('Lancer la partie'));
+  await tester.tap(find.text('Commencer'));
   await tester.pumpAndSettle();
   await switchToTotals(tester);
 }

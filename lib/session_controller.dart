@@ -52,12 +52,11 @@ class SessionController extends ChangeNotifier {
 
   CommandResult endSession() => _notifyIfAccepted(_session.endSession());
 
-  /// Setup of the next game: same rules, the rotated throwing order.
+  /// Setup of another game for the same players: same rules, same throwing
+  /// order.
   GameSetup? get nextSetup {
     final game = state.game;
-    return game == null
-        ? null
-        : (players: game.rematchOrder, config: game.config);
+    return game == null ? null : (players: game.players, config: game.config);
   }
 
   bool get canUndo => _session.canUndo;

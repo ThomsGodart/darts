@@ -266,29 +266,53 @@ abstract class AppLocalizations {
   /// **'Impossible de garder la session.'**
   String get homeKeepFailed;
 
-  /// Setup: title when starting a session.
-  ///
-  /// In fr, this message translates to:
-  /// **'Nouvelle session'**
-  String get setupTitleNewSession;
-
-  /// Setup: title for the next game of a session.
-  ///
-  /// In fr, this message translates to:
-  /// **'Partie suivante'**
-  String get setupTitleNextGame;
-
-  /// Setup: title when a game is cancelled and restarted.
-  ///
-  /// In fr, this message translates to:
-  /// **'Nouvelle partie'**
-  String get setupTitleNewGame;
-
   /// Setup: heading of the player list.
   ///
   /// In fr, this message translates to:
   /// **'Joueurs'**
   String get setupPlayersTitle;
+
+  /// Setup: title of step 2, the choice of the game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jeu'**
+  String get setupStepGame;
+
+  /// Setup: title of step 3, the rules of the game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Règles'**
+  String get setupStepRules;
+
+  /// Setup: the step shown of the three.
+  ///
+  /// In fr, this message translates to:
+  /// **'{step}/3'**
+  String setupStepCount(int step);
+
+  /// Setup: button to the next step; count is the number of players or teams picked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant ({count})'**
+  String setupNext(int count);
+
+  /// Setup: why Suivant is disabled, nobody is picked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins un joueur'**
+  String get setupNextNeedPlayer;
+
+  /// Setup: button reading the players again after a failure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get setupLoadRetry;
+
+  /// Setup: why Aléatoire is disabled, no shown game suits the sides.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun jeu affiché ne convient à ces joueurs'**
+  String get setupRandomNone;
 
   /// Setup: error when the player catalog cannot be read.
   ///
@@ -416,23 +440,11 @@ abstract class AppLocalizations {
   /// **'Équipe {number} : {name}'**
   String setupTeamSummary(int number, String name);
 
-  /// Setup: heading of the game and rules choice.
-  ///
-  /// In fr, this message translates to:
-  /// **'Partie'**
-  String get setupGameTitle;
-
   /// Setup: chip picking a random game.
   ///
   /// In fr, this message translates to:
   /// **'Aléatoire'**
   String get setupRandom;
-
-  /// Setup: tooltip of the random game chip.
-  ///
-  /// In fr, this message translates to:
-  /// **'Une partie et des règles au hasard, jouables par les joueurs choisis'**
-  String get setupRandomTooltip;
 
   /// Setup: button typing an X01 start score.
   ///
@@ -659,7 +671,7 @@ abstract class AppLocalizations {
   /// Setup: button showing the rules.
   ///
   /// In fr, this message translates to:
-  /// **'Règles'**
+  /// **'Règles du jeu'**
   String get setupRulesButton;
 
   /// Setup: title of the rules dialog.
@@ -677,7 +689,7 @@ abstract class AppLocalizations {
   /// Setup: button starting the game.
   ///
   /// In fr, this message translates to:
-  /// **'Lancer la partie'**
+  /// **'Commencer'**
   String get setupStart;
 
   /// Settings: screen title.
@@ -2219,13 +2231,13 @@ abstract class AppLocalizations {
   /// Game over: same game again.
   ///
   /// In fr, this message translates to:
-  /// **'Rejouer'**
+  /// **'Revanche'**
   String get gameRematch;
 
   /// Game over: change the setup for the next game.
   ///
   /// In fr, this message translates to:
-  /// **'Partie suivante'**
+  /// **'Autre jeu'**
   String get gameNextGame;
 
   /// Game over: reopens an X01 game.

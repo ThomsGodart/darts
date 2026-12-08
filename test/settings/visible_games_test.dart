@@ -232,7 +232,11 @@ void main() {
       expect(find.byKey(const Key('visible-game-x01')), findsOneWidget);
     });
 
-    testWidgets('the setup chips follow the setting', (tester) async {
+    testWidgets('the game grid follows the setting', (tester) async {
+      // Tall enough for the whole grid to be built.
+      tester.view.physicalSize = const Size(1080, 6000);
+      tester.view.devicePixelRatio = 2.75;
+      addTearDown(tester.view.reset);
       final settings = AppSettings(InMemorySettingsStore());
       await settings.setGameVisible(GameKind.golf, visible: false);
       final setup = await setupWith(settings);
@@ -241,17 +245,21 @@ void main() {
           locale: const Locale('fr'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: SetupScreen(controller: setup),
+          home: SetupScreen(
+            controller: setup,
+            initialStep: SetupStep.game,
+          ),
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('game-cricket')), findsOneWidget);
+      expect(find.byKey(const Key('game-golf')), findsNothing);
+      expect(find.byKey(const Key('game-x01')), findsOneWidget);
+      expect(find.byKey(const Key('random-game')), findsOneWidget);
+      // Every game but the hidden one, and the draw.
       expect(
-        find.widgetWithText(ChoiceChip, 'Cricket', skipOffstage: false),
-        findsOneWidget,
-      );
-      expect(
-        find.widgetWithText(ChoiceChip, 'Golf', skipOffstage: false),
-        findsNothing,
+        find.byType(InkWell).evaluate().length,
+        GameKind.values.length - 1 + 1,
       );
     });
   });

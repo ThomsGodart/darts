@@ -921,16 +921,20 @@ class _GameOverPanel extends StatelessWidget {
               ),
             ],
             const SizedBox(height: DartsSpace.sm),
+            if (onChangeSetup != null)
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  key: const Key('game-another'),
+                  onPressed: onChangeSetup,
+                  icon: const Icon(Icons.apps),
+                  label: Text(l10n.gameNextGame),
+                ),
+              ),
             Wrap(
               alignment: WrapAlignment.center,
               spacing: DartsSpace.sm,
               children: [
-                if (onChangeSetup != null)
-                  TextButton.icon(
-                    onPressed: onChangeSetup,
-                    icon: const Icon(Icons.group),
-                    label: Text(l10n.gameNextGame),
-                  ),
                 if (onUndo != null)
                   TextButton.icon(
                     onPressed: onUndo,

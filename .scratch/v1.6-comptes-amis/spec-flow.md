@@ -16,7 +16,7 @@ Aller de l'ouverture à la première volée en peu de gestes (Q9).
 
 ## Critères d'acceptation
 
-- [ ] Depuis l'ouverture, une partie de 501 à deux joueurs récents commence en 4 touchers au plus.
-- [ ] La grille ne montre que les jeux cochés dans les réglages.
-- [ ] « Autre jeu » garde les joueurs et l'ordre.
-- [ ] Bouton retour Android : jamais de sortie de l'app depuis une étape de la nouvelle session.
+- [x] Depuis l'ouverture, une partie de 501 à deux joueurs récents commence en 4 touchers au plus (comptés depuis Jouer : Nouvelle session, Suivant, X01, Commencer, avec les joueurs de la dernière session préremplis ; test `new_session_flow_test.dart`).
+- [x] La grille ne montre que les jeux cochés dans les réglages.
+- [x] « Autre jeu » garde les joueurs et l'ordre.
+- [x] Bouton retour Android : jamais de sortie de l'app depuis une étape de la nouvelle session.

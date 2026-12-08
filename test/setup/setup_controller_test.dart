@@ -217,4 +217,28 @@ void main() {
     await setup.load();
     expect(setup.picked, [me, bob]);
   });
+
+  test('who can pick a game: nobody, then anyone', () async {
+    final setup = await setupWith(['Ana', 'Bob']);
+    expect(setup.playersProblem, SetupProblem.tooFewSides);
+
+    setup.toggle(named(setup, 'Ana'));
+    expect(setup.playersProblem, isNull);
+  });
+
+  test('problemFor says why one game cannot be played by the sides', () async {
+    final setup = await setupWith(['Ana', 'Bob']);
+    setup
+      ..toggle(named(setup, 'Ana'))
+      ..toggle(named(setup, 'Bob'));
+
+    expect(setup.problemFor(GameKind.x01), isNull);
+    expect(setup.problemFor(GameKind.killer), SetupProblem.tooFewSides);
+    expect(setup.problemFor(GameKind.football), isNull);
+    // The game picked is the one `problem` talks about.
+    setup.kind = GameKind.killer;
+    expect(setup.problem, SetupProblem.tooFewSides);
+    setup.toggle(Player.bot(50));
+    expect(setup.problemFor(GameKind.cricket), SetupProblem.botCannotPlay);
+  });
 }

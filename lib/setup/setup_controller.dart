@@ -202,6 +202,9 @@ class SetupController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The rules last chosen for [kind].
+  GameConfig configOf(GameKind kind) => _configs[kind]!;
+
   /// The rules of the game picked. Setting rules picks their game.
   GameConfig get config => _configs[_kind]!;
 
@@ -259,9 +262,13 @@ class SetupController extends ChangeNotifier {
   /// What keeps the game from starting; null when nothing does. Teams
   /// are the setup's own business; the rest is what the session says of
   /// the sides.
-  SetupProblem? get problem {
+  SetupProblem? get problem => problemFor(_kind);
+
+  /// What keeps the sides from playing [kind], with the rules last chosen
+  /// for it; null when nothing does.
+  SetupProblem? problemFor(GameKind kind) {
     if (_teams.any((members) => members.isEmpty)) return SetupProblem.emptyTeam;
-    return switch (startProblem(sides, config)) {
+    return switch (startProblem(sides, _configs[kind]!)) {
       null => null,
       StartProblem.botCannotPlay => SetupProblem.botCannotPlay,
       StartProblem.noPlayers ||
@@ -273,6 +280,13 @@ class SetupController extends ChangeNotifier {
   }
 
   bool get canStart => problem == null;
+
+  /// What keeps the players step from going on to the games: nobody
+  /// picked, or a team with nobody in it. Null when it can.
+  SetupProblem? get playersProblem {
+    if (_teams.any((members) => members.isEmpty)) return SetupProblem.emptyTeam;
+    return sides.isEmpty ? SetupProblem.tooFewSides : null;
+  }
 
   /// The games [pickRandom] draws from: those shown in the settings.
   List<GameKind> get _randomKinds => _settings?.visibleGames ?? GameKind.values;

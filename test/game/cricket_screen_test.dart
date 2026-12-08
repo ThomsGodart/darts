@@ -116,9 +116,8 @@ void main() {
       await tester.tap(find.widgetWithText(CheckboxListTile, name));
       await tester.pump();
     }
-    await tapInSetup(tester, 'Cricket');
-    await tapInSetup(tester, 'Cut-Throat');
-    await tester.tap(find.text('Lancer la partie'));
+    await chooseRules(tester, 'Cricket', ['Cut-Throat']);
+    await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();
 
     // The variant is in the bar, with the way back; the board says the
@@ -134,10 +133,10 @@ void main() {
     await launchGame(tester);
     await joueur1Wins(tester);
 
-    await tester.tap(find.text('Partie suivante'));
+    await tester.tap(find.text('Autre jeu'));
     await tester.pumpAndSettle();
     await tapInSetup(tester, 'Cricket');
-    await tester.tap(find.text('Lancer la partie'));
+    await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('cricket-board')), findsOneWidget);
@@ -154,8 +153,8 @@ void main() {
     // Nothing was thrown: Back reopens the setup without asking.
     await tester.tap(find.byKey(const Key('leave-game')));
     await tester.pumpAndSettle();
-    await tapInSetup(tester, 'Clavier fléchettes');
-    await tester.tap(find.text('Lancer la partie'));
+    await chooseRules(tester, 'Cricket', ['Clavier fléchettes']);
+    await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();
 
     expect(find.text('Triple'), findsOneWidget);

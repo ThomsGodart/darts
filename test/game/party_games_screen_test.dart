@@ -102,7 +102,7 @@ void main() {
     await pumpApp(tester, await AppStorage.withTwoPlayers());
     await launchGame(tester, players, 'Aléatoire', const [], false);
 
-    expect(find.text('Lancer la partie'), findsNothing, reason: 'started');
+    expect(find.text('Commencer'), findsNothing, reason: 'started');
   });
 
   String hintOf(WidgetTester tester) =>

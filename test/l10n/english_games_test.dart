@@ -121,8 +121,8 @@ void main() {
     controller.submitVisitTotal(60, dartsAtCheckout: 3);
     await tester.pumpAndSettle();
     expectOnly(
-      ['Ana wins!', 'Play again', 'End the session', 'Undo the checkout'],
-      ['Ana gagne !', 'Rejouer', 'Terminer la session', 'Annuler le checkout'],
+      ['Ana wins!', 'Rematch', 'End the session', 'Undo the checkout'],
+      ['Ana gagne !', 'Revanche', 'Terminer la session', 'Annuler le checkout'],
     );
   });
 

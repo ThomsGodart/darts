@@ -460,8 +460,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // The setup: same players already picked.
-      expect(find.text('Nouvelle partie'), findsOneWidget);
-      await tester.tap(find.text('Lancer la partie'));
+      expect(find.text('1/3'), findsOneWidget);
+      await chooseRules(tester);
+      await tester.tap(find.text('Commencer'));
       await tester.pumpAndSettle();
 
       // A fresh game: the 60 is gone.
@@ -496,7 +497,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Annuler la partie ?'), findsNothing);
-      expect(find.text('Nouvelle partie'), findsOneWidget);
+      expect(find.text('1/3'), findsOneWidget);
     });
 
     testWidgets('between two games, leaves to the menu, the session kept', (

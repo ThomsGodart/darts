@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 
@@ -7,20 +8,31 @@ import '../session/session.dart';
 import '../theme/darts_space.dart';
 import '../ui/avatar_book.dart';
 import '../ui/avatar_picker.dart';
+import '../ui/game_icons.dart';
 import '../ui/game_labels.dart';
-import '../ui/game_rules.dart';
 import '../ui/player_avatar.dart';
+import 'rules_form.dart';
 import 'setup_controller.dart';
 
-/// Picks who plays, in which order, and the rules; pops a [GameSetup].
-/// Whoever creates [controller] disposes it.
+/// The three steps of a new session, in order.
+enum SetupStep { players, game, rules }
+
+/// Picks who plays and in which order, then the game, then its rules, in
+/// three steps; pops a [GameSetup] from the last one. Back goes to the
+/// previous step and, from the first, closes the screen. Whoever creates
+/// [controller] disposes it.
 class SetupScreen extends StatefulWidget {
-  const SetupScreen({super.key, required this.controller, this.title});
+  const SetupScreen({
+    super.key,
+    required this.controller,
+    this.initialStep = SetupStep.players,
+  });
 
   final SetupController controller;
 
-  /// The screen's title; a new session's when not given.
-  final String? title;
+  /// The step the screen opens on: the game for a next game of the same
+  /// players.
+  final SetupStep initialStep;
 
   @override
   State<SetupScreen> createState() => _SetupScreenState();
@@ -28,6 +40,8 @@ class SetupScreen extends StatefulWidget {
 
 class _SetupScreenState extends State<SetupScreen> {
   SetupController get setup => widget.controller;
+
+  late SetupStep _step = widget.initialStep;
 
   final _newName = TextEditingController();
   PlayerNameProblem? _newNameProblem;
@@ -49,6 +63,8 @@ class _SetupScreenState extends State<SetupScreen> {
     _newName.dispose();
     super.dispose();
   }
+
+  void _goTo(SetupStep step) => setState(() => _step = step);
 
   Future<void> _addPlayer() async {
     final problem = await setup.addPlayer(_newName.text);
@@ -230,572 +246,463 @@ class _SetupScreenState extends State<SetupScreen> {
     child: Text(context.l10n.setupSearchNone),
   );
 
+  /// A message under the screen, about what cannot be picked.
+  void _say(String text) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return PopScope(
+      // Back steps back; only from the first step does it leave the setup.
+      canPop: _step == SetupStep.players,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _goTo(SetupStep.values[_step.index - 1]);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(switch (_step) {
+            SetupStep.players => l10n.setupPlayersTitle,
+            SetupStep.game => l10n.setupStepGame,
+            SetupStep.rules => l10n.setupStepRules,
+          }),
+          actions: [
+            Center(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: DartsSpace.lg),
+                child: Text(
+                  l10n.setupStepCount(_step.index + 1),
+                  key: const Key('setup-step'),
+                ),
+              ),
+            ),
+          ],
+        ),
+        body: ListenableBuilder(
+          listenable: setup,
+          builder: (context, _) => switch (_step) {
+            SetupStep.players => _playersStep(context),
+            SetupStep.game => _gameStep(context),
+            SetupStep.rules => _rulesStep(context),
+          },
+        ),
+        bottomNavigationBar: switch (_step) {
+          SetupStep.game => null,
+          _ => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(DartsSpace.lg),
+              child: ListenableBuilder(
+                listenable: setup,
+                builder: (context, _) => switch (_step) {
+                  SetupStep.players => _playersBar(context),
+                  _ => _rulesBar(context),
+                },
+              ),
+            ),
+          ),
+        },
+      ),
+    );
+  }
+
+  Widget _playersStep(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.title ?? l10n.setupTitleNewSession)),
-      body: ListenableBuilder(
-        listenable: setup,
-        builder: (context, _) => ListView(
-          padding: const EdgeInsets.all(DartsSpace.lg),
-          children: [
-            Text(l10n.setupPlayersTitle, style: textTheme.titleLarge),
-            if (setup.loading)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: DartsSpace.lg),
-                child: Center(
-                  child: SizedBox(
-                    key: Key('setup-catalog-loading'),
-                    width: DartsSpace.tap,
-                    height: DartsSpace.tap,
-                    child: CircularProgressIndicator(),
-                  ),
-                ),
-              )
-            else if (setup.loadFailed)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: DartsSpace.md),
-                child: Text(
+    return ListView(
+      padding: const EdgeInsets.all(DartsSpace.lg),
+      children: [
+        if (setup.loading)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: DartsSpace.lg),
+            child: Center(
+              child: SizedBox(
+                key: Key('setup-catalog-loading'),
+                width: DartsSpace.tap,
+                height: DartsSpace.tap,
+                child: CircularProgressIndicator(),
+              ),
+            ),
+          )
+        else if (setup.loadFailed)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: DartsSpace.md),
+            child: Column(
+              children: [
+                Text(
                   l10n.setupLoadFailed,
                   key: const Key('setup-catalog-error'),
                   style: textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.error,
                   ),
                 ),
-              )
-            else if (setup.players.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: DartsSpace.md),
-                child: Text(
-                  l10n.setupNoPlayers,
-                  key: const Key('setup-catalog-empty'),
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              )
-            else
-              ..._playerSections(context),
-            TextField(
-              controller: _newName,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                labelText: l10n.setupAddPlayerLabel,
-                errorText: _describe(l10n, _newNameProblem),
-                suffixIcon: IconButton(
-                  tooltip: l10n.setupAddTooltip,
-                  icon: const Icon(Icons.person_add),
-                  onPressed: _addPlayer,
-                ),
-              ),
-              onSubmitted: (_) => _addPlayer(),
-            ),
-            const SizedBox(height: DartsSpace.sm),
-            Wrap(
-              spacing: DartsSpace.sm,
-              runSpacing: DartsSpace.sm,
-              children: [
-                for (final bot in setup.picked.where((p) => p.isBot))
-                  InputChip(
-                    avatar: const Icon(Icons.smart_toy_outlined),
-                    label: Text(bot.name),
-                    deleteButtonTooltipMessage: l10n.setupRemoveBot(bot.name),
-                    onDeleted: () => setup.toggle(bot),
-                  ),
-                ActionChip(
-                  key: const Key('add-bot'),
-                  avatar: const Icon(Icons.add),
-                  label: Text(l10n.setupVirtualOpponent),
-                  onPressed: _addBot,
+                TextButton(
+                  key: const Key('setup-catalog-retry'),
+                  onPressed: setup.load,
+                  child: Text(l10n.setupLoadRetry),
                 ),
               ],
             ),
-            if (setup.picked.length > 1) ...[
-              const SizedBox(height: DartsSpace.xl),
-              Text(l10n.setupOrderTitle, style: textTheme.titleLarge),
-              Text(
-                l10n.setupOrderHint,
-                key: const Key('reorder-hint'),
-                style: textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+          )
+        else if (setup.players.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: DartsSpace.md),
+            child: Text(
+              l10n.setupNoPlayers,
+              key: const Key('setup-catalog-empty'),
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
-              ReorderableListView(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                // The handle moves a row at once; the rest of the row moves
-                // it after a hold, so that sliding over it still scrolls.
-                buildDefaultDragHandles: false,
-                onReorderItem: setup.reorder,
-                children: [
-                  for (final (i, player) in setup.picked.indexed)
-                    ReorderableDelayedDragStartListener(
-                      key: ValueKey(player.id),
-                      index: i,
-                      child: ListTile(
-                        leading: Text('${i + 1}', style: textTheme.titleMedium),
-                        title: Text(player.name),
-                        trailing: ReorderableDragStartListener(
-                          index: i,
-                          child: Tooltip(
-                            message: l10n.setupMovePlayer(player.name),
-                            child: const SizedBox(
-                              width: DartsSpace.tap,
-                              height: DartsSpace.tap,
-                              child: Icon(Icons.drag_handle),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ],
-            // Two players are two sides already: teams start at three.
-            if (setup.picked.length > 2) ...[
-              const SizedBox(height: DartsSpace.xl),
-              Text(l10n.setupTeamsTitle, style: textTheme.titleLarge),
-              const SizedBox(height: DartsSpace.sm),
-              SegmentedButton<int>(
-                key: const Key('team-count'),
-                segments: [
-                  ButtonSegment(value: 0, label: Text(l10n.setupTeamsNone)),
-                  for (final count in teamCounts)
-                    // No more teams than there are players to fill them.
-                    ButtonSegment(
-                      value: count,
-                      enabled: count <= setup.picked.length,
-                      label: Text(l10n.setupTeamCount(count)),
-                    ),
-                ],
-                selected: {setup.teamCount},
-                showSelectedIcon: false,
-                onSelectionChanged: (s) => setup.teamCount = s.single,
-              ),
-              if (setup.teamCount > 0) ...[
-                for (final player in setup.picked)
-                  ListTile(
-                    title: Text(player.name),
-                    trailing: SegmentedButton<int>(
-                      key: ValueKey('team-of-${player.id}'),
-                      segments: [
-                        for (var team = 0; team < setup.teamCount; team++)
-                          ButtonSegment(
-                            value: team,
-                            label: Text('${team + 1}'),
-                            tooltip: l10n.setupTeamName(team + 1),
-                          ),
-                      ],
-                      selected: {setup.teamOf(player)},
-                      showSelectedIcon: false,
-                      onSelectionChanged: (s) => setup.assign(player, s.single),
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.only(top: DartsSpace.xs),
-                  child: Text(
-                    [
-                      for (final (i, side) in setup.sides.indexed)
-                        l10n.setupTeamSummary(i + 1, side.name),
-                    ].join('\n'),
-                    key: const Key('teams-summary'),
-                    style: textTheme.bodyMedium,
-                  ),
-                ),
-              ],
-            ],
-            const SizedBox(height: DartsSpace.xl),
-            Text(l10n.setupGameTitle, style: textTheme.titleLarge),
-            const SizedBox(height: DartsSpace.sm),
-            Wrap(
-              spacing: DartsSpace.sm,
-              runSpacing: DartsSpace.sm,
-              children: [
-                for (final kind in setup.offeredKinds)
-                  ChoiceChip(
-                    label: Text(kindLabel(kind, l10n)),
-                    selected: setup.kind == kind,
-                    onSelected: (_) => setup.kind = kind,
-                  ),
-                ActionChip(
-                  key: const Key('random-game'),
-                  avatar: const Icon(Icons.casino_outlined),
-                  label: Text(l10n.setupRandom),
-                  tooltip: l10n.setupRandomTooltip,
-                  onPressed: setup.canPickRandom ? setup.pickRandom : null,
-                ),
-              ],
             ),
-            const SizedBox(height: DartsSpace.sm),
-            ...switch (setup.config) {
-              final X01Config x01 => [
-                SegmentedButton<int>(
-                  segments: [
-                    for (final score in X01Config.offeredStartScores)
-                      ButtonSegment(value: score, label: Text('$score')),
-                  ],
-                  // A score typed in is none of the offered ones.
-                  emptySelectionAllowed: true,
-                  selected: {
-                    if (X01Config.offeredStartScores.contains(x01.startScore))
-                      x01.startScore,
-                  },
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) {
-                    if (s.isEmpty) return;
-                    setup.config = x01.copyWith(startScore: s.single);
-                  },
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    key: const Key('custom-start-score'),
-                    onPressed: () async {
-                      final score = await _askStartScore(context);
-                      if (score == null) return;
-                      setup.config = x01.copyWith(startScore: score);
-                    },
-                    icon: const Icon(Icons.edit_outlined),
-                    label: Text(
-                      X01Config.offeredStartScores.contains(x01.startScore)
-                          ? l10n.setupCustomScore
-                          : l10n.setupStartScoreValue(x01.startScore),
-                    ),
-                  ),
-                ),
-                SegmentedButton<OutRule>(
-                  key: const Key('out-rule'),
-                  segments: [
-                    for (final rule in OutRule.values)
-                      ButtonSegment(
-                        value: rule,
-                        label: Text(outRuleLabel(rule, l10n)),
-                      ),
-                  ],
-                  selected: {x01.outRule},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) =>
-                      setup.config = x01.copyWith(outRule: s.single),
-                ),
-                SwitchListTile(
-                  title: Text(l10n.setupDoubleIn),
-                  subtitle: Text(l10n.setupDoubleInHint),
-                  value: x01.doubleIn,
-                  onChanged: (value) =>
-                      setup.config = x01.copyWith(doubleIn: value),
-                ),
-                SwitchListTile(
-                  title: Text(l10n.setupCheckoutRate),
-                  subtitle: Text(l10n.setupCheckoutRateHint),
-                  value: x01.trackDoubles,
-                  onChanged: (value) =>
-                      setup.config = x01.copyWith(trackDoubles: value),
-                ),
-                SegmentedButton<int>(
-                  key: const Key('legs-to-win'),
-                  segments: [
-                    for (final legs in X01Config.offeredLegsToWin)
-                      ButtonSegment(
-                        value: legs,
-                        label: Text(
-                          legs == 1
-                              ? l10n.setupLegsOne
-                              : l10n.setupLegsFirstTo(legs),
-                        ),
-                      ),
-                  ],
-                  selected: {x01.legsToWin},
-                  showSelectedIcon: false,
-                  // A single leg is not played in sets.
-                  onSelectionChanged: (s) => setup.config = x01.copyWith(
-                    legsToWin: s.single,
-                    setsToWin: s.single == 1 ? 1 : null,
-                  ),
-                ),
-                if (x01.legsToWin > 1) ...[
-                  const SizedBox(height: DartsSpace.sm),
-                  SegmentedButton<int>(
-                    key: const Key('sets-to-win'),
-                    segments: [
-                      for (final sets in X01Config.offeredSetsToWin)
-                        ButtonSegment(
-                          value: sets,
-                          label: Text(
-                            sets == 1 ? l10n.setupNoSets : l10n.setupSets(sets),
-                          ),
-                        ),
-                    ],
-                    selected: {x01.setsToWin},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (s) =>
-                        setup.config = x01.copyWith(setsToWin: s.single),
-                  ),
-                ],
-              ],
-              CricketConfig(:final variant, :final input) => [
-                SegmentedButton<CricketVariant>(
-                  segments: [
-                    for (final variant in CricketVariant.values)
-                      ButtonSegment(
-                        value: variant,
-                        label: Text(switch (variant) {
-                          CricketVariant.standard => l10n.setupCricketStandard,
-                          CricketVariant.cutThroat =>
-                            l10n.setupCricketCutThroat,
-                        }),
-                      ),
-                  ],
-                  selected: {variant},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) => setup.config = CricketConfig(
-                    variant: s.single,
-                    input: input,
-                  ),
-                ),
-                const SizedBox(height: DartsSpace.sm),
-                SegmentedButton<CricketInput>(
-                  key: const Key('cricket-input'),
-                  segments: [
-                    for (final input in CricketInput.values)
-                      ButtonSegment(
-                        value: input,
-                        label: Text(switch (input) {
-                          CricketInput.board => l10n.setupCricketBoard,
-                          CricketInput.keypad => l10n.setupCricketKeypad,
-                        }),
-                      ),
-                  ],
-                  selected: {input},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) => setup.config = CricketConfig(
-                    variant: variant,
-                    input: s.single,
-                  ),
-                ),
-              ],
-              ShanghaiConfig(:final length, :final instantShanghai) => [
-                SegmentedButton<ShanghaiLength>(
-                  segments: [
-                    for (final length in ShanghaiLength.values)
-                      ButtonSegment(
-                        value: length,
-                        label: Text(switch (length) {
-                          ShanghaiLength.oneToSeven => '1–7',
-                          ShanghaiLength.fourteenToTwenty => '14–20',
-                          ShanghaiLength.oneToTwenty => '1–20',
-                        }),
-                      ),
-                  ],
-                  selected: {length},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) => setup.config = ShanghaiConfig(
-                    length: s.single,
-                    instantShanghai: instantShanghai,
-                  ),
-                ),
-                SwitchListTile(
-                  title: Text(l10n.setupShanghaiInstant),
-                  value: instantShanghai,
-                  onChanged: (value) => setup.config = ShanghaiConfig(
-                    length: length,
-                    instantShanghai: value,
-                  ),
-                ),
-              ],
-              KillerConfig(:final lives, :final doublesToKiller) => [
-                SegmentedButton<int>(
-                  segments: [
-                    for (final lives in KillerConfig.livesOptions)
-                      ButtonSegment(
-                        value: lives,
-                        label: Text(l10n.setupLives(lives)),
-                      ),
-                  ],
-                  selected: {lives},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) => setup.config = KillerConfig(
-                    lives: s.single,
-                    doublesToKiller: doublesToKiller,
-                  ),
-                ),
-                const SizedBox(height: DartsSpace.sm),
-                SegmentedButton<int>(
-                  segments: [
-                    for (final doubles in KillerConfig.doublesToKillerOptions)
-                      ButtonSegment(
-                        value: doubles,
-                        label: Text(l10n.setupDoubles(doubles)),
-                      ),
-                  ],
-                  selected: {doublesToKiller},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) => setup.config = KillerConfig(
-                    lives: lives,
-                    doublesToKiller: s.single,
-                  ),
-                ),
-              ],
-              HalveItConfig() => [],
-              GolfConfig(:final holes) => [
-                SegmentedButton<int>(
-                  segments: [
-                    for (final holes in GolfConfig.holesOptions)
-                      ButtonSegment(
-                        value: holes,
-                        label: Text(l10n.setupHoles(holes)),
-                      ),
-                  ],
-                  selected: {holes},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) =>
-                      setup.config = GolfConfig(holes: s.single),
-                ),
-              ],
-              AroundTheClockConfig(:final finishOnBull) => [
-                SwitchListTile(
-                  title: Text(l10n.setupFinishOnBull),
-                  value: finishOnBull,
-                  onChanged: (value) =>
-                      setup.config = AroundTheClockConfig(finishOnBull: value),
-                ),
-              ],
-              Bobs27Config() => [],
-              CountUpConfig(:final rounds) => [
-                SegmentedButton<int>(
-                  segments: [
-                    for (final rounds in CountUpConfig.roundsOptions)
-                      ButtonSegment(
-                        value: rounds,
-                        label: Text(l10n.setupRounds(rounds)),
-                      ),
-                  ],
-                  selected: {rounds},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) =>
-                      setup.config = CountUpConfig(rounds: s.single),
-                ),
-              ],
-              BaseballConfig() => [],
-              HitAndBeatConfig(:final lives) => [
-                _choice<int>(
-                  options: HitAndBeatConfig.livesOptions,
-                  selected: lives,
-                  label: l10n.setupLives,
-                  onSelected: (lives) =>
-                      setup.config = HitAndBeatConfig(lives: lives),
-                ),
-              ],
-              PowersOfTwoConfig(:final start) => [
-                _choice<int>(
-                  options: PowersOfTwoConfig.startOptions,
-                  selected: start,
-                  label: (start) => '$start',
-                  onSelected: (start) =>
-                      setup.config = PowersOfTwoConfig(start: start),
-                ),
-              ],
-              BeerTapConfig(:final rounds) => [
-                _choice<int>(
-                  options: BeerTapConfig.roundsOptions,
-                  selected: rounds,
-                  label: l10n.setupRounds,
-                  onSelected: (rounds) =>
-                      setup.config = BeerTapConfig(rounds: rounds),
-                ),
-              ],
-              MinigolfConfig(:final holes) => [
-                _choice<int>(
-                  options: MinigolfConfig.holesOptions,
-                  selected: holes,
-                  label: l10n.setupHoles,
-                  onSelected: (holes) =>
-                      setup.config = MinigolfConfig(holes: holes),
-                ),
-              ],
-              FootballConfig(:final rounds) => [
-                _choice<int>(
-                  options: FootballConfig.roundsOptions,
-                  selected: rounds,
-                  label: l10n.setupRounds,
-                  onSelected: (rounds) =>
-                      setup.config = FootballConfig(rounds: rounds),
-                ),
-              ],
-              WarlordConfig(:final rounds) => [
-                _choice<int>(
-                  options: WarlordConfig.roundsOptions,
-                  selected: rounds,
-                  label: l10n.setupRounds,
-                  onSelected: (rounds) =>
-                      setup.config = WarlordConfig(rounds: rounds),
-                ),
-              ],
-              HorsesConfig(:final pieces) => [
-                _choice<int>(
-                  options: HorsesConfig.piecesOptions,
-                  selected: pieces,
-                  label: l10n.setupPieces,
-                  onSelected: (pieces) =>
-                      setup.config = HorsesConfig(pieces: pieces),
-                ),
-              ],
-              RadarConfig(:final rounds) => [
-                _choice<int>(
-                  options: RadarConfig.roundsOptions,
-                  selected: rounds,
-                  label: l10n.setupRounds,
-                  onSelected: (rounds) =>
-                      setup.config = RadarConfig(rounds: rounds),
-                ),
-              ],
-              CombatConfig(:final lives) => [
-                _choice<int>(
-                  options: CombatConfig.livesOptions,
-                  selected: lives,
-                  label: l10n.setupLives,
-                  onSelected: (lives) =>
-                      setup.config = CombatConfig(lives: lives),
-                ),
-              ],
-            },
-            if (_problemText(l10n, setup) case final text?)
-              Padding(
-                padding: const EdgeInsets.only(top: DartsSpace.sm),
-                child: Text(
-                  text,
-                  key: const Key('setup-problem'),
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                ),
+          )
+        else
+          ..._playerSections(context),
+        TextField(
+          controller: _newName,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(
+            labelText: l10n.setupAddPlayerLabel,
+            errorText: _describe(l10n, _newNameProblem),
+            suffixIcon: IconButton(
+              tooltip: l10n.setupAddTooltip,
+              icon: const Icon(Icons.person_add),
+              onPressed: _addPlayer,
+            ),
+          ),
+          onSubmitted: (_) => _addPlayer(),
+        ),
+        const SizedBox(height: DartsSpace.sm),
+        Wrap(
+          spacing: DartsSpace.sm,
+          runSpacing: DartsSpace.sm,
+          children: [
+            for (final bot in setup.picked.where((p) => p.isBot))
+              InputChip(
+                avatar: const Icon(Icons.smart_toy_outlined),
+                label: Text(bot.name),
+                deleteButtonTooltipMessage: l10n.setupRemoveBot(bot.name),
+                onDeleted: () => setup.toggle(bot),
               ),
+            ActionChip(
+              key: const Key('add-bot'),
+              avatar: const Icon(Icons.add),
+              label: Text(l10n.setupVirtualOpponent),
+              onPressed: _addBot,
+            ),
           ],
         ),
+        if (setup.picked.length > 1) ...[
+          const SizedBox(height: DartsSpace.xl),
+          Text(l10n.setupOrderTitle, style: textTheme.titleLarge),
+          Text(
+            l10n.setupOrderHint,
+            key: const Key('reorder-hint'),
+            style: textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          ReorderableListView(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            // The handle moves a row at once; the rest of the row moves
+            // it after a hold, so that sliding over it still scrolls.
+            buildDefaultDragHandles: false,
+            onReorderItem: setup.reorder,
+            children: [
+              for (final (i, player) in setup.picked.indexed)
+                ReorderableDelayedDragStartListener(
+                  key: ValueKey(player.id),
+                  index: i,
+                  child: ListTile(
+                    leading: Text('${i + 1}', style: textTheme.titleMedium),
+                    title: Text(player.name),
+                    trailing: ReorderableDragStartListener(
+                      index: i,
+                      child: Tooltip(
+                        message: l10n.setupMovePlayer(player.name),
+                        child: const SizedBox(
+                          width: DartsSpace.tap,
+                          height: DartsSpace.tap,
+                          child: Icon(Icons.drag_handle),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+        // Two players are two sides already: teams start at three.
+        if (setup.picked.length > 2) ...[
+          const SizedBox(height: DartsSpace.xl),
+          Text(l10n.setupTeamsTitle, style: textTheme.titleLarge),
+          const SizedBox(height: DartsSpace.sm),
+          SegmentedButton<int>(
+            key: const Key('team-count'),
+            segments: [
+              ButtonSegment(value: 0, label: Text(l10n.setupTeamsNone)),
+              for (final count in teamCounts)
+                // No more teams than there are players to fill them.
+                ButtonSegment(
+                  value: count,
+                  enabled: count <= setup.picked.length,
+                  label: Text(l10n.setupTeamCount(count)),
+                ),
+            ],
+            selected: {setup.teamCount},
+            showSelectedIcon: false,
+            onSelectionChanged: (s) => setup.teamCount = s.single,
+          ),
+          if (setup.teamCount > 0) ...[
+            for (final player in setup.picked)
+              ListTile(
+                title: Text(player.name),
+                trailing: SegmentedButton<int>(
+                  key: ValueKey('team-of-${player.id}'),
+                  segments: [
+                    for (var team = 0; team < setup.teamCount; team++)
+                      ButtonSegment(
+                        value: team,
+                        label: Text('${team + 1}'),
+                        tooltip: l10n.setupTeamName(team + 1),
+                      ),
+                  ],
+                  selected: {setup.teamOf(player)},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (s) => setup.assign(player, s.single),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.only(top: DartsSpace.xs),
+              child: Text(
+                [
+                  for (final (i, side) in setup.sides.indexed)
+                    l10n.setupTeamSummary(i + 1, side.name),
+                ].join('\n'),
+                key: const Key('teams-summary'),
+                style: textTheme.bodyMedium,
+              ),
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+
+  Widget _playersBar(BuildContext context) {
+    final l10n = context.l10n;
+    final reason = switch (setup.playersProblem) {
+      _ when setup.loading || setup.loadFailed => null,
+      SetupProblem.emptyTeam => l10n.setupProblemEmptyTeam,
+      null => null,
+      _ => l10n.setupNextNeedPlayer,
+    };
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton(
+          key: const Key('setup-next'),
+          onPressed: setup.playersProblem == null
+              ? () => _goTo(SetupStep.game)
+              : null,
+          child: Text(l10n.setupNext(setup.sides.length)),
+        ),
+        if (reason != null)
+          Padding(
+            padding: const EdgeInsets.only(top: DartsSpace.sm),
+            child: Text(
+              reason,
+              key: const Key('setup-next-reason'),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// A game picked on the grid: its rules next, unless the sides cannot
+  /// play it, and then why is said.
+  void _pickKind(GameKind kind) {
+    if (setup.problemFor(kind) case final problem?) {
+      _say(_problemText(context.l10n, setup, kind, problem) ?? '');
+      return;
+    }
+    setup.kind = kind;
+    _goTo(SetupStep.rules);
+  }
+
+  void _pickRandom() {
+    if (!setup.canPickRandom) {
+      _say(context.l10n.setupRandomNone);
+      return;
+    }
+    setup.pickRandom();
+    _goTo(SetupStep.rules);
+  }
+
+  Widget _gameStep(BuildContext context) {
+    final l10n = context.l10n;
+    if (setup.loading) {
+      return const Center(
+        child: SizedBox(
+          key: Key('setup-catalog-loading'),
+          width: DartsSpace.tap,
+          height: DartsSpace.tap,
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+    return GridView(
+      padding: const EdgeInsets.all(DartsSpace.lg),
+      // Three columns on a phone, more as the screen widens.
+      // 96 high, taller with larger text.
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 120,
+        mainAxisExtent: 96 * max(1, MediaQuery.textScalerOf(context).scale(1)),
+        crossAxisSpacing: DartsSpace.sm,
+        mainAxisSpacing: DartsSpace.sm,
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(DartsSpace.lg),
-          child: ListenableBuilder(
-            listenable: setup,
-            builder: (context, _) => Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextButton.icon(
-                  key: const Key('rules-button'),
-                  onPressed: () => _showRules(context, setup.config),
-                  icon: const Icon(Icons.menu_book_outlined),
-                  label: Text(l10n.setupRulesButton),
-                ),
-                FilledButton(
-                  onPressed: setup.canStart
-                      ? () => Navigator.of(context).pop(setup.result)
-                      : null,
-                  child: Text(l10n.setupStart),
-                ),
-              ],
+      children: [
+        for (final kind in setup.offeredKinds)
+          _GameCard(
+            key: Key('game-${kind.name}'),
+            icon: gameIcon(kind),
+            label: kindLabel(kind, l10n),
+            selected: setup.kind == kind,
+            enabled: setup.problemFor(kind) == null,
+            onTap: () => _pickKind(kind),
+          ),
+        _GameCard(
+          key: const Key('random-game'),
+          icon: Icons.casino_outlined,
+          label: l10n.setupRandom,
+          selected: false,
+          enabled: setup.canPickRandom,
+          onTap: _pickRandom,
+        ),
+      ],
+    );
+  }
+
+  Widget _rulesStep(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    return ListView(
+      padding: const EdgeInsets.all(DartsSpace.lg),
+      children: [
+        Row(
+          children: [
+            Icon(gameIcon(setup.kind)),
+            const SizedBox(width: DartsSpace.sm),
+            Flexible(
+              child: Text(
+                kindLabel(setup.kind, l10n),
+                style: textTheme.titleLarge,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: DartsSpace.md),
+        RulesForm(setup: setup),
+        if (_problemText(l10n, setup, setup.kind, setup.problem)
+            case final text?)
+          Padding(
+            padding: const EdgeInsets.only(top: DartsSpace.sm),
+            child: Text(
+              text,
+              key: const Key('setup-problem'),
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _rulesBar(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextButton.icon(
+          key: const Key('rules-button'),
+          onPressed: () => showRules(context, setup.config),
+          icon: const Icon(Icons.menu_book_outlined),
+          label: Text(l10n.setupRulesButton),
+        ),
+        FilledButton(
+          key: const Key('setup-start'),
+          onPressed: setup.canStart
+              ? () => Navigator.of(context).pop(setup.result)
+              : null,
+          child: Text(l10n.setupStart),
+        ),
+      ],
+    );
+  }
+}
+
+/// One game of the grid (or the draw): an icon and a name. A game the sides
+/// cannot play stays on the grid, dimmed; tapping it says why.
+class _GameCard extends StatelessWidget {
+  const _GameCard({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      selected: selected,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: selected
+              ? BorderSide(color: scheme.primary, width: 2)
+              : BorderSide.none,
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Opacity(
+            opacity: enabled ? 1 : 0.4,
+            child: Padding(
+              padding: const EdgeInsets.all(DartsSpace.sm),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 28),
+                  const SizedBox(height: DartsSpace.xs),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -804,24 +711,30 @@ class _SetupScreenState extends State<SetupScreen> {
   }
 }
 
-/// What to tell the players about a setup that cannot start; null when it
-/// can, or when the reason needs no words: nobody picked yet.
-String? _problemText(AppLocalizations l10n, SetupController setup) {
-  final game = kindLabel(setup.kind, l10n);
+/// What to tell the players about [kind] when the sides cannot play it; null
+/// when it can, or when the reason needs no words: nobody picked yet.
+String? _problemText(
+  AppLocalizations l10n,
+  SetupController setup,
+  GameKind kind,
+  SetupProblem? problem,
+) {
+  final game = kindLabel(kind, l10n);
+  final config = setup.configOf(kind);
   final inTeams = setup.teamCount > 0;
-  return switch (setup.problem) {
+  return switch (problem) {
     null => null,
     SetupProblem.emptyTeam => l10n.setupProblemEmptyTeam,
     SetupProblem.botCannotPlay => l10n.setupProblemBotCannotPlay,
-    SetupProblem.tooFewSides when setup.config.minPlayers > 1 =>
+    SetupProblem.tooFewSides when config.minPlayers > 1 =>
       inTeams
-          ? l10n.setupProblemTooFewTeams(game, setup.config.minPlayers)
-          : l10n.setupProblemTooFewPlayers(game, setup.config.minPlayers),
+          ? l10n.setupProblemTooFewTeams(game, config.minPlayers)
+          : l10n.setupProblemTooFewPlayers(game, config.minPlayers),
     SetupProblem.tooFewSides => null,
     SetupProblem.tooManySides =>
       inTeams
-          ? l10n.setupProblemTooManyTeams(game, setup.config.maxSides)
-          : l10n.setupProblemTooManyPlayers(game, setup.config.maxSides),
+          ? l10n.setupProblemTooManyTeams(game, config.maxSides)
+          : l10n.setupProblemTooManyPlayers(game, config.maxSides),
     SetupProblem.refused => l10n.setupProblemRefused,
   };
 }
@@ -874,98 +787,8 @@ class _RenameDialogState extends State<_RenameDialog> {
   }
 }
 
-/// Asks for an X01 start score; null if dismissed or not a score.
-Future<int?> _askStartScore(BuildContext context) async {
-  final typed = await showDialog<String>(
-    context: context,
-    builder: (context) {
-      var text = '';
-      return AlertDialog(
-        title: Text(context.l10n.setupStartScoreTitle),
-        content: TextField(
-          key: const Key('start-score-field'),
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            hintText: context.l10n.setupStartScoreHint,
-          ),
-          onChanged: (value) => text = value,
-          onSubmitted: (value) => Navigator.of(context).pop(value),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(context.l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(text),
-            child: Text(context.l10n.setupStartScoreConfirm),
-          ),
-        ],
-      );
-    },
-  );
-  final score = int.tryParse(typed?.trim() ?? '');
-  if (score == null || !X01Config(startScore: score).isValid) return null;
-  // Past this the scoreboard and the stats stop making sense.
-  return score > 9999 ? null : score;
-}
-
 /// The levels a virtual opponent is offered at: three-dart averages.
 const botAverages = [30, 40, 50, 60, 70, 80, 90];
 
 /// How many teams a game can be asked to be played in.
 const teamCounts = [2, 3, 4];
-
-/// Spells out the rules of the game about to start, as set up.
-Future<void> _showRules(BuildContext context, GameConfig config) {
-  return showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      key: const Key('rules-dialog'),
-      title: Text(
-        context.l10n.setupRulesTitle(configLabel(config, context.l10n)),
-      ),
-      content: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final rule in gameRules(config, context.l10n))
-              Padding(
-                padding: const EdgeInsets.only(bottom: DartsSpace.sm),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('•  '),
-                    Expanded(child: Text(rule)),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-      actions: [
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(context.l10n.setupRulesGotIt),
-        ),
-      ],
-    ),
-  );
-}
-
-/// One choice among [options], as the setup offers a game's rules.
-Widget _choice<T>({
-  required List<T> options,
-  required T selected,
-  required String Function(T) label,
-  required ValueChanged<T> onSelected,
-}) => SegmentedButton<T>(
-  segments: [
-    for (final option in options)
-      ButtonSegment(value: option, label: Text(label(option))),
-  ],
-  selected: {selected},
-  showSelectedIcon: false,
-  onSelectionChanged: (s) => onSelected(s.single),
-);

@@ -221,7 +221,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Terminer et commencer'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Lancer la partie'));
+      await chooseRules(tester);
+      await tester.tap(find.text('Commencer'));
       await tester.pumpAndSettle();
 
       expect(other.controller.state.isEnded, isTrue);
@@ -270,7 +271,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Ann gagne !'), findsOneWidget);
-      expect(find.text('Rejouer'), findsOneWidget);
+      expect(find.text('Revanche'), findsOneWidget);
       expect(find.text('Terminer la session'), findsNothing);
     });
 
@@ -292,7 +293,7 @@ void main() {
       host.controller.submitVisitTotal(141, dartsAtCheckout: 3);
       await tester.pumpAndSettle();
       expect(find.text('Ann gagne !'), findsOneWidget);
-      expect(find.text('Rejouer'), findsNothing);
+      expect(find.text('Revanche'), findsNothing);
     });
 
     testWidgets('leaves the virtual opponent to the phone that shares, '

@@ -148,10 +148,10 @@ void main() {
     expect(find.text('Joueur 1 gagne !'), findsOneWidget);
     expect(find.text('800'), findsWidgets);
 
-    await tester.tap(find.text('Partie suivante'));
+    await tester.tap(find.text('Autre jeu'));
     await tester.pumpAndSettle();
     await tapInSetup(tester, 'Baseball');
-    await tester.tap(find.text('Lancer la partie'));
+    await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();
     for (var inning = 0; inning < 9; inning++) {
       await endVisit(tester);

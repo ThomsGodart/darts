@@ -25,7 +25,7 @@ void main() {
     await launchGame(tester);
     await playVisits(tester, [180, 26, 180, 26, 141]);
 
-    expect(find.text('Partie suivante'), findsOneWidget);
+    expect(find.text('Autre jeu'), findsOneWidget);
     expect(find.text('Changer…'), findsNothing);
     expect(find.text('Annuler le checkout'), findsOneWidget);
   });

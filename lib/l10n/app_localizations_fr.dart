@@ -97,16 +97,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeKeepFailed => 'Impossible de garder la session.';
 
   @override
-  String get setupTitleNewSession => 'Nouvelle session';
-
-  @override
-  String get setupTitleNextGame => 'Partie suivante';
-
-  @override
-  String get setupTitleNewGame => 'Nouvelle partie';
-
-  @override
   String get setupPlayersTitle => 'Joueurs';
+
+  @override
+  String get setupStepGame => 'Jeu';
+
+  @override
+  String get setupStepRules => 'Règles';
+
+  @override
+  String setupStepCount(int step) {
+    return '$step/3';
+  }
+
+  @override
+  String setupNext(int count) {
+    return 'Suivant ($count)';
+  }
+
+  @override
+  String get setupNextNeedPlayer => 'Choisissez au moins un joueur';
+
+  @override
+  String get setupLoadRetry => 'Réessayer';
+
+  @override
+  String get setupRandomNone => 'Aucun jeu affiché ne convient à ces joueurs';
 
   @override
   String get setupLoadFailed => 'Impossible de charger les joueurs.';
@@ -195,14 +211,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get setupGameTitle => 'Partie';
-
-  @override
   String get setupRandom => 'Aléatoire';
-
-  @override
-  String get setupRandomTooltip =>
-      'Une partie et des règles au hasard, jouables par les joueurs choisis';
 
   @override
   String get setupCustomScore => 'Autre score…';
@@ -384,7 +393,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get setupStartScoreConfirm => 'Valider';
 
   @override
-  String get setupRulesButton => 'Règles';
+  String get setupRulesButton => 'Règles du jeu';
 
   @override
   String setupRulesTitle(String game) {
@@ -395,7 +404,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get setupRulesGotIt => 'Compris';
 
   @override
-  String get setupStart => 'Lancer la partie';
+  String get setupStart => 'Commencer';
 
   @override
   String get settingsTitle => 'Réglages';
@@ -1359,10 +1368,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gameNextLeg => 'Manche suivante';
 
   @override
-  String get gameRematch => 'Rejouer';
+  String get gameRematch => 'Revanche';
 
   @override
-  String get gameNextGame => 'Partie suivante';
+  String get gameNextGame => 'Autre jeu';
 
   @override
   String get gameUndoCheckout => 'Annuler le checkout';

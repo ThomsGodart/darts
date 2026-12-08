@@ -29,7 +29,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Moyenne 60'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Lancer la partie'));
+      await chooseRules(tester);
+      await tester.tap(find.text('Commencer'));
       await tester.pumpAndSettle();
       await switchToTotals(tester);
     }
@@ -79,16 +80,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Moyenne 40'));
       await tester.pumpAndSettle();
-      await tapInSetup(tester, 'Cricket');
+      await chooseRules(tester, 'Cricket');
 
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Lancer la partie'),
-            )
-            .onPressed,
-        isNull,
-      );
+      // The game is refused, and says why; the rules step is not reached.
+      expect(find.textContaining('adversaire virtuel'), findsOneWidget);
+      expect(find.byKey(const Key('setup-start')), findsNothing);
     });
   });
 
@@ -102,8 +98,15 @@ void main() {
       }
     }
 
-    String summary(WidgetTester tester) =>
-        tester.widget<Text>(find.byKey(const Key('teams-summary'))).data!;
+    Future<String> summary(WidgetTester tester) async {
+      final shown = find.byKey(const Key('teams-summary'));
+      await tester.scrollUntilVisible(
+        shown,
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      return tester.widget<Text>(shown).data!;
+    }
 
     testWidgets('two players are not offered teams; three are', (tester) async {
       await pumpApp(tester, await fourPlayers());
@@ -131,7 +134,8 @@ void main() {
       await pumpApp(tester, await fourPlayers());
       await pickPlayers(tester, 4);
       await tapInSetup(tester, '2 équipes');
-      await tester.tap(find.text('Lancer la partie'));
+      await chooseRules(tester);
+      await tester.tap(find.text('Commencer'));
       await tester.pumpAndSettle();
       await switchToTotals(tester);
 
@@ -147,10 +151,11 @@ void main() {
       await pickPlayers(tester, 4);
       await tapInSetup(tester, '2 équipes');
       expect(
-        summary(tester),
+        await summary(tester),
         'Équipe 1 : Joueur 1 & Joueur 3\nÉquipe 2 : Joueur 2 & Joueur 4',
       );
-      await tester.tap(find.text('Lancer la partie'));
+      await chooseRules(tester);
+      await tester.tap(find.text('Commencer'));
       await tester.pumpAndSettle();
       await switchToTotals(tester);
 
@@ -216,6 +221,7 @@ void main() {
       await pumpApp(tester, await fourPlayers());
       await pickPlayers(tester, 4);
       await tapInSetup(tester, '2 équipes');
+      await summary(tester); // scrolls to the bottom of the teams
 
       // Joueur 2 joins team 1, leaving Joueur 4 alone in team 2.
       final team = find.byWidgetPredicate(
@@ -230,14 +236,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        summary(tester),
+        await summary(tester),
         'Équipe 1 : Joueur 1 & Joueur 2 & Joueur 3\nÉquipe 2 : Joueur 4',
       );
       expect(
         tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Lancer la partie'),
-            )
+            .widget<FilledButton>(find.byKey(const Key('setup-next')))
             .onPressed,
         isNotNull,
       );
@@ -246,32 +250,19 @@ void main() {
     testWidgets('Killer in teams says how many teams it needs', (tester) async {
       await pumpApp(tester, await fourPlayers());
       await pickPlayers(tester, 3);
-      await tapInSetup(tester, 'Killer');
       await tapInSetup(tester, '2 équipes');
+      await chooseRules(tester, 'Killer');
 
-      await tester.scrollUntilVisible(
-        find.byKey(const Key('setup-problem')),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(
-        tester.widget<Text>(find.byKey(const Key('setup-problem'))).data,
-        'Killer : au moins 3 équipes',
-      );
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Lancer la partie'),
-            )
-            .onPressed,
-        isNull,
-      );
+      // The game is refused, and says why; the rules step is not reached.
+      expect(find.text('Killer : au moins 3 équipes'), findsOneWidget);
+      expect(find.byKey(const Key('setup-start')), findsNothing);
     });
 
     testWidgets('no banner when everyone plays for themselves', (tester) async {
       await pumpApp(tester, await fourPlayers());
       await pickPlayers(tester, 2);
-      await tester.tap(find.text('Lancer la partie'));
+      await chooseRules(tester);
+      await tester.tap(find.text('Commencer'));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('thrower-banner')), findsNothing);
@@ -290,11 +281,12 @@ void main() {
       }
       await tapInSetup(tester, '2 équipes');
       expect(
-        summary(tester),
+        await summary(tester),
         'Équipe 1 : Joueur 1 & Bot 60\nÉquipe 2 : Joueur 2 & Bot 40',
       );
       expect(find.byKey(const Key('setup-problem')), findsNothing);
-      await tester.tap(find.text('Lancer la partie'));
+      await chooseRules(tester);
+      await tester.tap(find.text('Commencer'));
       await tester.pumpAndSettle();
       await switchToTotals(tester);
 

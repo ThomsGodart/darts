@@ -90,8 +90,17 @@ void main() {
   testWidgets('the Règles button is always there, for the game picked', (
     tester,
   ) async {
-    await pumpApp(tester, await AppStorage.withTwoPlayers());
+    await pumpApp(
+      tester,
+      await AppStorage.withPlayers(['Joueur 1', 'Joueur 2', 'Joueur 3']),
+    );
     await tester.tap(find.text('Nouvelle session'));
+    await tester.pumpAndSettle();
+    for (final name in ['Joueur 1', 'Joueur 2', 'Joueur 3']) {
+      await tester.tap(find.widgetWithText(CheckboxListTile, name));
+      await tester.pump();
+    }
+    await tester.tap(find.byKey(const Key('setup-next')));
     await tester.pumpAndSettle();
 
     for (final (game, title, words) in [
@@ -116,6 +125,9 @@ void main() {
       );
       await tester.tap(find.text('Compris'));
       await tester.pumpAndSettle();
+      // Back to the games.
+      await tester.goBack();
+      await tester.pumpAndSettle();
     }
   });
 
@@ -125,7 +137,9 @@ void main() {
     await pumpApp(tester, await AppStorage.withTwoPlayers());
     await tester.tap(find.text('Nouvelle session'));
     await tester.pumpAndSettle();
-    await tapInSetup(tester, 'Halve-It');
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Joueur 1'));
+    await tester.pump();
+    await chooseRules(tester, 'Halve-It');
 
     expect(find.textContaining('divisé par 2'), findsNothing);
   });

@@ -89,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Shows the setup screen; null if the user backed out.
   Future<GameSetup?> _askSetup({
     GameSetup? from,
-    String? title,
+    SetupStep step = SetupStep.players,
     bool newSession = false,
   }) async {
     // Without the history nobody is recent: the list is still usable.
@@ -106,9 +106,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     final setup = await Navigator.of(context).push<GameSetup>(
       MaterialPageRoute(
-        builder: (_) => title == null
-            ? SetupScreen(controller: setupController)
-            : SetupScreen(controller: setupController, title: title),
+        builder: (_) =>
+            SetupScreen(controller: setupController, initialStep: step),
       ),
     );
     setupController.dispose();
@@ -201,20 +200,20 @@ class _HomeScreenState extends State<HomeScreen> {
     if (deleted == true) _checkResume();
   }
 
-  /// The setup screen for the next game of [controller]'s session,
-  /// starting from [from], or from the last game with its order turned.
-  /// Says whether a game was started.
+  /// The setup screen for the next game of [controller]'s session: from the
+  /// game step with the same players in the same order, or, with [from]
+  /// (a game cancelled), from the players. Says whether a game was
+  /// started.
   Future<bool> _changeSetup(
     SessionController controller, {
     GameSetup? from,
-    String? title,
   }) async {
     if (_changingSetup) return false;
     _changingSetup = true;
     try {
       final setup = await _askSetup(
         from: from ?? controller.nextSetup,
-        title: title ?? context.l10n.setupTitleNextGame,
+        step: from == null ? SetupStep.game : SetupStep.players,
       );
       if (setup == null || !mounted) return false;
       await widget.launcher.nextGame(controller, setup);
@@ -283,11 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
           settings: widget.settings,
           fullscreen: widget.fullscreen,
           onChangeSetup: () => _changeSetup(controller),
-          onCancelGame: (cancelled) => _changeSetup(
-            controller,
-            from: cancelled,
-            title: context.l10n.setupTitleNewGame,
-          ),
+          onCancelGame: (cancelled) => _changeSetup(controller, from: cancelled),
         ),
       ),
     );

@@ -290,6 +290,9 @@ void main() {
 
       await tester.tap(find.text('Nouvelle session'));
       await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Joueur 1'));
+      await tester.pump();
+      await chooseRules(tester);
       await tester.scrollUntilVisible(
         find.byKey(const Key('out-rule')),
         100,

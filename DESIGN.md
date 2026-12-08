@@ -115,6 +115,7 @@ The current rules form of the chosen game, prefilled with the last choice, with 
 │ [ Autre jeu ]                │  OutlinedButton → step 2, same players
 │ [ Terminer la session ]      │  TextButton
 ```
+Built as the result panel of the game screen (in place of the input pane), not as a modal sheet; same buttons, and the undo of the last entry stays under them.
 
 ### Avatar picker (dialog, full screen under 600 wide)
 

@@ -14,22 +14,22 @@ void main() {
     await pumpApp(tester, AppStorage());
     await tester.tap(find.text('Nouvelle session'));
     await tester.pumpAndSettle();
+    // Nobody picked: on to the games is refused, and says why.
     expect(
       tester
-          .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'Lancer la partie'),
-          )
+          .widget<FilledButton>(find.byKey(const Key('setup-next')))
           .onPressed,
       isNull,
     );
+    expect(find.byKey(const Key('setup-next-reason')), findsOneWidget);
 
     for (final name in ['Ana', 'Bob']) {
       await tester.enterText(find.byType(TextField), name);
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
     }
-    await tapInSetup(tester, '301');
-    await tester.tap(find.text('Lancer la partie'));
+    await chooseRules(tester, 'X01', ['301']);
+    await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();
 
     // Added players are picked in the order they were added.
@@ -94,25 +94,31 @@ void main() {
     await tester.tap(find.text('Nouvelle session'));
     await tester.pumpAndSettle();
 
-    Future<void> scrollToEnd() async {
-      // More than one fling: the rules under the games keep growing.
-      for (var i = 0; i < 3; i++) {
-        await tester.drag(
-          find.byType(Scrollable).first,
-          const Offset(0, -2000),
-        );
-        await tester.pumpAndSettle();
-      }
+    for (final name in ['Joueur 1', 'Joueur 2']) {
+      await tester.tap(find.widgetWithText(CheckboxListTile, name));
+      await tester.pump();
     }
+    await tester.tap(find.byKey(const Key('setup-next')));
+    await tester.pumpAndSettle();
 
+    // A game the two can play opens its rules, and back is the games again.
     for (final game in ['X01', 'Cricket', 'Shanghai']) {
       await tapInSetup(tester, game);
-      await scrollToEnd();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('setup-start')),
+        findsOneWidget,
+        reason: game,
+      );
       expect(find.textContaining('au moins'), findsNothing, reason: game);
+      await tester.goBack();
+      await tester.pumpAndSettle();
     }
+    // Killer needs three: it says so and stays on the games.
     await tapInSetup(tester, 'Killer');
-    await scrollToEnd();
+    await tester.pump();
     expect(find.text('Killer : au moins 3 joueurs'), findsOneWidget);
+    expect(find.byKey(const Key('setup-start')), findsNothing);
   });
 
   testWidgets('X01: a typed start score, master-out and double-in', (
@@ -126,6 +132,8 @@ void main() {
       await tester.pump();
     }
 
+    await chooseRules(tester);
+
     await tapInSetup(tester, 'Autre score…');
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('start-score-field')), '1001');
@@ -135,7 +143,7 @@ void main() {
 
     await tapInSetup(tester, 'Master-out');
     await tapInSetup(tester, 'Double-in');
-    await tester.tap(find.text('Lancer la partie'));
+    await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();
 
     expect(activeRemaining(tester), '1001');
@@ -148,6 +156,9 @@ void main() {
     await pumpApp(tester, await AppStorage.withTwoPlayers());
     await tester.tap(find.text('Nouvelle session'));
     await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Joueur 1'));
+    await tester.pump();
+    await chooseRules(tester);
 
     await tapInSetup(tester, 'Autre score…');
     await tester.pumpAndSettle();
@@ -183,7 +194,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Lancer la partie'));
+    await chooseRules(tester);
+    await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();
     expect(
       tester.widget<Text>(find.byKey(const Key('active-name'))).data,
@@ -218,7 +230,8 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Lancer la partie'));
+    await chooseRules(tester);
+    await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();
     expect(
       tester.widget<Text>(find.byKey(const Key('active-name'))).data,
