@@ -1,0 +1,13 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Darts",
+  "@appTitle": { "description": "Name of the app, shown by the system (task switcher)." },
+  "settingsLanguageTitle": "Langue",
+  "@settingsLanguageTitle": { "description": "Settings: title of the language choice." },
+  "settingsLanguageSystem": "Système",
+  "@settingsLanguageSystem": { "description": "Settings: language choice that follows the phone's language." },
+  "settingsLanguageFrench": "Français",
+  "@settingsLanguageFrench": { "description": "Settings: language choice, French. Written in its own language in every locale." },
+  "settingsLanguageEnglish": "English",
+  "@settingsLanguageEnglish": { "description": "Settings: language choice, English. Written in its own language in every locale." }
+}

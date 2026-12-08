@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'account/account_controller.dart';
 import 'account/account_screen.dart';
 import 'account/welcome_screen.dart';
 
 import 'home/home_screen.dart';
+import 'l10n/l10n.dart';
 import 'session/session.dart';
 import 'session_launcher.dart';
 import 'settings/app_settings.dart';
@@ -110,14 +110,27 @@ class _DartsAppState extends State<DartsApp> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _settings,
+      builder: (context, _) => _app(),
+    );
+  }
+
+  Widget _app() {
     return MaterialApp(
       navigatorKey: _navigator,
-      title: 'Darts',
       debugShowCheckedModeBanner: false,
-      // The UI is in French: so are the framework's own labels and menus.
-      locale: const Locale('fr'),
-      supportedLocales: const [Locale('fr'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      onGenerateTitle: (context) => context.l10n.appTitle,
+      // The setting overrides the phone's language; the system choice
+      // leaves it to the resolution below.
+      locale: switch (_settings.locale) {
+        LocaleChoice.system => null,
+        LocaleChoice.fr => const Locale('fr'),
+        LocaleChoice.en => const Locale('en'),
+      },
+      supportedLocales: AppLocalizations.supportedLocales,
+      localeResolutionCallback: (device, _) => resolveLocale(device),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: themeById(widget.themeId),
       home: ListenableBuilder(
         listenable: Listenable.merge([_settings, ?widget.account]),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../account/account_controller.dart';
 import '../account/account_screen.dart';
+import '../l10n/l10n.dart';
 import '../theme/darts_space.dart';
 import '../app_version.dart';
 import 'app_settings.dart';
@@ -67,6 +68,32 @@ class SettingsScreen extends StatelessWidget {
               ),
               value: settings.portraitLock,
               onChanged: settings.setPortraitLock,
+            ),
+          ),
+          const SizedBox(height: DartsSpace.xl),
+          Text(context.l10n.settingsLanguageTitle, style: textTheme.titleLarge),
+          ListenableBuilder(
+            listenable: settings,
+            builder: (context, _) => RadioGroup<LocaleChoice>(
+              groupValue: settings.locale,
+              onChanged: (choice) {
+                if (choice != null) settings.setLocale(choice);
+              },
+              child: Column(
+                children: [
+                  for (final (choice, label) in [
+                    (LocaleChoice.system, context.l10n.settingsLanguageSystem),
+                    (LocaleChoice.fr, context.l10n.settingsLanguageFrench),
+                    (LocaleChoice.en, context.l10n.settingsLanguageEnglish),
+                  ])
+                    RadioListTile<LocaleChoice>(
+                      key: Key('locale-${choice.name}'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(label),
+                      value: choice,
+                    ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: DartsSpace.xl),

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The interface speaks French or English: it follows the phone (French, otherwise English), and Settings has a "Langue" choice (Système, Français, English) applied at once. Texts live in `lib/l10n/*.arb` (gen-l10n, ADR 0011); only the language setting and the app title are moved so far.
+
 - Only the games played while signed in go to the account; games played before stay on the device, and signing out keeps them.
 - A sync no longer rewrites every journal the account sends back, and no longer holds the database for the whole pull.
 

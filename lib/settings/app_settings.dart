@@ -2,6 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+/// The language the person chose: the phone's, or one of the two. The names
+/// are stored: never rename one.
+enum LocaleChoice { system, fr, en }
+
 /// Where the app's settings are kept between launches.
 abstract interface class SettingsStore {
   /// The value stored under [key]; null when it was never set.
@@ -42,6 +46,7 @@ class AppSettings extends ChangeNotifier {
   static const _portraitLockKey = 'portraitLock';
   static const _statsHiddenPlayersKey = 'statsHiddenPlayers';
   static const _playsOfflineKey = 'playsOffline';
+  static const _localeKey = 'locale';
 
   final SettingsStore _store;
   bool _portraitLock = false;
@@ -61,6 +66,11 @@ class AppSettings extends ChangeNotifier {
   /// sign in from the welcome screen. Signing out asks again.
   bool get playsOffline => _playsOffline;
 
+  LocaleChoice _locale = LocaleChoice.system;
+
+  /// The language of the UI; the phone's by default.
+  LocaleChoice get locale => _locale;
+
   Set<String> _statsHiddenPlayers = const {};
 
   /// Ids of the players left out of the stats screen. Kept as who is
@@ -73,6 +83,11 @@ class AppSettings extends ChangeNotifier {
     try {
       _portraitLock = await _store.readBool(_portraitLockKey) ?? false;
       _playsOffline = await _store.readBool(_playsOfflineKey) ?? false;
+      final stored = await _store.readString(_localeKey);
+      _locale = LocaleChoice.values.firstWhere(
+        (choice) => choice.name == stored,
+        orElse: () => LocaleChoice.system,
+      );
       final hidden = await _store.readString(_statsHiddenPlayersKey);
       if (hidden != null) {
         _statsHiddenPlayers = {...(jsonDecode(hidden) as List).cast<String>()};
@@ -104,6 +119,17 @@ class AppSettings extends ChangeNotifier {
       await _store.writeBool(_portraitLockKey, value: value);
     } catch (_) {
       // Nothing to undo: the setting still applies until the app closes.
+    }
+  }
+
+  /// Changes the language at once, then stores it.
+  Future<void> setLocale(LocaleChoice value) async {
+    _locale = value;
+    notifyListeners();
+    try {
+      await _store.writeString(_localeKey, value.name);
+    } catch (_) {
+      // Nothing to undo: the choice still applies until the app closes.
     }
   }
 

@@ -35,15 +35,23 @@ Future<void> pumpApp(
   ShareTransport? shareTransport,
   AppFullscreen? fullscreen,
   AccountController? account,
+  String locale = 'fr',
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
+  // The existing tests find widgets by their French text: unless the store
+  // already holds a choice (a relaunch), the app starts in [locale], not in
+  // the test device's language.
+  final store = settingsStore ?? InMemorySettingsStore();
+  if (await store.readString('locale') == null) {
+    await store.writeString('locale', locale);
+  }
   await tester.pumpWidget(
     DartsApp(
       repository: repository ?? InMemorySessionRepository(storage.sessions),
       catalog: InMemoryPlayerCatalog(storage.players),
-      settingsStore: settingsStore,
+      settingsStore: store,
       shareTransport: shareTransport,
       fullscreen: fullscreen,
       account: account,

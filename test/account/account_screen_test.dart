@@ -1,5 +1,6 @@
 import 'package:darts_points_counter/account/account.dart';
 import 'package:darts_points_counter/account/account_screen.dart';
+import 'package:darts_points_counter/l10n/l10n.dart';
 import 'package:darts_points_counter/settings/app_settings.dart';
 import 'package:darts_points_counter/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
@@ -238,6 +239,9 @@ void main() {
     final settings = AppSettings(InMemorySettingsStore());
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: SettingsScreen(settings: settings, account: rig.controller),
       ),
     );
@@ -246,7 +250,12 @@ void main() {
     expect(find.text('Compte'), findsOneWidget);
 
     await tester.pumpWidget(
-      MaterialApp(home: SettingsScreen(settings: settings)),
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: SettingsScreen(settings: settings),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('account-tile')), findsNothing);
