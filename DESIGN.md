@@ -1,0 +1,165 @@
+# Design
+
+Direction: the existing look, kept. Material 3, a dark-green seed (`0xFF1B5E20`), amber for the player whose turn it is, large numbers on the scoreboard. v1.6 adds navigation, avatars and new screens in the same language; it does not restyle the game screens.
+
+Source of truth in code: `lib/theme/app_themes.dart` (`ColorScheme.fromSeed`, light and dark), `lib/theme/darts_tokens.dart` (scoreboard colours and sizes), `lib/theme/darts_space.dart` (spacing). Components read these; no raw colour or size in a widget.
+
+## Tokens
+
+- **Colour:** `ColorScheme` roles (primary, surface, onSurface, error…) plus `DartsTokens` (activePlayer, bust, checkout, cricket*). Text contrast at least 4.5:1, icons and borders at least 3:1, in both themes (`lib/theme/contrast.dart` tests it).
+- **Spacing:** `DartsSpace` xxs 2, xs 4, sm 8, md 12, lg 16, xl 24, xxl 32. Screen padding `lg`; between groups `xl`.
+- **Touch:** every tappable at least `DartsSpace.tap` (48 × 48).
+- **Type:** Material 3 text theme; scoreboard sizes from `DartsTokens`. No size under 12 sp. Layout must hold at 200 % text scale.
+- **Shape:** Material 3 defaults (cards 12, buttons full round).
+- **Motion:** Material defaults; nothing animates during a visit except the turn change. Respect reduced motion.
+- **Icons:** Material Icons only, one custom painted icon (the dart). No emoji as icons.
+
+### New: avatars (`lib/theme/avatar_palette.dart`)
+
+A player's avatar is a filled circle in one of 10 colours with a white icon. The same 10 colours in light and dark themes; white on each is at least 3:1 (tested).
+
+| Id | Colour | | Id | Colour |
+|---|---|---|---|---|
+| red | `0xFFC62828` | | teal | `0xFF00695C` |
+| pink | `0xFFAD1457` | | green | `0xFF2E7D32` |
+| purple | `0xFF6A1B9A` | | orange | `0xFFE65100` |
+| indigo | `0xFF283593` | | brown | `0xFF4E342E` |
+| blue | `0xFF1565C0` | | slate | `0xFF455A64` |
+
+12 icons: fléchette (custom painted), cible `track_changes`, mouche `adjust`, viseur `gps_fixed`, trophée `emoji_events`, médaille `military_tech`, flamme `local_fire_department`, éclair `bolt`, étoile `star`, diamant `diamond`, bière `sports_bar`, fusée `rocket_launch`. (Material has no crown or skull: médaille and diamant replace them.)
+
+Default: icon and colour derived from the player's id, so stable everywhere until chosen. Sizes: 24 in lists' leading slot, 32 in the top bar, 72 in the account header and picker preview. Stored by id (`avatar_icon`, `avatar_color`), never by colour value, so the palette can be retuned.
+
+## Navigation
+
+- `NavigationBar` at the bottom, 3 destinations: Jouer (`sports_esports` → custom dart), Historique (`history`), Stats (`bar_chart`). Hidden during a game.
+- Top bar of each destination: title left, avatar right (32, in a 48 tap target). Signed out: `account_circle` outline.
+- Avatar menu (`MenuAnchor`): header avatar + name + email (small); Mon compte; Réglages; divider; Se déconnecter. Signed out: Se connecter; Réglages.
+- Android back: from a new-session step, back to the previous step; from a destination other than Jouer, to Jouer; from Jouer, leaves the app.
+
+## Key screens
+
+Wireframes at 360 × 640, French. Every screen also has the states listed under it.
+
+### Jouer (home)
+
+```
+┌──────────────────────────────┐
+│ Darts                    (A) │  (A) = avatar
+│                              │
+│ Bonjour Thomas               │  headlineSmall; hidden when signed out
+│                              │
+│ ┌──────────────────────────┐ │
+│ │ Session en cours          │ │  card, only if a session is open
+│ │ 501 · Ana, Bob · manche 3 │ │
+│ │              [Reprendre]  │ │
+│ └──────────────────────────┘ │
+│                              │
+│ [   + Nouvelle session     ] │  FilledButton, full width, 56 high
+│                              │
+│ Dernières sessions           │  up to 3, tap opens detail
+│  12 déc · Cricket · Ana 🏆   │  (trophy is an Icon, not emoji)
+│                              │
+├──────────────────────────────┤
+│  Jouer   Historique   Stats  │
+└──────────────────────────────┘
+```
+States: first launch (no session: only the button and one line "Vos parties apparaîtront ici"); loading (skeleton of the card); storage error (the existing persist-failure banner).
+
+### Nouvelle session: 1. Joueurs
+
+```
+┌──────────────────────────────┐
+│ ←  Joueurs           1/3     │
+│ (A) Thomas (vous)        [x] │
+│ Amis                         │
+│ (B) Bob                  [x] │
+│ (C) Chloé                [ ] │
+│ Récents                      │
+│ (D) Dan                  [ ] │
+│ ▸ Autres joueurs (24)        │  ExpansionTile; search field inside from 8
+│ [+ Ajouter un joueur]        │
+│ [+ Adversaire virtuel]       │
+│ Équipes : Aucune ▾           │
+│                              │
+│ [        Suivant (2)       ] │  disabled with reason under it when < sides
+└──────────────────────────────┘
+```
+States: no other player yet ("Ajoutez un joueur pour commencer"); catalog load error with Réessayer.
+
+### Nouvelle session: 2. Jeu
+
+```
+┌──────────────────────────────┐
+│ ←  Jeu               2/3     │
+│ ┌──────┐ ┌──────┐ ┌──────┐   │  grid, 3 columns at 360, 4+ wider
+│ │ X01  │ │Cricket│ │Killer│  │  card: game icon + name, 96 high
+│ └──────┘ └──────┘ └──────┘   │
+│ ┌──────┐ ┌──────┐            │  only games ticked in Réglages
+│ │Golf  │ │ 🎲 Aléatoire│      │  Aléatoire: casino icon
+│ └──────┘ └──────┘            │
+└──────────────────────────────┘
+```
+A game the sides cannot play (Football with 3 players) is shown disabled with its reason on tap. Tap a game: step 3.
+
+### Nouvelle session: 3. Règles
+
+The current rules form of the chosen game, prefilled with the last choice, with ⓘ Règles du jeu, and [Commencer].
+
+### After a game (bottom sheet over the result)
+
+```
+│ Ana gagne !                  │
+│ [ Revanche ]                 │  FilledButton
+│ [ Autre jeu ]                │  OutlinedButton → step 2, same players
+│ [ Terminer la session ]      │  TextButton
+```
+
+### Avatar picker (dialog, full screen under 600 wide)
+
+```
+│ ✕  Avatar             [OK]   │
+│          ( 72 preview )      │
+│ Icône                        │
+│ ◯ ◯ ◯ ◯ ◯ ◯                  │  4 × 3 grid at 360, 48 targets
+│ ◯ ◯ ◯ ◯ ◯ ◯                  │
+│ Couleur                      │
+│ ● ● ● ● ●                    │  selected: ring + check, not colour alone
+│ ● ● ● ● ●                    │
+```
+
+### Mon compte
+
+```
+│ ←  Mon compte                │
+│        ( 72 avatar )  ✎      │  tap: avatar picker
+│        Thomas  ✎             │  tap: rename
+│        thomas@…  (small)     │
+│ Synchronisé il y a 2 min  ⟳  │  or failure line with Réessayer
+│ ─────────────────────────    │
+│ Amis                       ▸ │
+│ Se déconnecter               │
+│ ─────────────────────────    │
+│ Supprimer le compte          │  error colour, at the bottom
+```
+
+### Amis
+
+```
+│ ←  Amis                      │
+│ Votre code : DART-7K3Q  ⧉    │  copy; [QR] [Partager le lien]
+│ [ Ajouter un ami ]           │  dialog: code field, or scan QR (mobile)
+│ Demandes (1)                 │
+│ (E) Emma   [Refuser][Accepter]│
+│ Vos amis                     │
+│ (B) Bob                    ⋮ │  ⋮: Retirer
+```
+States: no friend ("Partagez votre code pour jouer avec vos amis"); offline ("Connexion nécessaire pour ajouter un ami", actions disabled); wrong code ("Code inconnu ou expiré").
+
+### Réglages
+
+Grouped list: Général (Langue, Thème, Écran toujours allumé, Verrouiller en portrait); Partie (Saisie X01, Saisie Cricket, Règles X01 par défaut, Suggestions de sortie, Vibration, Confirmer avant de finir, Côté des boutons); Jeux affichés ▸; Joueurs ▸; À propos.
+
+### Joueurs (management)
+
+List with checkboxes; selection mode shows a bottom bar [Retirer (n)]. "Archivés (n)" section folded, each with Restaurer. Own player has no checkbox.
