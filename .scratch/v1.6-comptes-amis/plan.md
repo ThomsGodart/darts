@@ -1,6 +1,6 @@
 # Plan v1.6
 
-**Status:** waiting-for-approval
+**Status:** in-progress
 
 Specs : `map.md`, `spec-*.md`. Décisions : ADR 0011 à 0014, `DESIGN.md`, données (`SCHEMA.md`, `DATA-MODEL.md`, `MIGRATIONS.md`, `RLS-POLICIES.md`), SQL `draft-supabase-friends.sql`. Un ticket par fichier dans `issues/`.
 
