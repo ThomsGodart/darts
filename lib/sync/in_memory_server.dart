@@ -232,8 +232,7 @@ class InMemoryServer {
 
   List<CloudFriend> _friends(String me) => [
     for (final (low, high) in _friendships)
-      if (low == me || high == me)
-        ?_friendOf(low == me ? high : low),
+      if (low == me || high == me) ?_friendOf(low == me ? high : low),
   ];
 
   CloudFriend? _friendOf(String user) {
@@ -381,6 +380,9 @@ class InMemoryCloudStore implements CloudStore {
   /// Makes every request fail as a server without the accounts' tables.
   bool notReady = false;
 
+  /// Makes [sharedSessions] fail, as a read cut short.
+  bool failShares = false;
+
   /// How many times [claimOwnPlayer] was called.
   int claimCalls = 0;
 
@@ -444,6 +446,7 @@ class InMemoryCloudStore implements CloudStore {
   @override
   Future<List<CloudShare>> sharedSessions() async {
     _check();
+    if (failShares) throw StateError('share list cut short');
     return _server._sharedSessions(accountId);
   }
 

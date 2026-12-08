@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 
 import '../session/event_codec.dart';
+import '../session/player_ids.dart';
 import '../session/session.dart';
 import 'app_database.dart';
 import 'uuid.dart';
@@ -79,6 +80,22 @@ class DriftSessionRepository implements SessionRepository {
       )..where((p) => p.friendAccount.isNotNull())).get())
         p.friendAccount!: p.name,
     };
+    // A friend gone from the list: the recorder is the player their
+    // account was, named as the journal names them.
+    final former = {
+      for (final s in await (_db.select(
+        _db.settings,
+      )..where((s) => s.key.like('$friendPlayerKeyPrefix%'))).get())
+        s.key.substring(friendPlayerKeyPrefix.length): s.value,
+    };
+    // "Lier à un ami": an archived player's games show under the friend;
+    // the stored journals are not touched (docs/adr/0012).
+    final linked = {
+      for (final p in await (_db.select(
+        _db.players,
+      )..where((p) => p.archived.equals(true) & p.linkedTo.isNotNull())).get())
+        p.uid!: p.linkedTo!,
+    };
     // One query for every journal, grouped here, rather than one per session.
     final eventsBySession = <int, List<SessionEvent>>{};
     final gameStartsBySession = <int, List<DateTime>>{};
@@ -89,7 +106,10 @@ class DriftSessionRepository implements SessionRepository {
             ]))
             .get();
     for (final row in rows) {
-      (eventsBySession[row.sessionId] ??= []).add(_decode(row));
+      final event = _decode(row);
+      (eventsBySession[row.sessionId] ??= []).add(
+        linked.isEmpty ? event : withPlayerIds(event, linked),
+      );
       if (row.type == EventTypes.gameStarted) {
         (gameStartsBySession[row.sessionId] ??= []).add(row.recordedAt);
       }
@@ -106,7 +126,12 @@ class DriftSessionRepository implements SessionRepository {
             gameStartedAt: gameStartsBySession[session.id] ?? const [],
             fromFriend: session.fromFriend,
             ownerAccount: session.ownerAccount,
-            ownerName: friends[session.ownerAccount],
+            ownerName:
+                friends[session.ownerAccount] ??
+                state.players
+                    .where((p) => p.id == former[session.ownerAccount])
+                    .firstOrNull
+                    ?.name,
           ),
     ];
   }

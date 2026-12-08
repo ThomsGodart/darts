@@ -658,7 +658,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeleteBody =>
-      'Your account, and the history and statistics it keeps, will be permanently erased from our servers. This device keeps its copy.';
+      'Your account, and the history and statistics it keeps, will be permanently erased from our servers. This device keeps its copy. Sessions already shared with friends stay visible to them, read-only, with the names and scores you typed.';
 
   @override
   String get accountNewPasswordTitle => 'New password';
@@ -2474,4 +2474,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get friendsNoOwnPlayer =>
       'Your profile is not ready yet. Sync, then try again.';
+
+  @override
+  String get friendsRemove => 'Remove';
+
+  @override
+  String friendsRemoveTitle(String name) {
+    return 'Remove $name from your friends?';
+  }
+
+  @override
+  String friendsRemoveBody(String name) {
+    return 'Sessions already shared stay visible on both sides. Later ones will not be shared. $name stays among your players.';
+  }
+
+  @override
+  String get friendsRemoveFailed => 'Could not remove this friend.';
+
+  @override
+  String get playersLink => 'Link to a friend';
+
+  @override
+  String playersLinkTitle(String name) {
+    return 'Which friend is $name?';
+  }
+
+  @override
+  String get playersLinkBody =>
+      'Their past games show under the friend, on your devices. Only later games will be shared with them.';
 }

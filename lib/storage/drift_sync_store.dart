@@ -152,7 +152,41 @@ class DriftSyncStore implements SyncLocal {
                 );
           }
         }
+        await _releaseFormerFriends({for (final f in friends) f.userId});
       });
+
+  /// A friend gone from the server's list (unfriended, or the account
+  /// deleted) becomes a local player again, keeping its id, so history
+  /// keeps its name; under a name now taken, it gets the first free suffix.
+  Future<void> _releaseFormerFriends(Set<String> kept) async {
+    final gone = await (_db.select(
+      _db.players,
+    )..where((p) => p.friendAccount.isNotNull())).get();
+    for (final row in gone) {
+      if (kept.contains(row.friendAccount)) continue;
+      await _db
+          .into(_db.settings)
+          .insertOnConflictUpdate(
+            SettingsCompanion.insert(
+              key: '$friendPlayerKeyPrefix${row.friendAccount}',
+              value: row.uid!,
+            ),
+          );
+      var name = row.name;
+      if (!row.archived) {
+        for (var n = 2; await _activeNamed(name) != null; n++) {
+          name = '${row.name} $n';
+        }
+      }
+      await (_db.update(_db.players)..where((p) => p.id.equals(row.id))).write(
+        PlayersCompanion(
+          friendAccount: const Value(null),
+          name: Value(name),
+          dirty: Value(row.dirty || name != row.name),
+        ),
+      );
+    }
+  }
 
   @override
   Future<void> applyPlayers(List<CloudPlayer> players, {String? ownPlayerId}) =>
@@ -238,6 +272,7 @@ class DriftSyncStore implements SyncLocal {
     hasPlayed: Value(remote.hasPlayed),
     avatarIcon: Value(remote.avatarIcon),
     avatarColor: Value(remote.avatarColor),
+    linkedTo: Value(remote.linkedTo),
     dirty: const Value(false),
   );
 
@@ -430,6 +465,7 @@ class DriftSyncStore implements SyncLocal {
     hasPlayed: p.hasPlayed,
     avatarIcon: p.avatarIcon,
     avatarColor: p.avatarColor,
+    linkedTo: p.linkedTo,
   );
 
   @override

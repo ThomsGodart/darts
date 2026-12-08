@@ -175,7 +175,7 @@
   "accountStaySignedIn": "Stay signed in",
   "accountSignOutAnyway": "Sign out anyway",
   "accountDeleteTitle": "Delete the account?",
-  "accountDeleteBody": "Your account, and the history and statistics it keeps, will be permanently erased from our servers. This device keeps its copy.",
+  "accountDeleteBody": "Your account, and the history and statistics it keeps, will be permanently erased from our servers. This device keeps its copy. Sessions already shared with friends stay visible to them, read-only, with the names and scores you typed.",
   "accountNewPasswordTitle": "New password",
   "accountNewPasswordLater": "Later",
   "accountNewPasswordSave": "Save",
@@ -652,5 +652,12 @@
   "friendsAlreadyFriends": "You are already friends.",
   "friendsOwnCode": "That is your own code.",
   "friendsRateLimited": "Too many attempts. Try again in an hour.",
-  "friendsNoOwnPlayer": "Your profile is not ready yet. Sync, then try again."
+  "friendsNoOwnPlayer": "Your profile is not ready yet. Sync, then try again.",
+  "friendsRemove": "Remove",
+  "friendsRemoveTitle": "Remove {name} from your friends?",
+  "friendsRemoveBody": "Sessions already shared stay visible on both sides. Later ones will not be shared. {name} stays among your players.",
+  "friendsRemoveFailed": "Could not remove this friend.",
+  "playersLink": "Link to a friend",
+  "playersLinkTitle": "Which friend is {name}?",
+  "playersLinkBody": "Their past games show under the friend, on your devices. Only later games will be shared with them."
 }

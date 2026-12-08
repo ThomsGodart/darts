@@ -54,6 +54,10 @@ abstract interface class FriendsGateway {
 
   Future<void> answer(String fromUser, {required bool accept});
 
+  /// "Retirer": ends the friendship. Sessions already shared stay on both
+  /// sides; later ones are not shared.
+  Future<void> remove(String friendUserId);
+
   /// The account's friends, with their own player's name and avatar.
   Future<List<CloudFriend>> friends();
 }

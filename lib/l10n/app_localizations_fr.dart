@@ -665,7 +665,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountDeleteBody =>
-      'Votre compte, et l’historique et les statistiques qu’il garde, seront effacés définitivement de nos serveurs. Cet appareil garde sa copie.';
+      'Votre compte, et l’historique et les statistiques qu’il garde, seront effacés définitivement de nos serveurs. Cet appareil garde sa copie. Les sessions déjà partagées avec des amis restent visibles pour eux, en lecture seule, avec les noms et les scores que vous avez saisis.';
 
   @override
   String get accountNewPasswordTitle => 'Nouveau mot de passe';
@@ -2490,4 +2490,32 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get friendsNoOwnPlayer =>
       'Votre profil n’est pas encore prêt. Synchronisez, puis réessayez.';
+
+  @override
+  String get friendsRemove => 'Retirer';
+
+  @override
+  String friendsRemoveTitle(String name) {
+    return 'Retirer $name de vos amis ?';
+  }
+
+  @override
+  String friendsRemoveBody(String name) {
+    return 'Les sessions déjà partagées restent visibles des deux côtés. Les prochaines ne seront plus partagées. $name reste dans vos joueurs.';
+  }
+
+  @override
+  String get friendsRemoveFailed => 'Impossible de retirer cet ami.';
+
+  @override
+  String get playersLink => 'Lier à un ami';
+
+  @override
+  String playersLinkTitle(String name) {
+    return '$name est lequel de vos amis ?';
+  }
+
+  @override
+  String get playersLinkBody =>
+      'Ses anciennes parties s’affichent sous l’ami, sur vos appareils. Seules les prochaines parties seront partagées avec lui.';
 }

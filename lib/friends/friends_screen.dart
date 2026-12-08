@@ -207,6 +207,42 @@ class _FriendsScreenState extends State<FriendsScreen> {
     await _load();
   }
 
+  /// "Retirer": ends the friendship once confirmed; the next sync turns the
+  /// friend into a local player (docs/adr/0012).
+  Future<void> _remove(CloudFriend friend) async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.friendsRemoveTitle(friend.name)),
+        content: Text(l10n.friendsRemoveBody(friend.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            key: const Key('confirm-remove-friend'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.friendsRemove),
+          ),
+        ],
+      ),
+    );
+    if (!(confirmed ?? false) || !mounted) return;
+    try {
+      await _gateway.remove(friend.userId);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _problem = _problemOf(error));
+        _say(l10n.friendsRemoveFailed);
+      }
+      return;
+    }
+    await _load();
+    await _friendsChanged();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -380,7 +416,17 @@ class _FriendsScreenState extends State<FriendsScreen> {
               size: 40,
             ),
             title: Text(friend.name),
-            // "Retirer" comes with ticket 20.
+            trailing: PopupMenuButton<void>(
+              key: Key('friend-menu-${friend.userId}'),
+              enabled: online,
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  key: Key('friend-remove-${friend.userId}'),
+                  onTap: () => _remove(friend),
+                  child: Text(l10n.friendsRemove),
+                ),
+              ],
+            ),
           ),
       ],
     ];

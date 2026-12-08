@@ -1151,7 +1151,7 @@ abstract class AppLocalizations {
   /// Account: body of the delete account dialog.
   ///
   /// In fr, this message translates to:
-  /// **'Votre compte, et l’historique et les statistiques qu’il garde, seront effacés définitivement de nos serveurs. Cet appareil garde sa copie.'**
+  /// **'Votre compte, et l’historique et les statistiques qu’il garde, seront effacés définitivement de nos serveurs. Cet appareil garde sa copie. Les sessions déjà partagées avec des amis restent visibles pour eux, en lecture seule, avec les noms et les scores que vous avez saisis.'**
   String get accountDeleteBody;
 
   /// Account: title of the new password dialog.
@@ -4015,6 +4015,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre profil n’est pas encore prêt. Synchronisez, puis réessayez.'**
   String get friendsNoOwnPlayer;
+
+  /// Friends: menu entry ending a friendship, and its confirm button.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get friendsRemove;
+
+  /// Friends: title of the unfriend confirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name} de vos amis ?'**
+  String friendsRemoveTitle(String name);
+
+  /// Friends: body of the unfriend confirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les sessions déjà partagées restent visibles des deux côtés. Les prochaines ne seront plus partagées. {name} reste dans vos joueurs.'**
+  String friendsRemoveBody(String name);
+
+  /// Friends: error when unfriending fails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de retirer cet ami.'**
+  String get friendsRemoveFailed;
+
+  /// Players: row menu entry linking a local player to a friend, and title of the friend choice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lier à un ami'**
+  String get playersLink;
+
+  /// Players: title of the dialog choosing the friend a local player is.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est lequel de vos amis ?'**
+  String playersLinkTitle(String name);
+
+  /// Players: help under the friend choice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ses anciennes parties s’affichent sous l’ami, sur vos appareils. Seules les prochaines parties seront partagées avec lui.'**
+  String get playersLinkBody;
 }
 
 class _AppLocalizationsDelegate

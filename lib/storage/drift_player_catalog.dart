@@ -90,8 +90,28 @@ class DriftPlayerCatalog implements PlayerCatalog {
     final entry = entries.where((e) => e.player.id == player.id).firstOrNull;
     if (entry == null || !entry.archived) return;
     checkedPlayerName(entries, entry.player.name);
+    await _update(
+      player,
+    ).write(const PlayersCompanion(archived: Value(false), dirty: Value(true)));
+  });
+
+  @override
+  Future<void> link(Player player, Player friend) => _db.transaction(() async {
+    final rows = {
+      for (final row in await _db.select(_db.players).get()) row.uid: row,
+    };
+    final local = rows[player.id];
+    if (local == null ||
+        local.friendAccount != null ||
+        rows[friend.id]?.friendAccount == null) {
+      throw ArgumentError.value(player.id, 'player', 'cannot be linked');
+    }
     await _update(player).write(
-      const PlayersCompanion(archived: Value(false), dirty: Value(true)),
+      PlayersCompanion(
+        archived: const Value(true),
+        linkedTo: Value(friend.id),
+        dirty: const Value(true),
+      ),
     );
   });
 

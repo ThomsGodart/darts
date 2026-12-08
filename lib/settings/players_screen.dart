@@ -98,7 +98,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
         subtitle: Text(own ? l10n.playersOwnHint : l10n.playersFriendHint),
       );
     }
-    return CheckboxListTile(
+    final tile = CheckboxListTile(
       key: Key('player-row-${player.id}'),
       secondary: PlayerAvatar(player: player, size: 24),
       title: Text(player.name),
@@ -111,6 +111,52 @@ class _PlayersScreenState extends State<PlayersScreen> {
         }
       }),
     );
+    final friends = [
+      for (final p in _active!)
+        if (p.isFriend) p,
+    ];
+    if (friends.isEmpty) return tile;
+    return Row(
+      children: [
+        Expanded(child: tile),
+        PopupMenuButton<void>(
+          key: Key('player-menu-${player.id}'),
+          itemBuilder: (_) => [
+            PopupMenuItem(
+              key: Key('player-link-${player.id}'),
+              onTap: () => _link(player, friends),
+              child: Text(l10n.playersLink),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// "Lier à un ami": picks the friend the local [player] is.
+  Future<void> _link(Player player, List<Player> friends) async {
+    final l10n = context.l10n;
+    final friend = await showDialog<Player>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.playersLinkTitle(player.name)),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DartsSpace.lg),
+            child: Text(l10n.playersLinkBody),
+          ),
+          for (final f in friends)
+            SimpleDialogOption(
+              key: Key('link-friend-${f.id}'),
+              onPressed: () => Navigator.of(context).pop(f),
+              child: Text(f.name),
+            ),
+        ],
+      ),
+    );
+    if (friend == null) return;
+    await widget.catalog.link(player, friend);
+    await _load();
   }
 
   @override

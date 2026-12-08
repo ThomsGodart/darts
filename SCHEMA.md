@@ -41,7 +41,7 @@ L'avatar n'entre jamais dans un journal : le catalogue le porte (ADR 0013).
 
 ### Réglages (`settings`)
 
-Une ligne par clé ; clés stockées, jamais renommées. Une valeur inconnue vaut le défaut. Les réglages restent sur l'appareil, jamais sur le compte. Autres clés : `portraitLock`, `playsOffline`, `statsHiddenPlayers`, `sync.cursor.<compte>`, `sync.since.<compte>`.
+Une ligne par clé ; clés stockées, jamais renommées. Une valeur inconnue vaut le défaut. Les réglages restent sur l'appareil, jamais sur le compte. Autres clés : `portraitLock`, `playsOffline`, `statsHiddenPlayers`, `sync.cursor.<compte>`, `sync.since.<compte>`, `friend.player.<compte>` (l'id du joueur propre d'un ancien ami, posé quand l'ami quitte la liste : ses sessions gardées s'intitulent encore « Partie de Bob »).
 
 | Clé | Valeurs stockées | Défaut (clé absente) |
 |---|---|---|

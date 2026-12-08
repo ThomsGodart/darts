@@ -57,5 +57,9 @@ class SupabaseFriendsGateway implements FriendsGateway {
   );
 
   @override
+  Future<void> remove(String friendUserId) =>
+      _rpc<void>('remove_friend', {'p_friend': friendUserId});
+
+  @override
   Future<List<CloudFriend>> friends() => _store.friends();
 }

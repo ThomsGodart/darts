@@ -79,6 +79,11 @@ class Players extends Table {
   TextColumn get linkedTo => text().nullable()();
 }
 
+/// Prefix of the settings that keep, per former friend's account, the id of
+/// that friend's own player: `friend.player.<account>` is the player whose
+/// name still labels the sessions that account recorded.
+const friendPlayerKeyPrefix = 'friend.player.';
+
 /// The app's settings, one row per key.
 @DataClassName('StoredSetting')
 class Settings extends Table {

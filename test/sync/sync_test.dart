@@ -68,12 +68,14 @@ class Device {
 }
 
 void main() {
+  late InMemoryServer server;
   late InMemoryCloudStore cloud;
   late Device phone;
   late Device tablet;
 
   setUp(() async {
-    cloud = InMemoryCloudStore(InMemoryServer(), account);
+    server = InMemoryServer();
+    cloud = InMemoryCloudStore(server, account);
     phone = Device(cloud);
     tablet = Device(cloud);
     addTearDown(phone.db.close);
@@ -386,14 +388,20 @@ void main() {
       final device = Device(cloud);
       addTearDown(device.db.close);
       await device.run();
-      final friend = await device.catalog.add('Bob');
-      await (device.db.update(device.db.players)
-            ..where((p) => p.uid.equals(friend.id)))
-          .write(const PlayersCompanion(friendAccount: Value('user-bob')));
+      // A real friendship: a friend gone from the server's list is released.
+      const bobPlayer = '22222222-2222-4222-8222-222222222222';
+      final me = await device.catalog.add('Moi');
+      await device.run();
+      await cloud.claimOwnPlayer(me.id);
+      final bob = server.account('user-bob');
+      await bob.pushPlayers([const CloudPlayer(id: bobPlayer, name: 'Bob')]);
+      await bob.claimOwnPlayer(bobPlayer);
+      await bob.requestFriend(await cloud.myFriendCode());
+      await cloud.answerFriendRequest('user-bob', accept: true);
       await cloud.pushPlayers([const CloudPlayer(id: smallest, name: 'Bob')]);
 
       await device.run();
-      expect(await ids(device), containsAll([friend.id, smallest]));
+      expect(await ids(device), containsAll([bobPlayer, smallest]));
     });
   });
 

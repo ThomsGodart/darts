@@ -41,7 +41,7 @@ Clé primaire : `(sessionId, seq)`. Le journal est en **ajout seul** : on n'édi
 | `uid` | texte (UUID) | unique ; c'est l'id du joueur dans les journaux |
 | `dirty` | booléen | défaut `true` |
 | `avatarIcon`, `avatarColor` | texte, nuls | ids d'icône et de couleur ; nul : tirés de l'id du joueur. Synchronisés ; jamais dans un journal (ADR 0013) |
-| `friendAccount`, `linkedTo` | texte, nuls | ami et lien « Lier à un ami » ; posés plus tard (v1.6), nuls aujourd'hui |
+| `friendAccount`, `linkedTo` | texte, nuls | `friendAccount` : ami, posé par la liste d'amis du serveur et effacé quand l'ami en sort (le joueur reste, local) ; `linkedTo` : lien « Lier à un ami », posé avec l'archivage du joueur local |
 
 ### Réglage (`settings` → `StoredSetting`)
 

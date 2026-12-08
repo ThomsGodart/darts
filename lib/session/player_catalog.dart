@@ -30,6 +30,13 @@ abstract interface class PlayerCatalog {
   /// player who is not archived.
   Future<void> restore(Player player);
 
+  /// "Lier à un ami": archives the local [player] and links it to the
+  /// account [friend]; its past games show under the friend on this
+  /// account's devices, and only later games name the friend (docs/adr/
+  /// 0012). Throws [ArgumentError] unless [player] is a local player and
+  /// [friend] a friend.
+  Future<void> link(Player player, Player friend);
+
   /// Records that [players] took part in a game.
   Future<void> markPlayed(Iterable<Player> players);
 
@@ -109,6 +116,12 @@ class InMemoryPlayerCatalog implements PlayerCatalog {
     if (entry == null || !entry.archived) return;
     checkedPlayerName(_entries, entry.player.name);
     entry.archived = false;
+  }
+
+  @override
+  Future<void> link(Player player, Player friend) async {
+    if (player.isFriend || !friend.isFriend) throw ArgumentError.value(player);
+    _entryOf(player).archived = true;
   }
 
   @override

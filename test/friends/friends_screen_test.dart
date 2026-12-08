@@ -277,6 +277,38 @@ void main() {
     expect(field.controller!.text, code);
   });
 
+  testWidgets('Retirer asks first, then ends the friendship and syncs', (
+    tester,
+  ) async {
+    final (ana, bob) = await accounts();
+    await bob.requestFriend(await ana.myFriendCode());
+    await ana.answerFriendRequest('bob', accept: true);
+    final synced = <String>[];
+    await pumpFriends(tester, ana, synced: synced);
+    synced.clear();
+
+    await tester.tap(find.byKey(const Key('friend-menu-bob')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('friend-remove-bob')));
+    await tester.pumpAndSettle();
+    expect(find.text('Retirer Bob de vos amis ?'), findsOneWidget);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(await ana.friends(), hasLength(1));
+
+    await tester.tap(find.byKey(const Key('friend-menu-bob')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('friend-remove-bob')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-remove-friend')));
+    await tester.pumpAndSettle();
+
+    expect(await ana.friends(), isEmpty);
+    expect(await bob.friends(), isEmpty);
+    expect(find.byKey(const Key('friend-menu-bob')), findsNothing);
+    expect(synced, isNotEmpty);
+  });
+
   testWidgets('English: unknown code', (tester) async {
     final (ana, bob) = await accounts();
     await ana.myFriendCode();

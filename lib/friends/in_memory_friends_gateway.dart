@@ -35,6 +35,9 @@ class InMemoryFriendsGateway implements FriendsGateway {
       _view.answerFriendRequest(fromUser, accept: accept);
 
   @override
+  Future<void> remove(String friendUserId) => _view.removeFriend(friendUserId);
+
+  @override
   Future<List<CloudFriend>> friends() => _view.friends();
 }
 

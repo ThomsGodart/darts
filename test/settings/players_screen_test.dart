@@ -152,6 +152,31 @@ void main() {
     expect(find.byKey(const Key('players-remove')), findsNothing);
   });
 
+  testWidgets('Lier à un ami archives the local player under the friend', (
+    tester,
+  ) async {
+    final catalog = InMemoryPlayerCatalog();
+    final fred = await catalog.add('Fred');
+    final bobby = await catalog.add('Bobby');
+    final other = await catalog.add('Carl');
+    catalog.setFriend(fred, friend: true);
+    await pumpPlayers(tester, catalog);
+    // A friend has no menu.
+    expect(find.byKey(Key('player-menu-${fred.id}')), findsNothing);
+
+    await tester.tap(find.byKey(Key('player-menu-${bobby.id}')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key('player-link-${bobby.id}')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bobby est lequel de vos amis ?'), findsOneWidget);
+    expect(find.byKey(Key('link-friend-${other.id}')), findsNothing);
+    await tester.tap(find.byKey(Key('link-friend-${fred.id}')));
+    await tester.pumpAndSettle();
+
+    expect(await catalog.archived(), [bobby]);
+    expect(find.byKey(row(bobby)), findsNothing);
+  });
+
   testWidgets('an archived player keeps their games in history and stats', (
     tester,
   ) async {
