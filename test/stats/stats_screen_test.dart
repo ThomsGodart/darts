@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../app_test_harness.dart';
 
 Future<void> openStats(WidgetTester tester) async {
-  await tester.tap(find.text('Statistiques'));
+  await tester.tap(find.text('Stats'));
   await tester.pumpAndSettle();
 }
 
@@ -148,7 +148,7 @@ void main() {
     expect(find.text('Joueur 2'), findsNothing);
 
     // Closed and opened again, and after a relaunch: still left out.
-    await tester.goBack();
+    await tester.tap(find.text('Jouer'));
     await tester.pumpAndSettle();
     await openStats(tester);
     expect(find.text('Joueur 2'), findsNothing);

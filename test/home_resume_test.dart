@@ -9,7 +9,7 @@ void main() {
   ) async {
     final storage = await AppStorage.withTwoPlayers();
     await pumpApp(tester, storage);
-    expect(find.text('Reprendre la session'), findsNothing);
+    expect(find.text('Reprendre'), findsNothing);
 
     await launchGame(tester);
     await tester.tap(find.widgetWithText(FilledButton, '60'));
@@ -19,7 +19,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await pumpApp(tester, storage);
 
-    await tester.tap(find.text('Reprendre la session'));
+    await tester.tap(find.text('Reprendre'));
     await tester.pumpAndSettle();
     expect(find.text('Joueur 2'), findsOneWidget);
     expect(find.text('441'), findsOneWidget);

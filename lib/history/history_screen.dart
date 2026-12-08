@@ -16,6 +16,7 @@ class HistoryScreen extends StatefulWidget {
     required this.launcher,
     this.account,
     this.settings,
+    this.refresh,
   });
 
   final SessionLauncher launcher;
@@ -24,12 +25,27 @@ class HistoryScreen extends StatefulWidget {
   final AccountController? account;
   final AppSettings? settings;
 
+  /// Reads the sessions again when it fires.
+  final Listenable? refresh;
+
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
   late Future<List<SessionRecord>> _history = widget.launcher.history();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.refresh?.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    widget.refresh?.removeListener(_reload);
+    super.dispose();
+  }
 
   Future<void> _open(SessionRecord record) async {
     final deleted = await Navigator.of(context).push<bool>(

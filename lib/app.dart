@@ -6,7 +6,7 @@ import 'account/account_controller.dart';
 import 'account/account_screen.dart';
 import 'account/welcome_screen.dart';
 
-import 'home/home_screen.dart';
+import 'shell/main_shell.dart';
 import 'l10n/l10n.dart';
 import 'session/session.dart';
 import 'session_launcher.dart';
@@ -164,7 +164,7 @@ class _DartsAppState extends State<DartsApp> {
               );
             }
           }
-          return HomeScreen(
+          return MainShell(
             launcher: _launcher,
             settings: _settings,
             fullscreen: _fullscreen,

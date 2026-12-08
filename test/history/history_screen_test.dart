@@ -103,9 +103,9 @@ void main() {
 
     expect(find.text('Aucune session pour l’instant'), findsOneWidget);
     expect(find.byKey(const Key('history-menu')), findsNothing);
-    await tester.goBack();
+    await tester.tap(find.text('Jouer'));
     await tester.pumpAndSettle();
-    expect(find.text('Reprendre la session'), findsOneWidget);
+    expect(find.text('Reprendre'), findsOneWidget);
   });
 
   testWidgets('a session with a team game is marked', (tester) async {
@@ -129,7 +129,7 @@ void main() {
       ..startGame(players)
       ..submitVisitTotal(60);
     await pumpApp(tester, storage);
-    expect(find.text('Reprendre la session'), findsOneWidget);
+    expect(find.text('Reprendre'), findsOneWidget);
 
     await openHistory(tester);
     expect(find.text('Aucune session pour l’instant'), findsOneWidget);

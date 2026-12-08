@@ -9,8 +9,8 @@ import 'account_controller.dart';
 import 'account_screen.dart';
 
 /// The avatar in the top bar and the menu it opens: the account, the
-/// settings, signing in or out. Ticket 14 moves it into the navigation
-/// shell.
+/// settings, signing in or out. It sits in the top bar of each destination of
+/// the navigation shell.
 class AccountMenuButton extends StatelessWidget {
   const AccountMenuButton({
     super.key,

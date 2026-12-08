@@ -182,35 +182,53 @@ abstract class AppLocalizations {
   /// **'Nouvelle session'**
   String get homeNewSession;
 
-  /// Home: button resuming the open session.
+  /// Home: button of the card resuming the open session.
   ///
   /// In fr, this message translates to:
-  /// **'Reprendre la session'**
+  /// **'Reprendre'**
   String get homeResume;
 
-  /// Home: shown when no session is open.
+  /// Home: title of the card of the open session.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune session à reprendre'**
-  String get homeNothingToResume;
+  /// **'Session en cours'**
+  String get homeResumeCardTitle;
+
+  /// Home: shown under the new-session button when nothing was played yet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos parties apparaîtront ici'**
+  String get homeFirstLaunch;
+
+  /// Home: heading of the latest ended sessions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernières sessions'**
+  String get homeLastSessions;
+
+  /// Bottom bar: destination with home and new session.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jouer'**
+  String get navPlay;
+
+  /// Bottom bar: destination listing ended sessions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique'**
+  String get navHistory;
+
+  /// Bottom bar: destination with the statistics.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stats'**
+  String get navStats;
 
   /// Home: error when the open session cannot be looked up.
   ///
   /// In fr, this message translates to:
   /// **'Impossible de vérifier une session en cours.'**
   String get homeResumeCheckFailed;
-
-  /// Home: button opening the history.
-  ///
-  /// In fr, this message translates to:
-  /// **'Historique'**
-  String get homeHistory;
-
-  /// Home: button opening the statistics.
-  ///
-  /// In fr, this message translates to:
-  /// **'Statistiques'**
-  String get homeStats;
 
   /// Home: button joining a session shared by another device.
   ///

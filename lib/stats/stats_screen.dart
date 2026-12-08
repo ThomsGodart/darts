@@ -40,6 +40,7 @@ class StatsScreen extends StatefulWidget {
     required this.settings,
     this.account,
     this.now = DateTime.now,
+    this.refresh,
   });
 
   final SessionLauncher launcher;
@@ -53,12 +54,34 @@ class StatsScreen extends StatefulWidget {
   /// What time it is, for the periods.
   final DateTime Function() now;
 
+  /// Reads the games again when it fires.
+  final Listenable? refresh;
+
   @override
   State<StatsScreen> createState() => _StatsScreenState();
 }
 
 class _StatsScreenState extends State<StatsScreen> {
-  late final Future<List<PlayedGame>> _games = widget.launcher.playedGames();
+  late Future<List<PlayedGame>> _games = widget.launcher.playedGames();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.refresh?.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    widget.refresh?.removeListener(_reload);
+    super.dispose();
+  }
+
+  void _reload() {
+    final games = widget.launcher.playedGames();
+    setState(() {
+      _games = games;
+    });
+  }
 
   /// The game shown; the first one played until the players pick.
   GameKind? _kind;

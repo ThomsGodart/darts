@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import '../account/account_controller.dart';
 import '../account/account_menu.dart';
 import '../game/game_screen.dart';
-import '../history/history_screen.dart';
+import '../history/formatting.dart';
+import '../history/session_detail_screen.dart';
 import '../l10n/l10n.dart';
 import '../settings/app_settings.dart';
 import '../settings/settings_screen.dart';
+import '../shell/data_refresh.dart';
 import '../share/session_share.dart';
 import '../share/share_dialogs.dart';
-import '../stats/stats_screen.dart';
 import '../session/session.dart';
 import '../setup/setup_screen.dart';
 import '../session_controller.dart';
@@ -25,8 +26,13 @@ class HomeScreen extends StatefulWidget {
     required this.launcher,
     required this.settings,
     required this.fullscreen,
+    required this.refresh,
     this.account,
   });
+
+  /// Fires when what the screen lists may have changed; it fires it too
+  /// after a game was played here.
+  final DataRefresh refresh;
 
   final SessionLauncher launcher;
   final AppSettings settings;
@@ -40,8 +46,13 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  /// Whether a session was left open: mid-game, or between two games.
-  late Future<bool> _canResume;
+  static const _recentCount = 3;
+
+  /// The session left open: mid-game, or between two games; null if none.
+  late Future<SessionState?> _openSession;
+
+  /// The latest ended sessions, newest first.
+  late Future<List<SessionRecord>> _recent;
 
   /// Set while the setup of a next game is open: blocks a second one.
   bool _changingSetup = false;
@@ -52,12 +63,17 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _canResume = widget.launcher.canResume();
+    _openSession = widget.launcher.openState();
+    _recent = widget.launcher.history().then(
+      (all) => all.take(_recentCount).toList(),
+    );
+    widget.refresh.addListener(_load);
     _lifecycle = AppLifecycleListener(onPause: _flush, onDetach: _flush);
   }
 
   @override
   void dispose() {
+    widget.refresh.removeListener(_load);
     _lifecycle.dispose();
     super.dispose();
   }
@@ -142,26 +158,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return confirmed ?? false;
   }
 
-  Future<void> _openHistory() => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => HistoryScreen(
-        launcher: widget.launcher,
-        account: widget.account,
-        settings: widget.settings,
-      ),
-    ),
-  );
-
-  Future<void> _openStats() => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => StatsScreen(
-        launcher: widget.launcher,
-        settings: widget.settings,
-        account: widget.account,
-      ),
-    ),
-  );
-
   Future<void> _openSettings() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -174,11 +170,31 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Signing out empties the device: there may be nothing to resume.
   void _checkResume() {
-    if (!mounted) return;
-    final canResume = widget.launcher.canResume();
+    if (mounted) widget.refresh.bump();
+  }
+
+  /// Reads the open session and the latest ones again.
+  void _load() {
+    final open = widget.launcher.openState();
+    final recent = widget.launcher.history().then(
+      (all) => all.take(_recentCount).toList(),
+    );
     setState(() {
-      _canResume = canResume;
+      _openSession = open;
+      _recent = recent;
     });
+  }
+
+  Future<void> _openRecent(SessionRecord record) async {
+    final deleted = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => SessionDetailScreen(
+          record: record,
+          onDelete: () => widget.launcher.deleteSession(record),
+        ),
+      ),
+    );
+    if (deleted == true) _checkResume();
   }
 
   /// The setup screen for the next game of [controller]'s session,
@@ -248,11 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(context.l10n.homeKeepFailed)));
     }
-    if (!mounted) return;
-    final canResume = launcher.canResume();
-    setState(() {
-      _canResume = canResume;
-    });
+    _checkResume();
   }
 
   Future<void> _open(SessionController controller) async {
@@ -277,19 +289,15 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     if (share != null) widget.launcher.closeShare(share);
     controller.dispose();
-    if (!mounted) return;
-    final canResume = widget.launcher.canResume();
-    setState(() {
-      _canResume = canResume;
-    });
+    _checkResume();
   }
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final launcher = widget.launcher;
     return Scaffold(
       appBar: AppBar(
+        title: Text(context.l10n.appTitle),
         actions: [
           FullscreenButton(fullscreen: widget.fullscreen),
           if (widget.account case final account?)
@@ -314,115 +322,193 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               if (launcher.persistFailure != null) const PersistFailureBanner(),
               Expanded(
-                child: Center(
-                  // Scrolls where the menu does not fit: a phone on its
-                  // side, or text set large.
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.all(DartsSpace.lg),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            context.l10n.appTitle,
-                            style: textTheme.displayMedium,
-                          ),
-                          if (widget.account case final account?)
-                            _Greeting(account: account),
-                          const SizedBox(height: DartsSpace.xxl),
-                          FutureBuilder(
-                            future: _canResume,
-                            builder: (context, snapshot) {
-                              if (snapshot.connectionState !=
-                                  ConnectionState.done) {
-                                return const Padding(
-                                  padding: EdgeInsets.only(
-                                    bottom: DartsSpace.md,
-                                  ),
-                                  child: SizedBox(
-                                    key: Key('home-resume-loading'),
-                                    width: DartsSpace.tap,
-                                    height: DartsSpace.tap,
-                                    child: CircularProgressIndicator(),
-                                  ),
-                                );
-                              }
-                              if (snapshot.hasError) {
-                                return Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: DartsSpace.md,
-                                  ),
-                                  child: Text(
-                                    context.l10n.homeResumeCheckFailed,
-                                    key: const Key('home-resume-error'),
-                                    textAlign: TextAlign.center,
-                                    style: textTheme.bodyMedium?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .error,
-                                    ),
-                                  ),
-                                );
-                              }
-                              if (snapshot.data == true) {
-                                return Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: DartsSpace.md,
-                                  ),
-                                  child: FilledButton.icon(
-                                    onPressed: _resume,
-                                    icon: const Icon(Icons.play_arrow),
-                                    label: Text(context.l10n.homeResume),
-                                  ),
-                                );
-                              }
-                              return Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: DartsSpace.md,
-                                ),
-                                child: Text(
-                                  context.l10n.homeNothingToResume,
-                                  key: const Key('home-resume-empty'),
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                          FilledButton.tonal(
-                            onPressed: _newGame,
-                            child: Text(context.l10n.homeNewSession),
-                          ),
-                          const SizedBox(height: DartsSpace.md),
-                          TextButton.icon(
-                            onPressed: _openHistory,
-                            icon: const Icon(Icons.history),
-                            label: Text(context.l10n.homeHistory),
-                          ),
-                          TextButton.icon(
-                            onPressed: _openStats,
-                            icon: const Icon(Icons.bar_chart),
-                            label: Text(context.l10n.homeStats),
-                          ),
-                          if (widget.launcher.canShare)
-                            TextButton.icon(
-                              onPressed: _join,
-                              icon: const Icon(Icons.cast_connected),
-                              label: Text(context.l10n.homeJoin),
-                            ),
-                        ],
+                child: ListView(
+                  padding: const EdgeInsets.all(DartsSpace.lg),
+                  children: [
+                    if (widget.account case final account?)
+                      _Greeting(account: account),
+                    _ResumeCard(open: _openSession, onResume: _resume),
+                    FilledButton.icon(
+                      key: const Key('home-new-session'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(56),
                       ),
+                      onPressed: _newGame,
+                      icon: const Icon(Icons.add),
+                      label: Text(context.l10n.homeNewSession),
                     ),
-                  ),
+                    if (launcher.canShare)
+                      TextButton.icon(
+                        onPressed: _join,
+                        icon: const Icon(Icons.cast_connected),
+                        label: Text(context.l10n.homeJoin),
+                      ),
+                    const SizedBox(height: DartsSpace.lg),
+                    _LastSessions(
+                      recent: _recent,
+                      open: _openSession,
+                      onOpen: _openRecent,
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The card of the session left open: loading, failing, or its players
+/// and a button to resume it. Nothing when none is open.
+class _ResumeCard extends StatelessWidget {
+  const _ResumeCard({required this.open, required this.onResume});
+
+  final Future<SessionState?> open;
+  final VoidCallback onResume;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return FutureBuilder(
+      future: open,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          // A skeleton of the card, so the page does not jump.
+          return Padding(
+            padding: const EdgeInsets.only(bottom: DartsSpace.md),
+            child: Container(
+              key: const Key('home-resume-loading'),
+              height: 96,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          );
+        }
+        if (snapshot.hasError) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: DartsSpace.md),
+            child: Text(
+              l10n.homeResumeCheckFailed,
+              key: const Key('home-resume-error'),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          );
+        }
+        final state = snapshot.data;
+        if (state == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: DartsSpace.md),
+          child: Card(
+            key: const Key('home-resume-card'),
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(DartsSpace.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.homeResumeCardTitle,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: DartsSpace.xs),
+                  Text(
+                    [
+                      state.players.map((p) => p.name).join(', '),
+                      l10n.historyGamesCount(state.games.length),
+                    ].join(' · '),
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: FilledButton.tonal(
+                      onPressed: onResume,
+                      child: Text(l10n.homeResume),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// "Dernières sessions": up to three, newest first; before anything was
+/// played, one line saying where games will show up.
+class _LastSessions extends StatelessWidget {
+  const _LastSessions({
+    required this.recent,
+    required this.open,
+    required this.onOpen,
+  });
+
+  final Future<List<SessionRecord>> recent;
+
+  /// An open session already shows on the page: nothing to announce.
+  final Future<SessionState?> open;
+  final void Function(SessionRecord record) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return FutureBuilder(
+      future: recent,
+      builder: (context, snapshot) {
+        // A failing history is reported by its own tab.
+        final sessions = snapshot.data;
+        if (sessions == null) return const SizedBox.shrink();
+        if (sessions.isEmpty) {
+          return FutureBuilder(
+            future: open,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done ||
+                  snapshot.hasError ||
+                  snapshot.data != null) {
+                return const SizedBox.shrink();
+              }
+              return Text(
+                l10n.homeFirstLaunch,
+                key: const Key('home-first-launch'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              );
+            },
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.homeLastSessions, style: theme.textTheme.titleMedium),
+            for (final record in sessions)
+              ListTile(
+                key: Key('home-recent-${record.id}'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(sessionDate(record.createdAt, l10n)),
+                subtitle: Text(
+                  [
+                    record.state.players.map((p) => p.name).join(', '),
+                    l10n.historyGamesCount(record.state.games.length),
+                  ].join(' · '),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => onOpen(record),
+              ),
+          ],
+        );
+      },
     );
   }
 }

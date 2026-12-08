@@ -139,7 +139,7 @@ void main() {
       other.controller.submitVisitTotal(45);
       await tester.pump();
 
-      await tester.tap(find.text('Reprendre la session'));
+      await tester.tap(find.text('Reprendre'));
       await tester.pumpAndSettle();
       expect(find.text('456'), findsOneWidget);
       await tester.tap(find.byKey(const Key('share-session')));

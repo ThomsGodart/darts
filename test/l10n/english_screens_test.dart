@@ -26,12 +26,18 @@ void main() {
     await pumpApp(tester, await AppStorage.withTwoPlayers(), locale: 'en');
 
     expectOnly(
-      ['New session', 'History', 'Statistics', 'No session to resume'],
+      [
+        'New session',
+        'Play',
+        'History',
+        'Stats',
+        'Your games will show up here',
+      ],
       [
         'Nouvelle session',
+        'Jouer',
         'Historique',
-        'Statistiques',
-        'Aucune session à reprendre',
+        'Vos parties apparaîtront ici',
       ],
     );
   });

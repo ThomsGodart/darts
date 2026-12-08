@@ -247,7 +247,7 @@ void main() {
       final storage = await AppStorage.withTwoPlayers();
       await _storeSessions(storage);
       await pumpApp(tester, storage, locale: 'en');
-      await tester.tap(find.text('Statistics'));
+      await tester.tap(find.text('Stats'));
       await tester.pumpAndSettle();
 
       expectOnly(
@@ -300,7 +300,7 @@ void main() {
         ..endVisit()
         ..endSession();
       await pumpApp(tester, storage, locale: 'en');
-      await tester.tap(find.text('Statistics'));
+      await tester.tap(find.text('Stats'));
       await tester.pumpAndSettle();
 
       expectOnly(
@@ -325,7 +325,7 @@ void main() {
 
     testWidgets('nothing played yet', (tester) async {
       await pumpApp(tester, AppStorage(), locale: 'en');
-      await tester.tap(find.text('Statistics'));
+      await tester.tap(find.text('Stats'));
       await tester.pumpAndSettle();
       expectOnly(
         ['No games played yet'],
@@ -373,10 +373,10 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await openStats('fr', 'Statistiques');
+      await openStats('fr', 'Stats');
       expect(find.text('101,0'), findsWidgets);
       await tester.pumpWidget(const SizedBox());
-      await openStats('en', 'Statistics');
+      await openStats('en', 'Stats');
       expect(find.text('101.0'), findsWidgets);
     });
   });

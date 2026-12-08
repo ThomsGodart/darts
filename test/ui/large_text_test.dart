@@ -48,7 +48,7 @@ void main() {
       await tester.tap(
         screen == 'Réglages'
             ? find.byKey(const Key('settings-button'))
-            : find.text(screen),
+            : find.text(screen == 'Statistiques' ? 'Stats' : screen),
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

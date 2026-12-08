@@ -24,15 +24,15 @@ class _FailingResumeRepository extends InMemorySessionRepository {
 }
 
 void main() {
-  testWidgets('Home shows empty resume state when nothing to resume', (
+  testWidgets('Home shows the first-launch line when nothing was played', (
     tester,
   ) async {
     await pumpApp(tester, await AppStorage.withTwoPlayers());
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('home-resume-empty')), findsOneWidget);
+    expect(find.byKey(const Key('home-first-launch')), findsOneWidget);
     expect(find.text('Nouvelle session'), findsOneWidget);
-    expect(find.text('Reprendre la session'), findsNothing);
+    expect(find.text('Reprendre'), findsNothing);
   });
 
   testWidgets('Home shows loading while resume check runs', (tester) async {
@@ -55,7 +55,7 @@ void main() {
     repository.gate.complete();
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-resume-loading')), findsNothing);
-    expect(find.byKey(const Key('home-resume-empty')), findsOneWidget);
+    expect(find.byKey(const Key('home-first-launch')), findsOneWidget);
   });
 
   testWidgets('Home shows a structured resume error', (tester) async {

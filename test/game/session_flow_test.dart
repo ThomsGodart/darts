@@ -101,7 +101,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Nouvelle session'), findsOneWidget);
-    expect(find.text('Reprendre la session'), findsNothing);
+    expect(find.text('Reprendre'), findsNothing);
   });
 
   testWidgets('a finished game can be resumed to play again', (tester) async {
@@ -112,7 +112,7 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     await pumpApp(tester, storage);
-    await tester.tap(find.text('Reprendre la session'));
+    await tester.tap(find.text('Reprendre'));
     await tester.pumpAndSettle();
 
     expect(find.text('Rejouer'), findsOneWidget);
@@ -140,7 +140,7 @@ void main() {
     );
     await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
-    expect(find.text('Reprendre la session'), findsOneWidget);
+    expect(find.text('Reprendre'), findsOneWidget);
 
     await launchGameAfterConfirm(tester);
     expect(activeRemaining(tester), '501');

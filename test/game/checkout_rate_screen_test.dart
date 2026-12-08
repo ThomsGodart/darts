@@ -59,7 +59,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('leave-game')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Statistiques'));
+    await tester.tap(find.text('Stats'));
     await tester.pumpAndSettle();
     // Joueur 1: one checkout for three darts at a double.
     expect(find.text('33 % (1/3)'), findsOneWidget);

@@ -487,7 +487,7 @@ void main() {
 
       expect(find.text('Nouvelle session'), findsOneWidget);
       // The only game was cancelled: nothing is left to resume.
-      expect(find.text('Reprendre la session'), findsNothing);
+      expect(find.text('Reprendre'), findsNothing);
     });
 
     testWidgets('does not ask when nothing was played yet', (tester) async {
@@ -509,7 +509,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Annuler la partie ?'), findsNothing);
-      expect(find.text('Reprendre la session'), findsOneWidget);
+      expect(find.text('Reprendre'), findsOneWidget);
     });
   });
 }

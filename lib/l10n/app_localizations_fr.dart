@@ -52,20 +52,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeNewSession => 'Nouvelle session';
 
   @override
-  String get homeResume => 'Reprendre la session';
+  String get homeResume => 'Reprendre';
 
   @override
-  String get homeNothingToResume => 'Aucune session à reprendre';
+  String get homeResumeCardTitle => 'Session en cours';
+
+  @override
+  String get homeFirstLaunch => 'Vos parties apparaîtront ici';
+
+  @override
+  String get homeLastSessions => 'Dernières sessions';
+
+  @override
+  String get navPlay => 'Jouer';
+
+  @override
+  String get navHistory => 'Historique';
+
+  @override
+  String get navStats => 'Stats';
 
   @override
   String get homeResumeCheckFailed =>
       'Impossible de vérifier une session en cours.';
-
-  @override
-  String get homeHistory => 'Historique';
-
-  @override
-  String get homeStats => 'Statistiques';
 
   @override
   String get homeJoin => 'Rejoindre une session';

@@ -150,6 +150,10 @@ class SessionLauncher extends ChangeNotifier {
   /// Whether a session was left open: mid-game, or between two games.
   Future<bool> canResume() async => await _repository.resumable() != null;
 
+  /// What the session left open holds, to show it; null when none.
+  Future<SessionState?> openState() async =>
+      (await _repository.resumable())?.state;
+
   /// The session left open, if any.
   Future<SessionController?> resume() async {
     final session = await _repository.resumable();
