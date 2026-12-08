@@ -13,6 +13,19 @@ class CatalogEntry {
   bool hasPlayed;
 }
 
+final _avatarId = RegExp(r'^[a-z_]{1,32}$');
+
+/// Throws [ArgumentError] unless each given avatar id has the format the
+/// server accepts; null is the default avatar. The ids themselves belong to
+/// the palette (docs/adr/0013): an unknown one is drawn as the default.
+void checkAvatarIds(String? icon, String? color) {
+  for (final (name, id) in [('icon', icon), ('color', color)]) {
+    if (id != null && !_avatarId.hasMatch(id)) {
+      throw ArgumentError.value(id, name, 'not an avatar id');
+    }
+  }
+}
+
 /// The catalog's naming rule, over every stored entry.
 PlayerNameProblem? nameProblemAmong(
   Iterable<CatalogEntry> entries,

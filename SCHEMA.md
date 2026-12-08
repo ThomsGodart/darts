@@ -6,7 +6,7 @@
 
 | Où | Technologie | Contenu | Persistant |
 |---|---|---|---|
-| Appareil (fichier `darts`) | SQLite via Drift, `schemaVersion = 6` | Sessions, journal d'événements, joueurs, réglages, suppressions à synchroniser | Oui |
+| Appareil (fichier `darts`) | SQLite via Drift, `schemaVersion = 7` | Sessions, journal d'événements, joueurs, réglages, suppressions à synchroniser | Oui |
 | Supabase, tables | Postgres, RLS | Joueurs et sessions des comptes (facultatifs) | Oui |
 | Supabase, Auth | Supabase Auth | Comptes : email + mot de passe, ou Google | Oui |
 | Supabase, Realtime | Diffusion (*broadcast*) | Messages de partage d'une session en direct | Non |
@@ -24,6 +24,20 @@ Synchronisation entre l'appareil et le compte : [docs/adr/0008](docs/adr/0008-ac
 | `sync_deletions` | `uid` | Session ou joueur supprimé ici, en attente d'être signalé au compte |
 
 `sessions` et `players` portent aussi `dirty` : modifié depuis le dernier envoi au compte. `sessions.in_account` : session du compte connecté (envoyée ou reçue) ; une partie jouée avant la connexion reste sur l’appareil. Réglage `sync.since.<compte>` : instant de connexion de l’appareil au compte. Index uniques : `sessions_uid`, `players_uid`.
+
+Colonnes de la v7 (v1.6) : le code les pose et les migre ; seuls les avatars servent pour l'instant, les colonnes des amis attendent leurs tickets.
+
+| Table | Colonne | Type | Rôle |
+|---|---|---|---|
+| `players` | `avatar_icon` | texte, nul | Id d'icône (`dart`, `target`…) ; nul : tirée de l'id du joueur. Synchronisé avec le compte |
+| `players` | `avatar_color` | texte, nul | Id de couleur (`red`, `teal`…) ; nul : tirée de l'id. Synchronisé avec le compte |
+| `players` | `friend_account` | texte, nul | Id du compte de l'ami (Supabase Auth) : ce joueur est un ami ; posé par la liste d'amis du serveur, jamais saisi |
+| `players` | `linked_to` | texte, nul | « Lier à un ami » : les anciennes parties de ce joueur (archivé) s'affichent sous l'ami dont c'est l'id |
+| `sessions` | `from_friend` | booléen, défaut `false` | Session enregistrée par un ami : lecture seule, jamais envoyée d'ici |
+| `sessions` | `owner_account` | texte, nul | Id du compte de l'ami qui l'a enregistrée ; nul pour mes sessions, et une fois le compte de l'ami supprimé |
+| `sessions` | `hidden` | booléen, défaut `false` | Session d'un ami masquée par moi (historique et stats) |
+
+L'avatar n'entre jamais dans un journal : le catalogue le porte (ADR 0013).
 
 Le fichier SQLite s'appelle `darts`. Sur le web, il passe par un worker WebAssembly placé dans `web/` (voir README).
 
@@ -76,17 +90,9 @@ Source : `lib/share/supabase_share_transport.dart`.
 
 > **Planned, pas encore dans le code.** Décisions : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md), [ADR 0013](docs/adr/0013-avatars-are-ids-on-players.md). SQL complet en brouillon : `.scratch/v1.6-comptes-amis/draft-supabase-friends.sql` (futur `supabase/migrations/20261215000000_friends.sql`).
 
-### Base locale, `schemaVersion = 7`
+### Base locale
 
-| Table | Colonne ajoutée | Type | Rôle |
-|---|---|---|---|
-| `players` | `avatar_icon` | texte, nul | Id d'icône (`dart`, `target`…) ; nul : tirée de l'id du joueur |
-| `players` | `avatar_color` | texte, nul | Id de couleur (`red`, `teal`…) ; nul : tirée de l'id |
-| `players` | `friend_account` | texte, nul | Id du compte de l'ami (Supabase Auth) : ce joueur est un ami ; posé par la liste d'amis du serveur, jamais saisi |
-| `players` | `linked_to` | texte, nul | « Lier à un ami » : les anciennes parties de ce joueur (archivé) s'affichent sous l'ami dont c'est l'id |
-| `sessions` | `from_friend` | booléen, défaut `false` | Session enregistrée par un ami : lecture seule, jamais envoyée d'ici
-| `sessions` | `owner_account` | texte, nul | Id du compte de l'ami qui l'a enregistrée ; nul pour mes sessions, et une fois le compte de l'ami supprimé
-| `sessions` | `hidden` | booléen, défaut `false` | Session d'un ami masquée par moi (historique et stats) |
+Les colonnes de la v7 sont décrites plus haut (« Base locale (Drift) »).
 
 Réglages (`settings`, une ligne par clé ; clés stockées, jamais renommées) : existants `portraitLock`, `playsOffline`, `statsHiddenPlayers`, `sync.cursor.<compte>`, `sync.since.<compte>` ; nouveaux :
 

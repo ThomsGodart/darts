@@ -24,6 +24,15 @@ class Sessions extends Table {
   /// Held by the signed-in account: pushed to it, or pulled from it. A
   /// session played before signing in stays on the device only.
   BoolColumn get inAccount => boolean().withDefault(const Constant(false))();
+
+  /// Recorded by a friend: read-only, never pushed from here (docs/adr/0012).
+  BoolColumn get fromFriend => boolean().withDefault(const Constant(false))();
+
+  /// The friend's account that recorded it; null for my own sessions.
+  TextColumn get ownerAccount => text().nullable()();
+
+  /// A friend's session I hid from my history and stats.
+  BoolColumn get hidden => boolean().withDefault(const Constant(false))();
 }
 
 /// The journal of each session: one row per event, in order.
@@ -57,6 +66,17 @@ class Players extends Table {
 
   /// Changed since it was last pushed to an account.
   BoolColumn get dirty => boolean().withDefault(const Constant(true))();
+
+  /// Ids of the avatar's icon and colour (docs/adr/0013); null: the default
+  /// drawn from [uid].
+  TextColumn get avatarIcon => text().nullable()();
+  TextColumn get avatarColor => text().nullable()();
+
+  /// The friend's account when this player is a friend; never typed in.
+  TextColumn get friendAccount => text().nullable()();
+
+  /// The friend this archived player's old games are shown under.
+  TextColumn get linkedTo => text().nullable()();
 }
 
 /// The app's settings, one row per key.
@@ -102,7 +122,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -134,9 +154,12 @@ class AppDatabase extends _$AppDatabase {
         // Migration 6's column, here already: reading sessions below
         // reads every column of the current schema.
         await m.addColumn(sessions, sessions.inAccount);
+        // Migration 7's columns, here already, for the same reason.
+        await _addFriendSessionColumns(m);
         if (from >= 2) {
           await m.addColumn(players, players.uid);
           await m.addColumn(players, players.dirty);
+          await _addAvatarColumns(m);
         }
         await m.createTable(syncDeletions);
         await _giveUniversalIds();
@@ -151,8 +174,27 @@ class AppDatabase extends _$AppDatabase {
           "(SELECT 1 FROM settings WHERE key LIKE 'sync.cursor.%')",
         );
       }
+      if (from >= 5 && from < 7) {
+        // Avatars, friends, friends' sessions. An older base got them in
+        // the blocks above.
+        await _addFriendSessionColumns(m);
+        await _addAvatarColumns(m);
+      }
     },
   );
+
+  Future<void> _addFriendSessionColumns(Migrator m) async {
+    await m.addColumn(sessions, sessions.fromFriend);
+    await m.addColumn(sessions, sessions.ownerAccount);
+    await m.addColumn(sessions, sessions.hidden);
+  }
+
+  Future<void> _addAvatarColumns(Migrator m) async {
+    await m.addColumn(players, players.avatarIcon);
+    await m.addColumn(players, players.avatarColor);
+    await m.addColumn(players, players.friendAccount);
+    await m.addColumn(players, players.linkedTo);
+  }
 
   Future<void> _createUidIndexes() async {
     await customStatement(

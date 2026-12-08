@@ -27,6 +27,11 @@ abstract interface class PlayerCatalog {
 
   /// Records that [players] took part in a game.
   Future<void> markPlayed(Iterable<Player> players);
+
+  /// Sets the avatar of [player]: ids of an icon and a colour, each null for
+  /// the default. Throws [ArgumentError] on an id that is not lowercase
+  /// letters and underscores, 1 to 32 long.
+  Future<void> setAvatar(Player player, {String? icon, String? color});
 }
 
 /// Catalog entries kept in memory; outlives the catalogs opened on it.
@@ -72,9 +77,12 @@ class InMemoryPlayerCatalog implements PlayerCatalog {
 
   @override
   Future<void> rename(Player player, String name) async {
-    _entryOf(player).player = Player(
+    final entry = _entryOf(player);
+    entry.player = Player(
       id: player.id,
       name: checkedPlayerName(_entries, name, renaming: player),
+      avatarIcon: entry.player.avatarIcon,
+      avatarColor: entry.player.avatarColor,
     );
   }
 
@@ -94,5 +102,17 @@ class InMemoryPlayerCatalog implements PlayerCatalog {
     for (final player in players) {
       _entryOf(player).hasPlayed = true;
     }
+  }
+
+  @override
+  Future<void> setAvatar(Player player, {String? icon, String? color}) async {
+    checkAvatarIds(icon, color);
+    final entry = _entryOf(player);
+    entry.player = Player(
+      id: entry.player.id,
+      name: entry.player.name,
+      avatarIcon: icon,
+      avatarColor: color,
+    );
   }
 }

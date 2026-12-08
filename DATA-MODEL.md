@@ -13,6 +13,8 @@
 | `uid` | texte (UUID) | unique ; même valeur sur tous les appareils d'un compte |
 | `dirty` | booléen | défaut `true` : modifiée depuis le dernier envoi au compte |
 | `inAccount` | booléen | défaut `false` : session du compte connecté (envoyée ou reçue) ; une partie jouée avant la connexion reste sur l'appareil |
+| `fromFriend`, `hidden` | booléens | défaut `false` : session d'un ami (lecture seule) ; masquée par moi. Posés plus tard (v1.6) |
+| `ownerAccount` | texte, nul | compte de l'ami qui l'a enregistrée ; nul pour mes sessions |
 
 Une session est une coquille : son contenu est entièrement porté par son journal.
 
@@ -38,6 +40,8 @@ Clé primaire : `(sessionId, seq)`. Le journal est en **ajout seul** : on n'édi
 | `hasPlayed` | booléen | défaut `false` |
 | `uid` | texte (UUID) | unique ; c'est l'id du joueur dans les journaux |
 | `dirty` | booléen | défaut `true` |
+| `avatarIcon`, `avatarColor` | texte, nuls | ids d'icône et de couleur ; nul : tirés de l'id du joueur. Synchronisés ; jamais dans un journal (ADR 0013) |
+| `friendAccount`, `linkedTo` | texte, nuls | ami et lien « Lier à un ami » ; posés plus tard (v1.6), nuls aujourd'hui |
 
 ### Réglage (`settings` → `StoredSetting`)
 
@@ -83,7 +87,7 @@ auth.users 1 ──── n public.sessions   (owner_id)
 
 ## Prévu (v1.6) : amis et sessions partagées
 
-> **Planned, pas encore dans le code.** Décisions : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md) (amis), [ADR 0013](docs/adr/0013-avatars-are-ids-on-players.md) (avatars). Colonnes : [SCHEMA.md](SCHEMA.md), section « Prévu (v1.6) ».
+> **Planned**, sauf les colonnes locales des avatars et des amis, déjà dans la base v7 (aucun comportement d'ami encore). Décisions : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md) (amis), [ADR 0013](docs/adr/0013-avatars-are-ids-on-players.md) (avatars). Colonnes : [SCHEMA.md](SCHEMA.md), section « Prévu (v1.6) ».
 
 ### Entités nouvelles ou changées
 

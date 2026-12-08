@@ -40,6 +40,10 @@ class _GatedCatalog implements PlayerCatalog {
   @override
   Future<void> markPlayed(Iterable<Player> players) =>
       _inner.markPlayed(players);
+
+  @override
+  Future<void> setAvatar(Player player, {String? icon, String? color}) =>
+      _inner.setAvatar(player, icon: icon, color: color);
 }
 
 class _FailingCatalog implements PlayerCatalog {
@@ -67,6 +71,9 @@ class _FailingCatalog implements PlayerCatalog {
 
   @override
   Future<void> markPlayed(Iterable<Player> players) async {}
+
+  @override
+  Future<void> setAvatar(Player player, {String? icon, String? color}) async {}
 }
 
 Future<void> _pumpSetup(WidgetTester tester, SetupController controller) async {

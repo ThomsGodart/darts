@@ -6,6 +6,8 @@ class CloudPlayer {
     this.archived = false,
     this.hasPlayed = false,
     this.deleted = false,
+    this.avatarIcon,
+    this.avatarColor,
   });
 
   final String id;
@@ -13,6 +15,10 @@ class CloudPlayer {
   final bool archived;
   final bool hasPlayed;
   final bool deleted;
+
+  /// Ids of the avatar's icon and colour; null: the default.
+  final String? avatarIcon;
+  final String? avatarColor;
 }
 
 /// A session as an account keeps it: its whole journal.

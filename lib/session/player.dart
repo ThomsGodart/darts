@@ -6,6 +6,8 @@ class Player {
     required this.name,
     this.members = const [],
     this.botAverage,
+    this.avatarIcon,
+    this.avatarColor,
   });
 
   /// A team: one side of a game, its [members] taking turns to throw.
@@ -30,6 +32,12 @@ class Player {
   /// The three-dart average a virtual opponent throws to; null for
   /// people.
   final int? botAverage;
+
+  /// Ids of the avatar's icon and colour (docs/adr/0013); null: the default
+  /// drawn from [id]. Set by the catalog only; not part of equality, and
+  /// never written to a journal.
+  final String? avatarIcon;
+  final String? avatarColor;
 
   bool get isTeam => members.isNotEmpty;
 

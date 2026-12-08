@@ -178,6 +178,8 @@ class DriftSyncStore implements SyncLocal {
     name: Value(remote.name),
     archived: Value(remote.archived),
     hasPlayed: Value(remote.hasPlayed),
+    avatarIcon: Value(remote.avatarIcon),
+    avatarColor: Value(remote.avatarColor),
     dirty: const Value(false),
   );
 
@@ -302,6 +304,8 @@ class DriftSyncStore implements SyncLocal {
     name: p.name,
     archived: p.archived,
     hasPlayed: p.hasPlayed,
+    avatarIcon: p.avatarIcon,
+    avatarColor: p.avatarColor,
   );
 
   @override

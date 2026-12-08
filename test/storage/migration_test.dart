@@ -245,6 +245,85 @@ void main() {
     };
     expect(sessions, {'pushed': true, 'not-pushed': false});
   });
+
+  test('a v6 database gets the v1.6 columns and keeps its rows', () async {
+    final database = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          // Schema as shipped with accounts and in_account.
+          raw.execute('''
+          CREATE TABLE sessions (
+            id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+            created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+            uid TEXT NULL,
+            dirty INTEGER NOT NULL DEFAULT 1 CHECK (dirty IN (0, 1)),
+            in_account INTEGER NOT NULL DEFAULT 0 CHECK (in_account IN (0, 1))
+          );
+          CREATE TABLE session_events (
+            session_id INTEGER NOT NULL REFERENCES sessions (id),
+            seq INTEGER NOT NULL,
+            type TEXT NOT NULL,
+            payload TEXT NOT NULL,
+            recorded_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+            PRIMARY KEY (session_id, seq)
+          );
+          CREATE TABLE players (
+            id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1)),
+            has_played INTEGER NOT NULL DEFAULT 0 CHECK (has_played IN (0, 1)),
+            uid TEXT NULL,
+            dirty INTEGER NOT NULL DEFAULT 1 CHECK (dirty IN (0, 1))
+          );
+          CREATE TABLE settings ("key" TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL);
+          CREATE TABLE sync_deletions (uid TEXT NOT NULL PRIMARY KEY, kind TEXT NOT NULL);
+          INSERT INTO players (id, name, has_played, uid, dirty) VALUES (1, 'Ana', 1, 'ana-uid', 0);
+          INSERT INTO sessions (id, uid, dirty, in_account) VALUES (1, 'pushed', 0, 1);
+        ''');
+          raw.userVersion = 6;
+        },
+      ),
+    );
+    addTearDown(database.close);
+    await expectV7Columns(database);
+
+    final ana = (await DriftPlayerCatalog(database).active()).single;
+    expect([ana.id, ana.name], ['ana-uid', 'Ana']);
+    final session = await database.select(database.sessions).getSingle();
+    expect(
+      [session.uid, session.dirty, session.inAccount],
+      ['pushed', false, true],
+    );
+  });
+}
+
+/// Every v1.6 column exists, and the rows already there get the defaults.
+Future<void> expectV7Columns(AppDatabase db) async {
+  Future<Set<String>> columns(String table) async => {
+    for (final row
+        in await db.customSelect("PRAGMA table_info('$table')").get())
+      row.read<String>('name'),
+  };
+  expect(
+    await columns('players'),
+    containsAll(['avatar_icon', 'avatar_color', 'friend_account', 'linked_to']),
+  );
+  expect(
+    await columns('sessions'),
+    containsAll(['from_friend', 'owner_account', 'hidden']),
+  );
+  for (final p in await db.select(db.players).get()) {
+    expect([
+      p.avatarIcon,
+      p.avatarColor,
+      p.friendAccount,
+      p.linkedTo,
+    ], everyElement(isNull));
+  }
+  for (final s in await db.select(db.sessions).get()) {
+    expect([s.fromFriend, s.hidden], [false, false]);
+    expect(s.ownerAccount, isNull);
+  }
 }
 
 final _uuid = RegExp(

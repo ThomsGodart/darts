@@ -127,5 +127,51 @@ void playerCatalogContract(
       expect(results.whereType<ArgumentError>(), hasLength(1));
       expect(await catalog.active(), hasLength(1));
     });
+
+    test('a player has no avatar until one is set', () async {
+      final ana = await open().add('Ana');
+      expect([ana.avatarIcon, ana.avatarColor], [null, null]);
+    });
+
+    test('an avatar is kept, survives a rename and a relaunch', () async {
+      final catalog = open();
+      final ana = await catalog.add('Ana');
+      await catalog.setAvatar(ana, icon: 'rocket', color: 'teal');
+      await catalog.rename(ana, 'Anna');
+
+      final reopened = (await open().active()).single;
+      expect(
+        [reopened.name, reopened.avatarIcon, reopened.avatarColor],
+        ['Anna', 'rocket', 'teal'],
+      );
+    });
+
+    test('an avatar goes back to the default with nulls', () async {
+      final catalog = open();
+      final ana = await catalog.add('Ana');
+      await catalog.setAvatar(ana, icon: 'dart', color: 'red');
+      await catalog.setAvatar(ana);
+
+      final player = (await catalog.active()).single;
+      expect([player.avatarIcon, player.avatarColor], [null, null]);
+    });
+
+    test('an avatar id must be lowercase letters and underscores', () async {
+      final catalog = open();
+      final ana = await catalog.add('Ana');
+      for (final bad in ['', 'Red', 'a-b', 'a b', 'x' * 33]) {
+        expect(
+          () => catalog.setAvatar(ana, icon: bad),
+          throwsArgumentError,
+          reason: bad,
+        );
+        expect(
+          () => catalog.setAvatar(ana, color: bad),
+          throwsArgumentError,
+          reason: bad,
+        );
+      }
+      await catalog.setAvatar(ana, icon: 'x' * 32, color: 'a_b');
+    });
   });
 }

@@ -14,7 +14,12 @@ class DriftPlayerCatalog implements PlayerCatalog {
   Future<List<CatalogEntry>> _entries() async => [
     for (final row in await _db.select(_db.players).get())
       CatalogEntry(
-        Player(id: row.uid!, name: row.name),
+        Player(
+          id: row.uid!,
+          name: row.name,
+          avatarIcon: row.avatarIcon,
+          avatarColor: row.avatarColor,
+        ),
         archived: row.archived,
         hasPlayed: row.hasPlayed,
       ),
@@ -77,6 +82,18 @@ class DriftPlayerCatalog implements PlayerCatalog {
           );
     }
   });
+
+  @override
+  Future<void> setAvatar(Player player, {String? icon, String? color}) async {
+    checkAvatarIds(icon, color);
+    await _update(player).write(
+      PlayersCompanion(
+        avatarIcon: Value(icon),
+        avatarColor: Value(color),
+        dirty: const Value(true),
+      ),
+    );
+  }
 
   @override
   Future<void> markPlayed(Iterable<Player> players) async {

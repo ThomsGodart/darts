@@ -71,8 +71,56 @@ class $SessionsTable extends Sessions
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _fromFriendMeta = const VerificationMeta(
+    'fromFriend',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, createdAt, uid, dirty, inAccount];
+  late final GeneratedColumn<bool> fromFriend = GeneratedColumn<bool>(
+    'from_friend',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("from_friend" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _ownerAccountMeta = const VerificationMeta(
+    'ownerAccount',
+  );
+  @override
+  late final GeneratedColumn<String> ownerAccount = GeneratedColumn<String>(
+    'owner_account',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hiddenMeta = const VerificationMeta('hidden');
+  @override
+  late final GeneratedColumn<bool> hidden = GeneratedColumn<bool>(
+    'hidden',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hidden" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    uid,
+    dirty,
+    inAccount,
+    fromFriend,
+    ownerAccount,
+    hidden,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -112,6 +160,27 @@ class $SessionsTable extends Sessions
         inAccount.isAcceptableOrUnknown(data['in_account']!, _inAccountMeta),
       );
     }
+    if (data.containsKey('from_friend')) {
+      context.handle(
+        _fromFriendMeta,
+        fromFriend.isAcceptableOrUnknown(data['from_friend']!, _fromFriendMeta),
+      );
+    }
+    if (data.containsKey('owner_account')) {
+      context.handle(
+        _ownerAccountMeta,
+        ownerAccount.isAcceptableOrUnknown(
+          data['owner_account']!,
+          _ownerAccountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('hidden')) {
+      context.handle(
+        _hiddenMeta,
+        hidden.isAcceptableOrUnknown(data['hidden']!, _hiddenMeta),
+      );
+    }
     return context;
   }
 
@@ -141,6 +210,18 @@ class $SessionsTable extends Sessions
         DriftSqlType.bool,
         data['${effectivePrefix}in_account'],
       )!,
+      fromFriend: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}from_friend'],
+      )!,
+      ownerAccount: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_account'],
+      ),
+      hidden: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hidden'],
+      )!,
     );
   }
 
@@ -164,12 +245,24 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
   /// Held by the signed-in account: pushed to it, or pulled from it. A
   /// session played before signing in stays on the device only.
   final bool inAccount;
+
+  /// Recorded by a friend: read-only, never pushed from here (docs/adr/0012).
+  final bool fromFriend;
+
+  /// The friend's account that recorded it; null for my own sessions.
+  final String? ownerAccount;
+
+  /// A friend's session I hid from my history and stats.
+  final bool hidden;
   const StoredSession({
     required this.id,
     required this.createdAt,
     this.uid,
     required this.dirty,
     required this.inAccount,
+    required this.fromFriend,
+    this.ownerAccount,
+    required this.hidden,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -181,6 +274,11 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
     }
     map['dirty'] = Variable<bool>(dirty);
     map['in_account'] = Variable<bool>(inAccount);
+    map['from_friend'] = Variable<bool>(fromFriend);
+    if (!nullToAbsent || ownerAccount != null) {
+      map['owner_account'] = Variable<String>(ownerAccount);
+    }
+    map['hidden'] = Variable<bool>(hidden);
     return map;
   }
 
@@ -191,6 +289,11 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
       uid: uid == null && nullToAbsent ? const Value.absent() : Value(uid),
       dirty: Value(dirty),
       inAccount: Value(inAccount),
+      fromFriend: Value(fromFriend),
+      ownerAccount: ownerAccount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerAccount),
+      hidden: Value(hidden),
     );
   }
 
@@ -205,6 +308,9 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
       uid: serializer.fromJson<String?>(json['uid']),
       dirty: serializer.fromJson<bool>(json['dirty']),
       inAccount: serializer.fromJson<bool>(json['inAccount']),
+      fromFriend: serializer.fromJson<bool>(json['fromFriend']),
+      ownerAccount: serializer.fromJson<String?>(json['ownerAccount']),
+      hidden: serializer.fromJson<bool>(json['hidden']),
     );
   }
   @override
@@ -216,6 +322,9 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
       'uid': serializer.toJson<String?>(uid),
       'dirty': serializer.toJson<bool>(dirty),
       'inAccount': serializer.toJson<bool>(inAccount),
+      'fromFriend': serializer.toJson<bool>(fromFriend),
+      'ownerAccount': serializer.toJson<String?>(ownerAccount),
+      'hidden': serializer.toJson<bool>(hidden),
     };
   }
 
@@ -225,12 +334,18 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
     Value<String?> uid = const Value.absent(),
     bool? dirty,
     bool? inAccount,
+    bool? fromFriend,
+    Value<String?> ownerAccount = const Value.absent(),
+    bool? hidden,
   }) => StoredSession(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
     uid: uid.present ? uid.value : this.uid,
     dirty: dirty ?? this.dirty,
     inAccount: inAccount ?? this.inAccount,
+    fromFriend: fromFriend ?? this.fromFriend,
+    ownerAccount: ownerAccount.present ? ownerAccount.value : this.ownerAccount,
+    hidden: hidden ?? this.hidden,
   );
   StoredSession copyWithCompanion(SessionsCompanion data) {
     return StoredSession(
@@ -239,6 +354,13 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
       uid: data.uid.present ? data.uid.value : this.uid,
       dirty: data.dirty.present ? data.dirty.value : this.dirty,
       inAccount: data.inAccount.present ? data.inAccount.value : this.inAccount,
+      fromFriend: data.fromFriend.present
+          ? data.fromFriend.value
+          : this.fromFriend,
+      ownerAccount: data.ownerAccount.present
+          ? data.ownerAccount.value
+          : this.ownerAccount,
+      hidden: data.hidden.present ? data.hidden.value : this.hidden,
     );
   }
 
@@ -249,13 +371,25 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
           ..write('createdAt: $createdAt, ')
           ..write('uid: $uid, ')
           ..write('dirty: $dirty, ')
-          ..write('inAccount: $inAccount')
+          ..write('inAccount: $inAccount, ')
+          ..write('fromFriend: $fromFriend, ')
+          ..write('ownerAccount: $ownerAccount, ')
+          ..write('hidden: $hidden')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, createdAt, uid, dirty, inAccount);
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    uid,
+    dirty,
+    inAccount,
+    fromFriend,
+    ownerAccount,
+    hidden,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -264,7 +398,10 @@ class StoredSession extends DataClass implements Insertable<StoredSession> {
           other.createdAt == this.createdAt &&
           other.uid == this.uid &&
           other.dirty == this.dirty &&
-          other.inAccount == this.inAccount);
+          other.inAccount == this.inAccount &&
+          other.fromFriend == this.fromFriend &&
+          other.ownerAccount == this.ownerAccount &&
+          other.hidden == this.hidden);
 }
 
 class SessionsCompanion extends UpdateCompanion<StoredSession> {
@@ -273,12 +410,18 @@ class SessionsCompanion extends UpdateCompanion<StoredSession> {
   final Value<String?> uid;
   final Value<bool> dirty;
   final Value<bool> inAccount;
+  final Value<bool> fromFriend;
+  final Value<String?> ownerAccount;
+  final Value<bool> hidden;
   const SessionsCompanion({
     this.id = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.uid = const Value.absent(),
     this.dirty = const Value.absent(),
     this.inAccount = const Value.absent(),
+    this.fromFriend = const Value.absent(),
+    this.ownerAccount = const Value.absent(),
+    this.hidden = const Value.absent(),
   });
   SessionsCompanion.insert({
     this.id = const Value.absent(),
@@ -286,6 +429,9 @@ class SessionsCompanion extends UpdateCompanion<StoredSession> {
     this.uid = const Value.absent(),
     this.dirty = const Value.absent(),
     this.inAccount = const Value.absent(),
+    this.fromFriend = const Value.absent(),
+    this.ownerAccount = const Value.absent(),
+    this.hidden = const Value.absent(),
   });
   static Insertable<StoredSession> custom({
     Expression<int>? id,
@@ -293,6 +439,9 @@ class SessionsCompanion extends UpdateCompanion<StoredSession> {
     Expression<String>? uid,
     Expression<bool>? dirty,
     Expression<bool>? inAccount,
+    Expression<bool>? fromFriend,
+    Expression<String>? ownerAccount,
+    Expression<bool>? hidden,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -300,6 +449,9 @@ class SessionsCompanion extends UpdateCompanion<StoredSession> {
       if (uid != null) 'uid': uid,
       if (dirty != null) 'dirty': dirty,
       if (inAccount != null) 'in_account': inAccount,
+      if (fromFriend != null) 'from_friend': fromFriend,
+      if (ownerAccount != null) 'owner_account': ownerAccount,
+      if (hidden != null) 'hidden': hidden,
     });
   }
 
@@ -309,6 +461,9 @@ class SessionsCompanion extends UpdateCompanion<StoredSession> {
     Value<String?>? uid,
     Value<bool>? dirty,
     Value<bool>? inAccount,
+    Value<bool>? fromFriend,
+    Value<String?>? ownerAccount,
+    Value<bool>? hidden,
   }) {
     return SessionsCompanion(
       id: id ?? this.id,
@@ -316,6 +471,9 @@ class SessionsCompanion extends UpdateCompanion<StoredSession> {
       uid: uid ?? this.uid,
       dirty: dirty ?? this.dirty,
       inAccount: inAccount ?? this.inAccount,
+      fromFriend: fromFriend ?? this.fromFriend,
+      ownerAccount: ownerAccount ?? this.ownerAccount,
+      hidden: hidden ?? this.hidden,
     );
   }
 
@@ -337,6 +495,15 @@ class SessionsCompanion extends UpdateCompanion<StoredSession> {
     if (inAccount.present) {
       map['in_account'] = Variable<bool>(inAccount.value);
     }
+    if (fromFriend.present) {
+      map['from_friend'] = Variable<bool>(fromFriend.value);
+    }
+    if (ownerAccount.present) {
+      map['owner_account'] = Variable<String>(ownerAccount.value);
+    }
+    if (hidden.present) {
+      map['hidden'] = Variable<bool>(hidden.value);
+    }
     return map;
   }
 
@@ -347,7 +514,10 @@ class SessionsCompanion extends UpdateCompanion<StoredSession> {
           ..write('createdAt: $createdAt, ')
           ..write('uid: $uid, ')
           ..write('dirty: $dirty, ')
-          ..write('inAccount: $inAccount')
+          ..write('inAccount: $inAccount, ')
+          ..write('fromFriend: $fromFriend, ')
+          ..write('ownerAccount: $ownerAccount, ')
+          ..write('hidden: $hidden')
           ..write(')'))
         .toString();
   }
@@ -803,6 +973,50 @@ class $PlayersTable extends Players
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _avatarIconMeta = const VerificationMeta(
+    'avatarIcon',
+  );
+  @override
+  late final GeneratedColumn<String> avatarIcon = GeneratedColumn<String>(
+    'avatar_icon',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _avatarColorMeta = const VerificationMeta(
+    'avatarColor',
+  );
+  @override
+  late final GeneratedColumn<String> avatarColor = GeneratedColumn<String>(
+    'avatar_color',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _friendAccountMeta = const VerificationMeta(
+    'friendAccount',
+  );
+  @override
+  late final GeneratedColumn<String> friendAccount = GeneratedColumn<String>(
+    'friend_account',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _linkedToMeta = const VerificationMeta(
+    'linkedTo',
+  );
+  @override
+  late final GeneratedColumn<String> linkedTo = GeneratedColumn<String>(
+    'linked_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -811,6 +1025,10 @@ class $PlayersTable extends Players
     hasPlayed,
     uid,
     dirty,
+    avatarIcon,
+    avatarColor,
+    friendAccount,
+    linkedTo,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -859,6 +1077,36 @@ class $PlayersTable extends Players
         dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
       );
     }
+    if (data.containsKey('avatar_icon')) {
+      context.handle(
+        _avatarIconMeta,
+        avatarIcon.isAcceptableOrUnknown(data['avatar_icon']!, _avatarIconMeta),
+      );
+    }
+    if (data.containsKey('avatar_color')) {
+      context.handle(
+        _avatarColorMeta,
+        avatarColor.isAcceptableOrUnknown(
+          data['avatar_color']!,
+          _avatarColorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('friend_account')) {
+      context.handle(
+        _friendAccountMeta,
+        friendAccount.isAcceptableOrUnknown(
+          data['friend_account']!,
+          _friendAccountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('linked_to')) {
+      context.handle(
+        _linkedToMeta,
+        linkedTo.isAcceptableOrUnknown(data['linked_to']!, _linkedToMeta),
+      );
+    }
     return context;
   }
 
@@ -892,6 +1140,22 @@ class $PlayersTable extends Players
         DriftSqlType.bool,
         data['${effectivePrefix}dirty'],
       )!,
+      avatarIcon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar_icon'],
+      ),
+      avatarColor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar_color'],
+      ),
+      friendAccount: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}friend_account'],
+      ),
+      linkedTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}linked_to'],
+      ),
     );
   }
 
@@ -913,6 +1177,17 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
 
   /// Changed since it was last pushed to an account.
   final bool dirty;
+
+  /// Ids of the avatar's icon and colour (docs/adr/0013); null: the default
+  /// drawn from [uid].
+  final String? avatarIcon;
+  final String? avatarColor;
+
+  /// The friend's account when this player is a friend; never typed in.
+  final String? friendAccount;
+
+  /// The friend this archived player's old games are shown under.
+  final String? linkedTo;
   const StoredPlayer({
     required this.id,
     required this.name,
@@ -920,6 +1195,10 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
     required this.hasPlayed,
     this.uid,
     required this.dirty,
+    this.avatarIcon,
+    this.avatarColor,
+    this.friendAccount,
+    this.linkedTo,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -932,6 +1211,18 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
       map['uid'] = Variable<String>(uid);
     }
     map['dirty'] = Variable<bool>(dirty);
+    if (!nullToAbsent || avatarIcon != null) {
+      map['avatar_icon'] = Variable<String>(avatarIcon);
+    }
+    if (!nullToAbsent || avatarColor != null) {
+      map['avatar_color'] = Variable<String>(avatarColor);
+    }
+    if (!nullToAbsent || friendAccount != null) {
+      map['friend_account'] = Variable<String>(friendAccount);
+    }
+    if (!nullToAbsent || linkedTo != null) {
+      map['linked_to'] = Variable<String>(linkedTo);
+    }
     return map;
   }
 
@@ -943,6 +1234,18 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
       hasPlayed: Value(hasPlayed),
       uid: uid == null && nullToAbsent ? const Value.absent() : Value(uid),
       dirty: Value(dirty),
+      avatarIcon: avatarIcon == null && nullToAbsent
+          ? const Value.absent()
+          : Value(avatarIcon),
+      avatarColor: avatarColor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(avatarColor),
+      friendAccount: friendAccount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(friendAccount),
+      linkedTo: linkedTo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(linkedTo),
     );
   }
 
@@ -958,6 +1261,10 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
       hasPlayed: serializer.fromJson<bool>(json['hasPlayed']),
       uid: serializer.fromJson<String?>(json['uid']),
       dirty: serializer.fromJson<bool>(json['dirty']),
+      avatarIcon: serializer.fromJson<String?>(json['avatarIcon']),
+      avatarColor: serializer.fromJson<String?>(json['avatarColor']),
+      friendAccount: serializer.fromJson<String?>(json['friendAccount']),
+      linkedTo: serializer.fromJson<String?>(json['linkedTo']),
     );
   }
   @override
@@ -970,6 +1277,10 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
       'hasPlayed': serializer.toJson<bool>(hasPlayed),
       'uid': serializer.toJson<String?>(uid),
       'dirty': serializer.toJson<bool>(dirty),
+      'avatarIcon': serializer.toJson<String?>(avatarIcon),
+      'avatarColor': serializer.toJson<String?>(avatarColor),
+      'friendAccount': serializer.toJson<String?>(friendAccount),
+      'linkedTo': serializer.toJson<String?>(linkedTo),
     };
   }
 
@@ -980,6 +1291,10 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
     bool? hasPlayed,
     Value<String?> uid = const Value.absent(),
     bool? dirty,
+    Value<String?> avatarIcon = const Value.absent(),
+    Value<String?> avatarColor = const Value.absent(),
+    Value<String?> friendAccount = const Value.absent(),
+    Value<String?> linkedTo = const Value.absent(),
   }) => StoredPlayer(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -987,6 +1302,12 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
     hasPlayed: hasPlayed ?? this.hasPlayed,
     uid: uid.present ? uid.value : this.uid,
     dirty: dirty ?? this.dirty,
+    avatarIcon: avatarIcon.present ? avatarIcon.value : this.avatarIcon,
+    avatarColor: avatarColor.present ? avatarColor.value : this.avatarColor,
+    friendAccount: friendAccount.present
+        ? friendAccount.value
+        : this.friendAccount,
+    linkedTo: linkedTo.present ? linkedTo.value : this.linkedTo,
   );
   StoredPlayer copyWithCompanion(PlayersCompanion data) {
     return StoredPlayer(
@@ -996,6 +1317,16 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
       hasPlayed: data.hasPlayed.present ? data.hasPlayed.value : this.hasPlayed,
       uid: data.uid.present ? data.uid.value : this.uid,
       dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      avatarIcon: data.avatarIcon.present
+          ? data.avatarIcon.value
+          : this.avatarIcon,
+      avatarColor: data.avatarColor.present
+          ? data.avatarColor.value
+          : this.avatarColor,
+      friendAccount: data.friendAccount.present
+          ? data.friendAccount.value
+          : this.friendAccount,
+      linkedTo: data.linkedTo.present ? data.linkedTo.value : this.linkedTo,
     );
   }
 
@@ -1007,13 +1338,28 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
           ..write('archived: $archived, ')
           ..write('hasPlayed: $hasPlayed, ')
           ..write('uid: $uid, ')
-          ..write('dirty: $dirty')
+          ..write('dirty: $dirty, ')
+          ..write('avatarIcon: $avatarIcon, ')
+          ..write('avatarColor: $avatarColor, ')
+          ..write('friendAccount: $friendAccount, ')
+          ..write('linkedTo: $linkedTo')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, archived, hasPlayed, uid, dirty);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    archived,
+    hasPlayed,
+    uid,
+    dirty,
+    avatarIcon,
+    avatarColor,
+    friendAccount,
+    linkedTo,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1023,7 +1369,11 @@ class StoredPlayer extends DataClass implements Insertable<StoredPlayer> {
           other.archived == this.archived &&
           other.hasPlayed == this.hasPlayed &&
           other.uid == this.uid &&
-          other.dirty == this.dirty);
+          other.dirty == this.dirty &&
+          other.avatarIcon == this.avatarIcon &&
+          other.avatarColor == this.avatarColor &&
+          other.friendAccount == this.friendAccount &&
+          other.linkedTo == this.linkedTo);
 }
 
 class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
@@ -1033,6 +1383,10 @@ class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
   final Value<bool> hasPlayed;
   final Value<String?> uid;
   final Value<bool> dirty;
+  final Value<String?> avatarIcon;
+  final Value<String?> avatarColor;
+  final Value<String?> friendAccount;
+  final Value<String?> linkedTo;
   const PlayersCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -1040,6 +1394,10 @@ class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
     this.hasPlayed = const Value.absent(),
     this.uid = const Value.absent(),
     this.dirty = const Value.absent(),
+    this.avatarIcon = const Value.absent(),
+    this.avatarColor = const Value.absent(),
+    this.friendAccount = const Value.absent(),
+    this.linkedTo = const Value.absent(),
   });
   PlayersCompanion.insert({
     this.id = const Value.absent(),
@@ -1048,6 +1406,10 @@ class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
     this.hasPlayed = const Value.absent(),
     this.uid = const Value.absent(),
     this.dirty = const Value.absent(),
+    this.avatarIcon = const Value.absent(),
+    this.avatarColor = const Value.absent(),
+    this.friendAccount = const Value.absent(),
+    this.linkedTo = const Value.absent(),
   }) : name = Value(name);
   static Insertable<StoredPlayer> custom({
     Expression<int>? id,
@@ -1056,6 +1418,10 @@ class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
     Expression<bool>? hasPlayed,
     Expression<String>? uid,
     Expression<bool>? dirty,
+    Expression<String>? avatarIcon,
+    Expression<String>? avatarColor,
+    Expression<String>? friendAccount,
+    Expression<String>? linkedTo,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1064,6 +1430,10 @@ class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
       if (hasPlayed != null) 'has_played': hasPlayed,
       if (uid != null) 'uid': uid,
       if (dirty != null) 'dirty': dirty,
+      if (avatarIcon != null) 'avatar_icon': avatarIcon,
+      if (avatarColor != null) 'avatar_color': avatarColor,
+      if (friendAccount != null) 'friend_account': friendAccount,
+      if (linkedTo != null) 'linked_to': linkedTo,
     });
   }
 
@@ -1074,6 +1444,10 @@ class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
     Value<bool>? hasPlayed,
     Value<String?>? uid,
     Value<bool>? dirty,
+    Value<String?>? avatarIcon,
+    Value<String?>? avatarColor,
+    Value<String?>? friendAccount,
+    Value<String?>? linkedTo,
   }) {
     return PlayersCompanion(
       id: id ?? this.id,
@@ -1082,6 +1456,10 @@ class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
       hasPlayed: hasPlayed ?? this.hasPlayed,
       uid: uid ?? this.uid,
       dirty: dirty ?? this.dirty,
+      avatarIcon: avatarIcon ?? this.avatarIcon,
+      avatarColor: avatarColor ?? this.avatarColor,
+      friendAccount: friendAccount ?? this.friendAccount,
+      linkedTo: linkedTo ?? this.linkedTo,
     );
   }
 
@@ -1106,6 +1484,18 @@ class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
     if (dirty.present) {
       map['dirty'] = Variable<bool>(dirty.value);
     }
+    if (avatarIcon.present) {
+      map['avatar_icon'] = Variable<String>(avatarIcon.value);
+    }
+    if (avatarColor.present) {
+      map['avatar_color'] = Variable<String>(avatarColor.value);
+    }
+    if (friendAccount.present) {
+      map['friend_account'] = Variable<String>(friendAccount.value);
+    }
+    if (linkedTo.present) {
+      map['linked_to'] = Variable<String>(linkedTo.value);
+    }
     return map;
   }
 
@@ -1117,7 +1507,11 @@ class PlayersCompanion extends UpdateCompanion<StoredPlayer> {
           ..write('archived: $archived, ')
           ..write('hasPlayed: $hasPlayed, ')
           ..write('uid: $uid, ')
-          ..write('dirty: $dirty')
+          ..write('dirty: $dirty, ')
+          ..write('avatarIcon: $avatarIcon, ')
+          ..write('avatarColor: $avatarColor, ')
+          ..write('friendAccount: $friendAccount, ')
+          ..write('linkedTo: $linkedTo')
           ..write(')'))
         .toString();
   }
@@ -1568,6 +1962,9 @@ typedef $$SessionsTableCreateCompanionBuilder = SessionsCompanion Function({
   Value<String?> uid,
   Value<bool> dirty,
   Value<bool> inAccount,
+  Value<bool> fromFriend,
+  Value<String?> ownerAccount,
+  Value<bool> hidden,
 });
 typedef $$SessionsTableUpdateCompanionBuilder = SessionsCompanion Function({
   Value<int> id,
@@ -1575,6 +1972,9 @@ typedef $$SessionsTableUpdateCompanionBuilder = SessionsCompanion Function({
   Value<String?> uid,
   Value<bool> dirty,
   Value<bool> inAccount,
+  Value<bool> fromFriend,
+  Value<String?> ownerAccount,
+  Value<bool> hidden,
 });
 
 final class $$SessionsTableReferences
@@ -1631,6 +2031,21 @@ class $$SessionsTableFilterComposer
 
   ColumnFilters<bool> get inAccount => $composableBuilder(
     column: $table.inAccount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get fromFriend => $composableBuilder(
+    column: $table.fromFriend,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerAccount => $composableBuilder(
+    column: $table.ownerAccount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hidden => $composableBuilder(
+    column: $table.hidden,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1693,6 +2108,21 @@ class $$SessionsTableOrderingComposer
     column: $table.inAccount,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get fromFriend => $composableBuilder(
+    column: $table.fromFriend,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerAccount => $composableBuilder(
+    column: $table.ownerAccount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hidden => $composableBuilder(
+    column: $table.hidden,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SessionsTableAnnotationComposer
@@ -1718,6 +2148,19 @@ class $$SessionsTableAnnotationComposer
 
   GeneratedColumn<bool> get inAccount =>
       $composableBuilder(column: $table.inAccount, builder: (column) => column);
+
+  GeneratedColumn<bool> get fromFriend => $composableBuilder(
+    column: $table.fromFriend,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ownerAccount => $composableBuilder(
+    column: $table.ownerAccount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get hidden =>
+      $composableBuilder(column: $table.hidden, builder: (column) => column);
 
   Expression<T> sessionEventsRefs<T extends Object>(
     Expression<T> Function($$SessionEventsTableAnnotationComposer a) f,
@@ -1778,12 +2221,18 @@ class $$SessionsTableTableManager
                 Value<String?> uid = const Value.absent(),
                 Value<bool> dirty = const Value.absent(),
                 Value<bool> inAccount = const Value.absent(),
+                Value<bool> fromFriend = const Value.absent(),
+                Value<String?> ownerAccount = const Value.absent(),
+                Value<bool> hidden = const Value.absent(),
               }) => SessionsCompanion(
                 id: id,
                 createdAt: createdAt,
                 uid: uid,
                 dirty: dirty,
                 inAccount: inAccount,
+                fromFriend: fromFriend,
+                ownerAccount: ownerAccount,
+                hidden: hidden,
               ),
           createCompanionCallback:
               ({
@@ -1792,12 +2241,18 @@ class $$SessionsTableTableManager
                 Value<String?> uid = const Value.absent(),
                 Value<bool> dirty = const Value.absent(),
                 Value<bool> inAccount = const Value.absent(),
+                Value<bool> fromFriend = const Value.absent(),
+                Value<String?> ownerAccount = const Value.absent(),
+                Value<bool> hidden = const Value.absent(),
               }) => SessionsCompanion.insert(
                 id: id,
                 createdAt: createdAt,
                 uid: uid,
                 dirty: dirty,
                 inAccount: inAccount,
+                fromFriend: fromFriend,
+                ownerAccount: ownerAccount,
+                hidden: hidden,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -2184,6 +2639,10 @@ typedef $$PlayersTableCreateCompanionBuilder = PlayersCompanion Function({
   Value<bool> hasPlayed,
   Value<String?> uid,
   Value<bool> dirty,
+  Value<String?> avatarIcon,
+  Value<String?> avatarColor,
+  Value<String?> friendAccount,
+  Value<String?> linkedTo,
 });
 typedef $$PlayersTableUpdateCompanionBuilder = PlayersCompanion Function({
   Value<int> id,
@@ -2192,6 +2651,10 @@ typedef $$PlayersTableUpdateCompanionBuilder = PlayersCompanion Function({
   Value<bool> hasPlayed,
   Value<String?> uid,
   Value<bool> dirty,
+  Value<String?> avatarIcon,
+  Value<String?> avatarColor,
+  Value<String?> friendAccount,
+  Value<String?> linkedTo,
 });
 
 class $$PlayersTableFilterComposer
@@ -2230,6 +2693,26 @@ class $$PlayersTableFilterComposer
 
   ColumnFilters<bool> get dirty => $composableBuilder(
     column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatarIcon => $composableBuilder(
+    column: $table.avatarIcon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatarColor => $composableBuilder(
+    column: $table.avatarColor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get friendAccount => $composableBuilder(
+    column: $table.friendAccount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get linkedTo => $composableBuilder(
+    column: $table.linkedTo,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2272,6 +2755,26 @@ class $$PlayersTableOrderingComposer
     column: $table.dirty,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get avatarIcon => $composableBuilder(
+    column: $table.avatarIcon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get avatarColor => $composableBuilder(
+    column: $table.avatarColor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get friendAccount => $composableBuilder(
+    column: $table.friendAccount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get linkedTo => $composableBuilder(
+    column: $table.linkedTo,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PlayersTableAnnotationComposer
@@ -2300,6 +2803,24 @@ class $$PlayersTableAnnotationComposer
 
   GeneratedColumn<bool> get dirty =>
       $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<String> get avatarIcon => $composableBuilder(
+    column: $table.avatarIcon,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get avatarColor => $composableBuilder(
+    column: $table.avatarColor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get friendAccount => $composableBuilder(
+    column: $table.friendAccount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get linkedTo =>
+      $composableBuilder(column: $table.linkedTo, builder: (column) => column);
 }
 
 class $$PlayersTableTableManager
@@ -2339,6 +2860,10 @@ class $$PlayersTableTableManager
                 Value<bool> hasPlayed = const Value.absent(),
                 Value<String?> uid = const Value.absent(),
                 Value<bool> dirty = const Value.absent(),
+                Value<String?> avatarIcon = const Value.absent(),
+                Value<String?> avatarColor = const Value.absent(),
+                Value<String?> friendAccount = const Value.absent(),
+                Value<String?> linkedTo = const Value.absent(),
               }) => PlayersCompanion(
                 id: id,
                 name: name,
@@ -2346,6 +2871,10 @@ class $$PlayersTableTableManager
                 hasPlayed: hasPlayed,
                 uid: uid,
                 dirty: dirty,
+                avatarIcon: avatarIcon,
+                avatarColor: avatarColor,
+                friendAccount: friendAccount,
+                linkedTo: linkedTo,
               ),
           createCompanionCallback:
               ({
@@ -2355,6 +2884,10 @@ class $$PlayersTableTableManager
                 Value<bool> hasPlayed = const Value.absent(),
                 Value<String?> uid = const Value.absent(),
                 Value<bool> dirty = const Value.absent(),
+                Value<String?> avatarIcon = const Value.absent(),
+                Value<String?> avatarColor = const Value.absent(),
+                Value<String?> friendAccount = const Value.absent(),
+                Value<String?> linkedTo = const Value.absent(),
               }) => PlayersCompanion.insert(
                 id: id,
                 name: name,
@@ -2362,6 +2895,10 @@ class $$PlayersTableTableManager
                 hasPlayed: hasPlayed,
                 uid: uid,
                 dirty: dirty,
+                avatarIcon: avatarIcon,
+                avatarColor: avatarColor,
+                friendAccount: friendAccount,
+                linkedTo: linkedTo,
               ),
           withReferenceMapper: (p0) => p0
               .map(

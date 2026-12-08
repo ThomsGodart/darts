@@ -146,6 +146,37 @@ void main() {
     expect(await phone.history(), hasLength(1));
   });
 
+  test('an avatar set on one device reaches the other', () async {
+    final ana = await phone.catalog.add('Ana');
+    await phone.run();
+    await tablet.run();
+
+    await tablet.catalog.setAvatar(ana, icon: 'rocket', color: 'teal');
+    await tablet.run();
+    expect(cloud.players[ana.id]!.avatarIcon, 'rocket');
+    await phone.run();
+
+    final onPhone = (await phone.catalog.active()).single;
+    expect([onPhone.avatarIcon, onPhone.avatarColor], ['rocket', 'teal']);
+
+    await tablet.catalog.setAvatar(ana);
+    await tablet.run();
+    await phone.run();
+    final reset = (await phone.catalog.active()).single;
+    expect([reset.avatarIcon, reset.avatarColor], [null, null]);
+  });
+
+  test('setting an avatar marks the player to push', () async {
+    final ana = await phone.catalog.add('Ana');
+    await phone.run();
+    Future<bool> dirty() async =>
+        (await phone.db.select(phone.db.players).getSingle()).dirty;
+    expect(await dirty(), isFalse);
+
+    await phone.catalog.setAvatar(ana, icon: 'dart', color: 'red');
+    expect(await dirty(), isTrue);
+  });
+
   test('a session deleted on one device leaves the other', () async {
     final ana = await phone.catalog.add('Ana');
     await phone.play([ana]);

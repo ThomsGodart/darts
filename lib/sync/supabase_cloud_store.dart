@@ -11,12 +11,18 @@ class SupabaseCloudStore implements CloudStore {
   /// Postgres's own: the migration is missing.
   static const _missing = {'PGRST205', 'PGRST202', '42P01', '42883'};
 
+  /// PostgREST's answer for a column it does not know: the friends
+  /// migration (avatars) is missing.
+  static const _missingColumn = 'PGRST204';
+
   /// Runs [request], a missing schema told as [CloudNotReady].
   static Future<T> _call<T>(Future<T> Function() request) async {
     try {
       return await request();
     } on PostgrestException catch (error) {
-      if (_missing.contains(error.code)) throw CloudNotReady(error);
+      if (_missing.contains(error.code) || error.code == _missingColumn) {
+        throw CloudNotReady(error);
+      }
       rethrow;
     }
   }
@@ -36,9 +42,17 @@ class SupabaseCloudStore implements CloudStore {
           'archived': p.archived,
           'has_played': p.hasPlayed,
           'deleted_at': null,
+          // Only sent once one is chosen: a server before the friends
+          // migration has no such columns and refuses the request, told
+          // as CloudNotReady.
+          if (_anyAvatar(players)) 'avatar_icon': p.avatarIcon,
+          if (_anyAvatar(players)) 'avatar_color': p.avatarColor,
         },
     ], onConflict: 'id'),
   );
+
+  static bool _anyAvatar(List<CloudPlayer> players) =>
+      players.any((p) => p.avatarIcon != null || p.avatarColor != null);
 
   @override
   Future<void> pushSessions(List<CloudSession> sessions) => _call(
@@ -87,6 +101,8 @@ class SupabaseCloudStore implements CloudStore {
             name: row['name']! as String,
             archived: row['archived']! as bool,
             hasPlayed: row['has_played']! as bool,
+            avatarIcon: row['avatar_icon'] as String?,
+            avatarColor: row['avatar_color'] as String?,
             deleted: row['deleted_at'] != null,
           ),
       ],
