@@ -130,18 +130,19 @@ class _StatsScreenState extends State<StatsScreen> {
           appBar: AppBar(
             title: Text(context.l10n.statsTitle),
             actions: [
-              if (widget.account case final account?)
-                AccountMenuButton(
-                  account: account,
-                  settings: widget.settings,
-                  catalog: widget.launcher.catalog,
-                ),
               if (games != null && games.isNotEmpty)
                 IconButton(
                   key: const Key('stats-players'),
                   tooltip: context.l10n.statsChoosePlayers,
                   icon: const Icon(Icons.group_outlined),
                   onPressed: () => _choosePlayers(_peopleOf(games)),
+                ),
+              // Always the last action (the account is at the right edge).
+              if (widget.account case final account?)
+                AccountMenuButton(
+                  account: account,
+                  settings: widget.settings,
+                  catalog: widget.launcher.catalog,
                 ),
             ],
           ),

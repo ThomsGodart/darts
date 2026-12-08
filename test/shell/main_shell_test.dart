@@ -126,6 +126,31 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('account-menu')), findsOneWidget);
       });
+
+      testWidgets('is the last action of the top bar of $tab', (tester) async {
+        final storage = await AppStorage.withTwoPlayers();
+        await playedSession(storage);
+        final rig = AccountRig(playerStorage: storage.players);
+        rig.gateway.register('ana@example.com', 'secret-123');
+        await rig.controller.signIn('ana@example.com', 'secret-123');
+        await pumpApp(tester, storage, account: rig.controller);
+
+        await tester.tap(find.descendant(of: _bar, matching: find.text(tab)));
+        await tester.pumpAndSettle();
+        final account = tester.getCenter(find.byKey(const Key('account-menu')));
+        final others = find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byWidgetPredicate(
+            (w) => w is IconButton || w is PopupMenuButton,
+          ),
+        );
+        for (final other in others.evaluate()) {
+          final center = tester.getCenter(
+            find.byElementPredicate((e) => e == other),
+          );
+          expect(center.dx, lessThanOrEqualTo(account.dx), reason: '$other');
+        }
+      });
     }
   });
 

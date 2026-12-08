@@ -186,12 +186,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
         appBar: AppBar(
           title: Text(context.l10n.historyTitle),
           actions: [
-            if (widget.account case final account? when widget.settings != null)
-              AccountMenuButton(
-                account: account,
-                settings: widget.settings!,
-                catalog: widget.launcher.catalog,
-              ),
             // Only my own sessions can be erased: a friend's is hidden.
             if (snapshot.data case final data?
                 when data.shown.any((r) => !r.fromFriend))
@@ -206,6 +200,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     child: Text(context.l10n.historyClearAll),
                   ),
                 ],
+              ),
+            // Always the last action (the account is at the right edge).
+            if (widget.account case final account? when widget.settings != null)
+              AccountMenuButton(
+                account: account,
+                settings: widget.settings!,
+                catalog: widget.launcher.catalog,
               ),
           ],
         ),
