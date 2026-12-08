@@ -69,7 +69,16 @@ class ScoreList extends StatelessWidget {
                           : textTheme.titleLarge,
                     ),
                   ),
-                  Text(line.value, style: textTheme.headlineMedium),
+                  // The score shrinks rather than push the name or overflow.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width / 2,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(line.value, style: textTheme.headlineMedium),
+                    ),
+                  ),
                 ],
               ),
             ),

@@ -16,7 +16,7 @@ class KillerBoard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(DartsSpace.lg),
       child: Column(
         key: const Key('killer-board'),

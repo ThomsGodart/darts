@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
@@ -23,6 +25,9 @@ class GameShell extends StatelessWidget {
       constraints.maxWidth > constraints.maxHeight ||
       constraints.maxWidth >= 600;
 
+  /// The height the state keeps when the input is taller than the rest.
+  static const _minState = 120.0;
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -36,10 +41,17 @@ class GameShell extends StatelessWidget {
           child: inputPane,
         );
         if (!splits(constraints)) {
+          // A pad taller than the screen leaves the state its minimum and
+          // scrolls, rather than overflow (a small phone at large text).
           return Column(
             children: [
               Expanded(child: state),
-              input,
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: max(0, constraints.maxHeight - _minState),
+                ),
+                child: SingleChildScrollView(child: input),
+              ),
             ],
           );
         }

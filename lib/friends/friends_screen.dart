@@ -499,6 +499,7 @@ class _AddFriendDialogState extends State<_AddFriendDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AlertDialog(
+      scrollable: true,
       title: Text(l10n.friendsAdd),
       content: TextField(
         key: const Key('friend-code-field'),

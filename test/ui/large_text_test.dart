@@ -25,19 +25,6 @@ void main() {
 
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'home');
-        if (game == 'Killer') {
-          // Only the setup: the Killer board itself overflows at this size
-          // with three players (ticket 23, ui-fit).
-          await tester.tap(find.text('Nouvelle session'));
-          await tester.pumpAndSettle();
-          for (final name in players) {
-            await tester.tap(find.widgetWithText(CheckboxListTile, name));
-            await tester.pump();
-          }
-          await chooseRules(tester, 'Killer');
-          expect(tester.takeException(), isNull, reason: 'setup');
-          return;
-        }
         await launchGame(tester, players, game, [], false);
         expect(tester.takeException(), isNull, reason: 'game');
       });

@@ -116,6 +116,7 @@ The current rules form of the chosen game, prefilled with the last choice, with 
 │ [ Terminer la session ]      │  TextButton
 ```
 Built as the result panel of the game screen (in place of the input pane), not as a modal sheet; same buttons, and the undo of the last entry stays under them.
+En portrait, le pavé de saisie (ou ce panneau) laisse au moins 120 de hauteur au score ; s'il est plus haut que le reste (petit écran, texte à 200 %), il défile plutôt que de déborder.
 
 ### Avatar picker (dialog, full screen under 600 wide)
 
