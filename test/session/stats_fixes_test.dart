@@ -147,5 +147,22 @@ void main() {
       expect(games, hasLength(1));
       expect(games.single.fromFriend, isTrue);
     });
+
+    test('an own session of the same shape as one shared, but with other '
+        'scores, is not taken for its copy', () {
+      Session x01(int score) => newSession()
+        ..startGame([alice, bob])
+        ..submitVisitTotal(score)
+        ..submitVisitTotal(score);
+      final games = played([
+        record(x01(60), 10, fromFriend: true),
+        record(x01(60), 10),
+        record(x01(100), 10),
+      ]);
+
+      // The friend's, and my own that is not its copy.
+      expect(games, hasLength(2));
+      expect(games.where((g) => g.fromFriend), hasLength(1));
+    });
   });
 }

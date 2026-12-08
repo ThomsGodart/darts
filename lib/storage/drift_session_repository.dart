@@ -97,8 +97,7 @@ class DriftSessionRepository implements SessionRepository {
         p.uid!: p.linkedTo!,
     };
     // One query for every journal, grouped here, rather than one per session.
-    final eventsBySession = <int, List<SessionEvent>>{};
-    final gameStartsBySession = <int, List<DateTime>>{};
+    final rowsBySession = <int, List<StoredEvent>>{};
     final rows =
         await (_db.select(_db.sessionEvents)..orderBy([
               (e) => OrderingTerm.asc(e.sessionId),
@@ -106,34 +105,49 @@ class DriftSessionRepository implements SessionRepository {
             ]))
             .get();
     for (final row in rows) {
-      final event = _decode(row);
-      (eventsBySession[row.sessionId] ??= []).add(
-        linked.isEmpty ? event : withPlayerIds(event, linked),
-      );
-      if (row.type == EventTypes.gameStarted) {
-        (gameStartsBySession[row.sessionId] ??= []).add(row.recordedAt);
-      }
+      (rowsBySession[row.sessionId] ??= []).add(row);
     }
-    return [
-      for (final session in sessions)
-        if (Session(InMemoryJournal.of(eventsBySession[session.id] ?? const []))
-                .state
-            case final state when state.game != null)
-          SessionRecord(
-            id: '${session.id}',
-            createdAt: session.createdAt,
-            state: state,
-            gameStartedAt: gameStartsBySession[session.id] ?? const [],
-            fromFriend: session.fromFriend,
-            ownerAccount: session.ownerAccount,
-            ownerName:
-                friends[session.ownerAccount] ??
-                state.players
-                    .where((p) => p.id == former[session.ownerAccount])
-                    .firstOrNull
-                    ?.name,
-          ),
-    ];
+    final records = <SessionRecord>[];
+    for (final session in sessions) {
+      final stored = rowsBySession[session.id] ?? const <StoredEvent>[];
+      final SessionState state;
+      try {
+        // An event this version does not know (a friend's newer app) costs
+        // that session, not the whole history.
+        state = Session(
+          InMemoryJournal.of([
+            for (final row in stored)
+              linked.isEmpty
+                  ? _decode(row)
+                  : withPlayerIds(_decode(row), linked),
+          ]),
+        ).state;
+      } catch (error) {
+        debugPrint('Session ${session.id} skipped: $error');
+        continue;
+      }
+      if (state.game == null) continue;
+      records.add(
+        SessionRecord(
+          id: '${session.id}',
+          createdAt: session.createdAt,
+          state: state,
+          gameStartedAt: [
+            for (final row in stored)
+              if (row.type == EventTypes.gameStarted) row.recordedAt,
+          ],
+          fromFriend: session.fromFriend,
+          ownerAccount: session.ownerAccount,
+          ownerName:
+              friends[session.ownerAccount] ??
+              state.players
+                  .where((p) => p.id == former[session.ownerAccount])
+                  .firstOrNull
+                  ?.name,
+        ),
+      );
+    }
+    return records;
   }
 
   @override

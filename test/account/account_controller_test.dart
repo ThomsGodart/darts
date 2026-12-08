@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:darts_points_counter/account/account.dart';
 import 'package:darts_points_counter/account/account_controller.dart';
 import 'package:darts_points_counter/session/session.dart';
 import 'package:darts_points_counter/sync/cloud.dart';
+import 'package:darts_points_counter/sync/in_memory_server.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -78,6 +81,47 @@ void main() {
     expect(rig.local.unsynced, isTrue);
     expect(rig.gateway.exists('ana@example.com'), isTrue);
   });
+
+  test('a sync that outlives its timeout is told as failed, and no second '
+      'one starts until it ends', () async {
+    final cloud = _SlowCloud();
+    final rig = AccountRig(
+      cloud: cloud,
+      syncTimeout: const Duration(milliseconds: 20),
+    );
+    rig.gateway.register('ana@example.com', 'secret-123');
+    await rig.controller.signIn('ana@example.com', 'secret-123');
+    await expectLater(rig.controller.sync(), throwsA(isA<TimeoutException>()));
+    expect(rig.controller.status, SyncStatus.failed);
+
+    await expectLater(rig.controller.sync(), throwsA(isA<TimeoutException>()));
+    expect(cloud.pulls, 1);
+
+    cloud.gate.complete();
+    await pumpEventQueue();
+    expect(rig.controller.status, SyncStatus.idle);
+    await rig.controller.sync();
+    expect(cloud.pulls, 2);
+  });
+
+  test(
+    'if the device cannot be emptied, the account stays signed in',
+    () async {
+      final rig = AccountRig();
+      rig.gateway.register('ana@example.com', 'secret-123');
+      await rig.controller.signIn('ana@example.com', 'secret-123');
+      await pumpEventQueue();
+
+      rig.local.clearFails = true;
+      await expectLater(rig.controller.signOut(), throwsStateError);
+      expect(rig.controller.user, isNotNull);
+
+      rig.local.clearFails = false;
+      await rig.controller.signOut();
+      expect(rig.controller.user, isNull);
+      expect(rig.local.cleared, isTrue);
+    },
+  );
 
   test('signed out, there is nothing to sync', () async {
     final rig = AccountRig();
@@ -204,21 +248,40 @@ void main() {
       },
     );
 
-    test(
-      'a refused claim does not fail the sync, and is tried again',
-      () async {
-        final rig = await signedIn();
-        await rig.controller.sync();
-        expect(rig.controller.status, SyncStatus.idle);
-        expect(rig.cloud.claimCalls, 1);
-        expect(rig.cloud.boundPlayerId, isNull);
+    test('a refused claim does not fail the sync, is told, and is not tried '
+        'again until the next sign-in', () async {
+      final rig = await signedIn();
+      expect(rig.controller.ownPlayerClaimRefused, isFalse);
+      await rig.controller.sync();
+      expect(rig.controller.status, SyncStatus.idle);
+      expect(rig.cloud.claimCalls, 1);
+      expect(rig.cloud.boundPlayerId, isNull);
+      expect(rig.controller.ownPlayerClaimRefused, isTrue);
 
-        await push(rig);
-        await rig.controller.sync();
-        expect(rig.cloud.claimCalls, 2);
-        expect(rig.cloud.boundPlayerId, rig.controller.ownPlayer!.id);
-      },
-    );
+      await push(rig);
+      await rig.controller.sync();
+      expect(rig.cloud.claimCalls, 1);
+
+      await rig.controller.signOut();
+      expect(rig.controller.ownPlayerClaimRefused, isFalse);
+    });
+
+    test('a claim that fails otherwise is tried again', () async {
+      final cloud = _FlakyClaimCloud();
+      final rig = AccountRig(cloud: cloud);
+      rig.gateway.register('ana@example.com', 'secret-123');
+      await rig.controller.signIn('ana@example.com', 'secret-123');
+      await pumpEventQueue();
+      await push(rig);
+
+      await rig.controller.sync();
+      expect(rig.controller.ownPlayerClaimRefused, isFalse);
+      expect(cloud.boundPlayerId, isNull);
+
+      cloud.fails = false;
+      await rig.controller.sync();
+      expect(cloud.boundPlayerId, rig.controller.ownPlayer!.id);
+    });
 
     test('tells each pull which player is its own', () async {
       final rig = await signedIn();
@@ -249,4 +312,28 @@ void main() {
     expect(rig.controller.status, SyncStatus.failed);
     expect(rig.controller.serverNotReady, isTrue);
   });
+}
+
+/// A server whose pull waits for [gate].
+class _SlowCloud extends InMemoryCloudStore {
+  final gate = Completer<void>();
+  int pulls = 0;
+
+  @override
+  Future<CloudChanges> changesSince(String? cursor) async {
+    pulls++;
+    await gate.future;
+    return super.changesSince(cursor);
+  }
+}
+
+/// A server whose claim fails with a network error while [fails].
+class _FlakyClaimCloud extends InMemoryCloudStore {
+  bool fails = true;
+
+  @override
+  Future<void> claimOwnPlayer(String playerId) async {
+    if (fails) throw StateError('network');
+    return super.claimOwnPlayer(playerId);
+  }
 }

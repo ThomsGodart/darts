@@ -174,70 +174,101 @@ class AppSettings extends ChangeNotifier {
   /// Reads the stored settings; until it completes, defaults apply. A
   /// store that cannot be read leaves the defaults in place.
   Future<void> load() async {
-    try {
+    // One key at a time: a value that cannot be read leaves its default and
+    // none of the others.
+    Future<void> each(String key, Future<void> Function() read) async {
+      try {
+        await read();
+      } catch (error) {
+        debugPrint('Setting $key not read: $error');
+      }
+    }
+
+    await each(_portraitLockKey, () async {
       _portraitLock = await _store.readBool(_portraitLockKey) ?? false;
+    });
+    await each(_playsOfflineKey, () async {
       _playsOffline = await _store.readBool(_playsOfflineKey) ?? false;
+    });
+    await each(_localeKey, () async {
       final stored = await _store.readString(_localeKey);
       _locale = LocaleChoice.values.firstWhere(
         (choice) => choice.name == stored,
         orElse: () => LocaleChoice.system,
       );
+    });
+    await each(_themeModeKey, () async {
       final storedTheme = await _store.readString(_themeModeKey);
       _themeMode = ThemeMode.values.firstWhere(
         (mode) => mode.name == storedTheme,
         orElse: () => ThemeMode.dark,
       );
+    });
+    await each(_x01EntryKey, () async {
       _x01Entry = _named(
         X01Entry.values,
         await _store.readString(_x01EntryKey),
         X01Entry.total,
       );
+    });
+    await each(_cricketEntryKey, () async {
       _cricketEntry = _named(
         CricketInput.values,
         await _store.readString(_cricketEntryKey),
         CricketInput.board,
       );
+    });
+    await each(_x01StartScoreKey, () async {
       final storedStart = await _store.readString(_x01StartScoreKey);
       _x01StartScore = x01StartScores.firstWhere(
         (score) => '$score' == storedStart,
         orElse: () => 501,
       );
+    });
+    await each(_x01OutRuleKey, () async {
       _x01OutRule = _named(
         x01OutRules,
         await _store.readString(_x01OutRuleKey),
         OutRule.double,
       );
+    });
+    await each(_checkoutHintsKey, () async {
       _checkoutHints = await _store.readBool(_checkoutHintsKey) ?? true;
+    });
+    await each(_hapticOnThrowKey, () async {
       _hapticOnThrow = await _store.readBool(_hapticOnThrowKey) ?? true;
+    });
+    await each(_keepScreenOnKey, () async {
       _keepScreenOn = await _store.readBool(_keepScreenOnKey) ?? true;
+    });
+    await each(_confirmGameEndKey, () async {
       _confirmGameEnd = await _store.readBool(_confirmGameEndKey) ?? true;
+    });
+    await each(_inputSideKey, () async {
       _inputSide = _named(
         InputSide.values,
         await _store.readString(_inputSideKey),
         InputSide.right,
       );
+    });
+    await each(_hiddenGamesKey, () async {
       final hiddenGames = await _store.readString(_hiddenGamesKey);
-      if (hiddenGames != null) {
-        try {
-          final hiddenKinds = {
-            for (final kind in GameKind.values)
-              if ((jsonDecode(hiddenGames) as List).contains(kind.name)) kind,
-          };
-          // Hiding every game would leave nothing to play.
-          if (hiddenKinds.length < GameKind.values.length) {
-            _hiddenGames = hiddenKinds;
-          }
-        } catch (_) {
-          // The default stays: every game shown.
-        }
+      if (hiddenGames == null) return;
+      final hiddenKinds = {
+        for (final kind in GameKind.values)
+          if ((jsonDecode(hiddenGames) as List).contains(kind.name)) kind,
+      };
+      // Hiding every game would leave nothing to play.
+      if (hiddenKinds.length < GameKind.values.length) {
+        _hiddenGames = hiddenKinds;
       }
+    });
+    await each(_statsHiddenPlayersKey, () async {
       final hidden = await _store.readString(_statsHiddenPlayersKey);
       if (hidden != null) {
         _statsHiddenPlayers = {...(jsonDecode(hidden) as List).cast<String>()};
       }
-    } catch (_) {
-      // The defaults stay.
-    }
+    });
     _loaded = true;
     notifyListeners();
   }
@@ -248,7 +279,8 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
     try {
       await _store.writeBool(_playsOfflineKey, value: value);
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Setting not stored: $error');
       // The choice still applies until the app closes.
     }
   }
@@ -260,7 +292,8 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
     try {
       await _store.writeBool(_portraitLockKey, value: value);
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Setting not stored: $error');
       // Nothing to undo: the setting still applies until the app closes.
     }
   }
@@ -271,7 +304,8 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
     try {
       await _store.writeString(_localeKey, value.name);
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Setting not stored: $error');
       // Nothing to undo: the choice still applies until the app closes.
     }
   }
@@ -282,7 +316,8 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
     try {
       await _store.writeString(_themeModeKey, value.name);
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Setting not stored: $error');
       // Nothing to undo: the choice still applies until the app closes.
     }
   }
@@ -296,7 +331,8 @@ class AppSettings extends ChangeNotifier {
         _statsHiddenPlayersKey,
         jsonEncode(ids.toList()..sort()),
       );
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Setting not stored: $error');
       // Nothing to undo: the choice still applies until the app closes.
     }
   }
@@ -308,7 +344,8 @@ class AppSettings extends ChangeNotifier {
   Future<void> _storeBool(String key, bool value) async {
     try {
       await _store.writeBool(key, value: value);
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Setting not stored: $error');
       // Nothing to undo: the choice still applies until the app closes.
     }
   }
@@ -316,7 +353,8 @@ class AppSettings extends ChangeNotifier {
   Future<void> _storeString(String key, String value) async {
     try {
       await _store.writeString(key, value);
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Setting not stored: $error');
       // Nothing to undo: the choice still applies until the app closes.
     }
   }

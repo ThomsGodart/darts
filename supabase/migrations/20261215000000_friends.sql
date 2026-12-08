@@ -44,13 +44,29 @@ alter table public.players add primary key (owner_id, id);
 -- cannot be trusted to decide who reads what. This row can: it is written
 -- once, by claim_own_player(), for a player row the caller owns, and a
 -- player id is bound to one account at most.
+-- The player foreign key does not cascade: the bound row cannot be
+-- hard-deleted (clients only set deleted_at), so a profile cannot be
+-- dropped and a second id claimed. Deleting the auth user still removes
+-- both, the profile and the players, by their auth.users cascades.
 create table public.profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
   player_id uuid not null unique,
   created_at timestamptz not null default now(),
   foreign key (user_id, player_id)
-    references public.players (owner_id, id) on delete cascade
+    references public.players (owner_id, id)
 );
+
+-- Accounts made before this migration are bound now, before anyone can
+-- hold their id (no friend exists yet): the player the account's
+-- metadata names, when the account owns that row. Until this migration a
+-- player id was the key of the whole table, so no other account holds it.
+insert into public.profiles (user_id, player_id)
+select u.id, p.id
+from auth.users u
+join public.players p
+  on p.owner_id = u.id
+  and p.id::text = lower(u.raw_user_meta_data ->> 'player_id')
+  and p.deleted_at is null;
 
 -- 3. Friends ----------------------------------------------------------------
 
@@ -83,7 +99,8 @@ create table public.friendships (
 );
 create index friendships_high on public.friendships (user_high);
 
--- Wrong codes entered, to slow down guessing.
+-- Wrong codes entered, and requests sent, to slow down guessing and
+-- re-sending a refused request.
 create table public.friend_code_attempts (
   user_id uuid not null references auth.users (id) on delete cascade,
   at timestamptz not null default now()
@@ -100,8 +117,16 @@ create index friend_code_attempts_user_at
 -- (owner_id = auth.uid() is never true for null): read-only for everyone.
 alter table public.sessions alter column owner_id drop not null;
 alter table public.sessions drop constraint sessions_owner_id_fkey;
+-- Added not valid, validated by the migration's last statement. Inside
+-- db push's single transaction the drop's lock lasts to the end anyway;
+-- this only moves the scan of existing rows last.
 alter table public.sessions add constraint sessions_owner_id_fkey
-  foreign key (owner_id) references auth.users (id) on delete set null;
+  foreign key (owner_id) references auth.users (id) on delete set null
+  not valid;
+
+-- The pull reads "changed since" over the owner's and the shared
+-- sessions; the owner index cannot serve the second half.
+create index sessions_updated on public.sessions (updated_at);
 
 -- touch_row kept the owner on every update, which would undo the
 -- foreign key's "set null" and make deleting the user fail. It now keeps
@@ -132,20 +157,22 @@ create table public.session_shares (
   created_at timestamptz not null default now(),
   primary key (session_id, user_id)
 );
-create index session_shares_user on public.session_shares (user_id);
+create index session_shares_user
+  on public.session_shares (user_id, session_id);
 
 -- The people named in a journal: each game_started's players, a team's
 -- members instead of the team, and only ids that are UUIDs (virtual
--- opponents are `bot:<avg>`, teams `team:<id>+<id>`).
+-- opponents are `bot:<avg>`, teams `team:<id>+<id>`). The jsonpath is
+-- lax: a malformed event names nobody instead of raising, which would
+-- refuse every later write of the session.
 create function public.session_player_ids(events jsonb) returns setof uuid
 language sql
 immutable
 set search_path = ''
 as $$
   select distinct (m.person ->> 'id')::uuid
-  from jsonb_array_elements(events) as e(event)
-  cross join lateral jsonb_array_elements(
-    e.event -> 'payload' -> 'players') as p(player)
+  from jsonb_path_query(events,
+    'lax $[*] ? (@.type == "game_started").payload.players[*]') as p(player)
   cross join lateral jsonb_array_elements(
     case
       when jsonb_typeof(p.player -> 'members') = 'array'
@@ -153,8 +180,7 @@ as $$
       then p.player -> 'members'
       else jsonb_build_array(p.player)
     end) as m(person)
-  where e.event ->> 'type' = 'game_started'
-    and m.person ->> 'id'
+  where m.person ->> 'id'
       ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
 $$;
 
@@ -163,24 +189,32 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  ids uuid[];
 begin
   -- A deleted session keeps its shares: friends pull the tombstone.
   if new.deleted_at is not null then
     return null;
   end if;
+  -- A re-push of the same journal changes nobody's shares. So a session
+  -- saved before a friendship or a claim is shared at its next change.
+  if tg_op = 'UPDATE' and new.events is not distinct from old.events
+     and new.deleted_at is not distinct from old.deleted_at then
+    return null;
+  end if;
+  ids := array(select public.session_player_ids(new.events));
   -- A correction that took someone out of every game takes the session
   -- from them.
   delete from public.session_shares s
   where s.session_id = new.id
     and not exists (
       select 1 from public.profiles pr
-      where pr.user_id = s.user_id
-        and pr.player_id in (select public.session_player_ids(new.events)));
+      where pr.user_id = s.user_id and pr.player_id = any (ids));
   -- Friends now in the journal get it.
   insert into public.session_shares (session_id, user_id)
   select new.id, pr.user_id
   from public.profiles pr
-  where pr.player_id in (select public.session_player_ids(new.events))
+  where pr.player_id = any (ids)
     and pr.user_id <> new.owner_id
     and exists (
       select 1 from public.friendships f
@@ -239,10 +273,9 @@ create policy "session_shares: friend hides own" on public.session_shares
 -- stands; this one adds the friends a session is shared with. Read only.
 create policy "sessions: friend reads shared" on public.sessions
   for select to authenticated
-  using (exists (
-    select 1 from public.session_shares s
-    where s.session_id = sessions.id
-      and s.user_id = (select auth.uid())));
+  using (id in (
+    select s.session_id from public.session_shares s
+    where s.user_id = (select auth.uid())));
 
 -- Supabase grants new tables to anon and authenticated by default: take
 -- it back, then grant only what the policies above filter.
@@ -277,6 +310,9 @@ $$;
 -- Binds the caller's own player, once. The player row must be the
 -- caller's and not deleted; a player id already bound to any account is
 -- refused (unique), so nobody can claim a friend's id seen in a journal.
+-- An id another account holds a row of (deleted or not) is refused too:
+-- it is someone in that account's games, maybe a local player of it,
+-- and claiming it would share that account's sessions with the caller.
 create function public.claim_own_player(p_player uuid) returns void
 language plpgsql
 security definer
@@ -294,6 +330,10 @@ begin
       return;
     end if;
     raise exception 'own player already bound' using errcode = 'P0001';
+  end if;
+  if exists (select 1 from public.players
+             where id = p_player and owner_id <> me) then
+    raise exception 'not your player' using errcode = 'P0001';
   end if;
   if not exists (select 1 from public.players
                  where owner_id = me and id = p_player
@@ -419,6 +459,9 @@ begin
   insert into public.friend_requests (from_user, to_user)
   values (me, target)
   on conflict do nothing;
+  -- Counted like a wrong code: a refused request cannot be re-sent more
+  -- than the hourly limit allows.
+  insert into public.friend_code_attempts (user_id) values (me);
   return 'sent';
 end;
 $$;
@@ -503,9 +546,11 @@ as $$
 $$;
 
 -- Replaces the accounts migration's version. Before the user goes, their
--- sessions that no friend reads, and their tombstones, are deleted; the
--- ones shared with friends stay, ownerless (owner_id set null by the
--- foreign key), still readable through their session_shares. Players,
+-- sessions that no friend reads are deleted; the ones shared with
+-- friends stay, ownerless (owner_id set null by the foreign key), still
+-- readable through their session_shares. A shared tombstone stays too,
+-- so that friends pull the deletion; drop_orphan_session() removes it
+-- with its last share. Players,
 -- profile, code, requests, friendships and the user's own shares go by
 -- cascade.
 create or replace function public.delete_my_account() returns void
@@ -521,9 +566,8 @@ begin
   end if;
   delete from public.sessions s
   where s.owner_id = me
-    and (s.deleted_at is not null
-         or not exists (
-           select 1 from public.session_shares x where x.session_id = s.id));
+    and not exists (
+      select 1 from public.session_shares x where x.session_id = s.id);
   delete from auth.users where id = me;
 end;
 $$;
@@ -556,3 +600,6 @@ grant execute on function
   public.remove_friend(uuid),
   public.my_friends()
   to authenticated;
+
+-- Last: checks the rows already there against the new foreign key.
+alter table public.sessions validate constraint sessions_owner_id_fkey;

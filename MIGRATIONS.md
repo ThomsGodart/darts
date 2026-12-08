@@ -51,17 +51,31 @@ La version 7 est faite (voir le tableau plus haut). Variante à considérer (hor
 
 ### Supabase : `20261215000000_friends.sql` (seconde migration, décidé le 2026-12-08)
 
-Partie du brouillon `.scratch/v1.6-comptes-amis/draft-supabase-friends.sql`, relue ligne à ligne ; seul changement : `claim_own_player` répond « not your player » aussi pour un id déjà lié à un autre compte (la violation d'unicité ne fuit plus). Rejouée avec les deux migrations dans PGlite (`.scratch/v1.6-comptes-amis/friends-sql-check.mjs`). Contenu :
+Partie du brouillon `.scratch/v1.6-comptes-amis/draft-supabase-friends.sql`, relue ligne à ligne ; seul changement : `claim_own_player` répond « not your player » aussi pour un id déjà lié à un autre compte (la violation d'unicité ne fuit plus). Puis corrigée après la revue de sécurité et de base du 2026-12-08 (liste plus bas). Rejouée avec les deux migrations dans PGlite (`.scratch/v1.6-comptes-amis/friends-sql-check.mjs`, 128/128). Contenu :
 
 1. `players` : colonnes `avatar_icon`, `avatar_color`, `linked_to` ; clé primaire `id` remplacée par `(owner_id, id)`.
-2. `sessions` : `owner_id` nullable, clé étrangère `on delete set null` ; `touch_row()` remplacée (ne remet plus un propriétaire vidé) ; `delete_my_account()` remplacée (supprime d'abord les sessions que personne d'autre ne lit et les pierres tombales).
-3. Tables `profiles`, `friend_codes`, `friend_requests`, `friendships`, `friend_code_attempts`, `session_shares`, avec RLS.
-4. Fonction `session_player_ids`, trigger `share_session` sur `sessions`, trigger `drop_orphan_session` sur `session_shares`.
+2. `sessions` : `owner_id` nullable, clé étrangère `on delete set null` (ajoutée `not valid`, validée par la dernière instruction) ; index `sessions_updated (updated_at)` ; `touch_row()` remplacée (ne remet plus un propriétaire vidé) ; `delete_my_account()` remplacée (supprime d'abord les sessions que personne d'autre ne lit ; une tombe partagée reste pour les amis).
+3. Tables `profiles` (clé étrangère vers `players` sans cascade ; remplie pour les comptes existants à partir de leur métadonnée `player_id`), `friend_codes`, `friend_requests`, `friendships`, `friend_code_attempts`, `session_shares` (index `(user_id, session_id)`), avec RLS.
+4. Fonction `session_player_ids` (jsonpath `lax`), trigger `share_session` sur `sessions` (rien à faire quand `events` et `deleted_at` n'ont pas changé), trigger `drop_orphan_session` sur `session_shares`.
 5. Politique de lecture des sessions partagées ; droits (voir [RLS-POLICIES.md](RLS-POLICIES.md)).
 6. Fonctions de l'API des amis (code d'ami permanent, sans expiration).
 
 Ordre de déploiement : la migration des comptes est appliquée, mais aucune version avec comptes n'est publiée. Changer la clé de `players` ne casse donc aucun client publié. Une version avec comptes sortie avant la 1.6 verrait son `upsert` `onConflict: 'id'` échouer après cette migration (plus de contrainte unique sur `id` seul) : publier la 1.6 avec la migration, ou garder un index unique temporaire. Le client 1.6 envoie `owner_id` et utilise `onConflict: 'owner_id,id'` pour **tous** ses envois de joueurs : tant que cette migration n'est pas appliquée, le serveur répond `42P10` (aucune contrainte unique ne correspond), que l'appli montre comme « serveur pas prêt » (`CloudNotReady`), comme `PGRST204` (colonne d'avatar inconnue) et `PGRST202` (fonction `claim_own_player` inconnue ; ce dernier n'échoue jamais la synchro : le lien du joueur propre est retenté à la suivante). Appliquer la migration **avant** de lancer ou publier le client 1.6 contre ce projet.
 
-Retour arrière : la migration n'efface rien d'existant. Pour l'annuler avant toute donnée d'ami : supprimer les tables nouvelles, le trigger et les fonctions, rétablir la clé `id` (possible tant qu'aucun id n'existe chez deux comptes).
+Corrections de la revue du 2026-12-08 (avant toute application) :
 
-Si des sessions sans propriétaire existent déjà, `owner_id` ne peut plus redevenir `not null` : les supprimer d'abord (décision du propriétaire), ou garder la colonne nullable.
+- M1 : la clé étrangère `profiles → players` ne cascade plus (un compte ne peut plus supprimer sa ligne liée pour perdre son profil et lier un autre id) ; `claim_own_player` refuse un id dont un autre compte tient une ligne `players`.
+- L1 : les comptes existants sont liés par la migration au joueur de leur métadonnée (personne d'autre ne tient encore leur id).
+- L2 : `request_friend` compte aussi les demandes envoyées dans la limite de 10 par heure.
+- Base : index `sessions_updated` et `session_shares (user_id, session_id)`, politique « friend reads shared » non corrélée, jsonpath `lax` dans `session_player_ids`, trigger qui calcule les ids une fois et ne fait rien sur un journal inchangé, clé étrangère `not valid` puis validée, tombes partagées gardées à la suppression du compte.
+
+La migration s'applique **entière** : `supabase db push` l'exécute dans une seule transaction. Ne jamais la coller par morceaux dans l'éditeur SQL : un morceau appliqué seul laisse un état que ni la migration ni le retour arrière n'attendent.
+
+### Retour arrière
+
+Script : `supabase/rollback/20261215000000_friends_down.sql` (hors de `supabase/migrations/` : `db push` ne doit jamais le lancer). Rejoué dans PGlite par `friends-sql-check.mjs` (descente, puis remontée).
+
+- **Valable seulement avant toute donnée d'ami.** Il supprime les tables d'amis et les colonnes d'avatar avec leur contenu. Il échoue, sans rien changer, dès qu'une session n'a plus de propriétaire ou que deux comptes tiennent un joueur du même id : à ce stade, corriger par une nouvelle migration, pas revenir en arrière.
+- L'appliquer **entier**, en une fois (il ouvre et valide sa propre transaction) : collé en entier dans l'éditeur SQL, ou `psql -f`. Jamais par morceaux.
+- Ensuite : `npx --yes supabase@latest migration repair --status reverted 20261215000000 --linked`, pour que la migration redevienne « à appliquer ».
+- Le client 1.6 ne marche plus contre le projet après le retour arrière (« serveur pas prêt »).

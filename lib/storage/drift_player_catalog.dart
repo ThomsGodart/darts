@@ -26,9 +26,14 @@ class DriftPlayerCatalog implements PlayerCatalog {
       ),
   ];
 
-  /// The row of [player]; only players of this catalog have one.
-  UpdateStatement<$PlayersTable, StoredPlayer> _update(Player player) =>
-      _db.update(_db.players)..where((p) => p.uid.equals(player.id));
+  /// Writes [row] to the row of [player]; only players of this catalog have
+  /// one, and a missing one is an error, not a change that went nowhere.
+  Future<void> _update(Player player, PlayersCompanion row) async {
+    final changed = await (_db.update(
+      _db.players,
+    )..where((p) => p.uid.equals(player.id))).write(row);
+    if (changed == 0) throw StateError('no player ${player.id} in the catalog');
+  }
 
   @override
   Future<List<Player>> active() async =>
@@ -61,7 +66,8 @@ class DriftPlayerCatalog implements PlayerCatalog {
     final checked = checkedPlayerName(await _entries(), name, renaming: player);
     await _update(
       player,
-    ).write(PlayersCompanion(name: Value(checked), dirty: const Value(true)));
+      PlayersCompanion(name: Value(checked), dirty: const Value(true)),
+    );
   });
 
   @override
@@ -71,7 +77,8 @@ class DriftPlayerCatalog implements PlayerCatalog {
     )..where((p) => p.uid.equals(player.id))).getSingleOrNull();
     if (row == null) return;
     if (row.hasPlayed) {
-      await _update(player).write(
+      await _update(
+        player,
         const PlayersCompanion(archived: Value(true), dirty: Value(true)),
       );
     } else {
@@ -88,11 +95,20 @@ class DriftPlayerCatalog implements PlayerCatalog {
   Future<void> restore(Player player) => _db.transaction(() async {
     final entries = await _entries();
     final entry = entries.where((e) => e.player.id == player.id).firstOrNull;
-    if (entry == null || !entry.archived) return;
+    if (entry == null) {
+      throw StateError('no player ${player.id} in the catalog');
+    }
+    if (!entry.archived) return;
     checkedPlayerName(entries, entry.player.name);
+    // Back among the players, no longer shown under a friend.
     await _update(
       player,
-    ).write(const PlayersCompanion(archived: Value(false), dirty: Value(true)));
+      const PlayersCompanion(
+        archived: Value(false),
+        linkedTo: Value(null),
+        dirty: Value(true),
+      ),
+    );
   });
 
   @override
@@ -106,7 +122,8 @@ class DriftPlayerCatalog implements PlayerCatalog {
         rows[friend.id]?.friendAccount == null) {
       throw ArgumentError.value(player.id, 'player', 'cannot be linked');
     }
-    await _update(player).write(
+    await _update(
+      player,
       PlayersCompanion(
         archived: const Value(true),
         linkedTo: Value(friend.id),
@@ -118,7 +135,8 @@ class DriftPlayerCatalog implements PlayerCatalog {
   @override
   Future<void> setAvatar(Player player, {String? icon, String? color}) async {
     checkAvatarIds(icon, color);
-    await _update(player).write(
+    await _update(
+      player,
       PlayersCompanion(
         avatarIcon: Value(icon),
         avatarColor: Value(color),

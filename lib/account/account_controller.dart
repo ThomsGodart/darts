@@ -27,6 +27,7 @@ class AccountController extends ChangeNotifier {
     this._sync, {
     this._players,
     this.friends,
+    this.syncTimeout = const Duration(seconds: 30),
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now {
     _user = _gateway.user;
@@ -45,8 +46,9 @@ class AccountController extends ChangeNotifier {
   final FriendsGateway? friends;
 
   /// How long a sync may take before it counts as failed: a request
-  /// that never answers must not keep the account screen waiting.
-  static const syncTimeout = Duration(seconds: 30);
+  /// that never answers must not keep the account screen waiting. The run
+  /// itself is not cut: no other starts until it ends.
+  final Duration syncTimeout;
   late final StreamSubscription<AccountUser?> _subscription;
   late final AppLifecycleListener _lifecycle;
   AccountUser? _user;
@@ -76,6 +78,13 @@ class AccountController extends ChangeNotifier {
   /// the claim is made once.
   String? _claimedPlayerId;
 
+  bool _claimRefused = false;
+
+  /// Whether the server refused to bind the own player to this account
+  /// (it is bound to another, or not this account's): permanent, so not
+  /// asked again until the next sign-in.
+  bool get ownPlayerClaimRefused => _claimRefused;
+
   /// The player who is the person signed in: listed first and picked by
   /// default. Null when signed out, and until this device has it.
   Player? get ownPlayer => _ownPlayer;
@@ -94,6 +103,7 @@ class AccountController extends ChangeNotifier {
     if (user == null) {
       _ownPlayer = null;
       _claimedPlayerId = null;
+      _claimRefused = false;
     }
     notifyListeners();
     // The first sync of a device uploads what it played without account.
@@ -110,7 +120,16 @@ class AccountController extends ChangeNotifier {
   Future<void> sync() {
     final user = _user;
     if (user == null) return Future.value();
-    return _running ??= _runSync(user.id).whenComplete(() => _running = null);
+    final running = _running ??= _runSync(user.id)
+        .whenComplete(() => _running = null);
+    return running.timeout(
+      syncTimeout,
+      onTimeout: () {
+        status = SyncStatus.failed;
+        notifyListeners();
+        throw TimeoutException('Sync took too long', syncTimeout);
+      },
+    );
   }
 
   Future<void> _runSync(String accountId) async {
@@ -118,9 +137,7 @@ class AccountController extends ChangeNotifier {
     notifyListeners();
     var reached = false;
     try {
-      await _sync
-          .run(accountId, ownPlayerId: _user?.playerId)
-          .timeout(syncTimeout);
+      await _sync.run(accountId, ownPlayerId: _user?.playerId);
       reached = true;
       status = SyncStatus.idle;
       serverNotReady = false;
@@ -152,7 +169,7 @@ class AccountController extends ChangeNotifier {
         final found = active.where((p) => p.id == id).firstOrNull;
         if (found != null || !reached) {
           _ownPlayer = found;
-          if (found != null && reached) await _claimOwnPlayer(user, found);
+          if (found != null && reached) await _claimOwnPlayer(found);
           return;
         }
       }
@@ -175,13 +192,16 @@ class AccountController extends ChangeNotifier {
 
   /// Binds [own] as the account's own player on the server (docs/adr/
   /// 0012), once. Its row went up with this sync's push, unless the player
-  /// is new; a refusal, or a server without the function, is tried again
-  /// at the next sync.
-  Future<void> _claimOwnPlayer(AccountUser user, Player own) async {
-    if (_claimedPlayerId == own.id) return;
+  /// is new; a server without the function is tried again at the next
+  /// sync, a refusal is permanent ([ownPlayerClaimRefused]).
+  Future<void> _claimOwnPlayer(Player own) async {
+    if (_claimedPlayerId == own.id || _claimRefused) return;
     try {
       await _sync.claimOwnPlayer(own.id);
       _claimedPlayerId = own.id;
+    } on CloudRefused catch (error) {
+      debugPrint('Own player refused: $error');
+      _claimRefused = true;
     } catch (error) {
       debugPrint('Own player not claimed: $error');
     }
@@ -247,9 +267,11 @@ class AccountController extends ChangeNotifier {
     }
     _leaving = true;
     try {
-      await _running?.catchError((Object _) {});
-      await _gateway.signOut();
+      await _settled();
+      // The device first: a failure leaves the account signed in, and the
+      // next account never receives this one's data.
       await _sync.clear();
+      await _gateway.signOut();
       status = SyncStatus.idle;
       lastSynced = null;
     } finally {
@@ -258,12 +280,21 @@ class AccountController extends ChangeNotifier {
     }
   }
 
+  /// Waits for the running sync to end, as long as a sync may take.
+  Future<void> _settled() async {
+    try {
+      await _running?.timeout(syncTimeout);
+    } catch (_) {
+      // Failed or still going: the caller leaves anyway.
+    }
+  }
+
   /// Deletes the account and its rows on the server; the device keeps its
   /// copy, as if it had never been signed in.
   Future<void> deleteAccount() async {
     _leaving = true;
     try {
-      await _running?.catchError((Object _) {});
+      await _settled();
       // First, so that a crash in between never leaves the sessions
       // counted as an account's: the next account would receive them. If
       // the deletion then fails, the next sync takes them back.

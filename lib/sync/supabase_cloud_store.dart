@@ -38,27 +38,35 @@ class SupabaseCloudStore implements CloudStore {
 
   @override
   Future<void> pushPlayers(List<CloudPlayer> players) => _call(
-    () => _client.from('players').upsert([
-      for (final p in players)
-        {
-          'id': p.id,
-          'owner_id': ?_client.auth.currentUser?.id,
-          'name': p.name,
-          'archived': p.archived,
-          'has_played': p.hasPlayed,
-          'deleted_at': null,
-          // Only sent once one is chosen: a server before the friends
-          // migration has no such columns and refuses the request, told
-          // as CloudNotReady.
-          if (_anyAvatar(players)) 'avatar_icon': p.avatarIcon,
-          if (_anyAvatar(players)) 'avatar_color': p.avatarColor,
-          if (players.any((p) => p.linkedTo != null)) 'linked_to': p.linkedTo,
-        },
-    ], onConflict: 'owner_id,id'),
+    () => _client
+        .from('players')
+        .upsert(
+          playerRows(players, _client.auth.currentUser?.id),
+          onConflict: 'owner_id,id',
+        ),
   );
 
-  static bool _anyAvatar(List<CloudPlayer> players) =>
-      players.any((p) => p.avatarIcon != null || p.avatarColor != null);
+  /// The rows of [players] to upsert. Every row carries the avatar and link
+  /// columns, null when cleared: a key left out would keep the old value on
+  /// the server, and the next pull would bring it back. A server before the
+  /// friends migration refuses them, told as CloudNotReady.
+  static List<Map<String, Object?>> playerRows(
+    List<CloudPlayer> players,
+    String? ownerId,
+  ) => [
+    for (final p in players)
+      {
+        'id': p.id,
+        'owner_id': ?ownerId,
+        'name': p.name,
+        'archived': p.archived,
+        'has_played': p.hasPlayed,
+        'deleted_at': null,
+        'avatar_icon': p.avatarIcon,
+        'avatar_color': p.avatarColor,
+        'linked_to': p.linkedTo,
+      },
+  ];
 
   @override
   Future<void> pushSessions(List<CloudSession> sessions) => _call(
@@ -133,12 +141,22 @@ class SupabaseCloudStore implements CloudStore {
   }
 
   @override
-  Future<void> setHidden(String sessionId, bool hidden) => _call(
-    () => _client
-        .from('session_shares')
-        .update({'hidden': hidden})
-        .eq('session_id', sessionId),
-  );
+  Future<void> setHidden(String sessionId, bool hidden) async {
+    final taken = await _call(
+      () => _client
+          .from('session_shares')
+          .update({'hidden': hidden})
+          .eq('session_id', sessionId)
+          .select(),
+    );
+    checkHiddenTaken(taken);
+  }
+
+  /// Row-level security answers an update of rows it hides with success and
+  /// no row: that is a refusal.
+  static void checkHiddenTaken(List<Object?> taken) {
+    if (taken.isEmpty) throw const CloudRefused('no such share');
+  }
 
   static String _now() => DateTime.now().toUtc().toIso8601String();
 

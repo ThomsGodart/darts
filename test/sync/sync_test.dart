@@ -309,6 +309,26 @@ void main() {
     expect(resumed!.state.game, isNotNull);
   });
 
+  test('a failed push does not mark the session as the account\'s, and a '
+      'good one does', () async {
+    final device = Device(cloud);
+    addTearDown(device.db.close);
+    await device.run();
+    final ana = await device.catalog.add('Ana');
+    await device.play([ana]);
+    Future<StoredSession> row() =>
+        device.db.select(device.db.sessions).getSingle();
+
+    cloud.offline = true;
+    await expectLater(device.run(), throwsStateError);
+    expect((await row()).inAccount, isFalse);
+    expect((await row()).dirty, isTrue);
+
+    cloud.offline = false;
+    await device.run();
+    expect((await row()).inAccount, isTrue);
+  });
+
   test('signing out empties the device of the account\'s games', () async {
     final ana = await phone.catalog.add('Ana');
     await phone.play([ana]);

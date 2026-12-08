@@ -45,8 +45,20 @@ List<PlayedGame> playedGames(Iterable<SessionRecord> records) => [
 String _signature(SessionRecord record) => [
   for (final game in record.state.games)
     '${game.config.kind.name}/${game.players.length}/${game.visitsPlayed}/'
-        '${game.isFinished}',
+        '${game.isFinished}/'
+        '${[for (final side in game.players) _score(game, side)].join(',')}',
 ].join(';');
+
+/// What [side] holds in [game], for telling two games of one shape apart:
+/// the final score where the game has one, else the X01 remainder; null
+/// for the games that have neither (a weaker signature, ADR 0012).
+int? _score(Game game, Player side) =>
+    _finalScore(game, side) ??
+    switch (game) {
+      X01Game(:final scores) =>
+        scores.firstWhere((s) => s.player.id == side.id).remaining,
+      _ => null,
+    };
 
 /// [records] without the copy kept of a shared game when the friend's own
 /// session of it is there too: both hold the same darts, which would count

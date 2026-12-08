@@ -15,6 +15,9 @@ class FakeSyncLocal implements SyncLocal {
   bool cleared = false;
   bool unsynced = false;
 
+  /// Makes [clear] fail.
+  bool clearFails = false;
+
   @override
   Future<LocalChanges> takeChanges(String accountId) async =>
       const LocalChanges();
@@ -53,7 +56,10 @@ class FakeSyncLocal implements SyncLocal {
   Future<void> writeCursor(String accountId, String cursor) async {}
 
   @override
-  Future<void> clear() async => cleared = true;
+  Future<void> clear() async {
+    if (clearFails) throw StateError('disk full');
+    cleared = true;
+  }
 
   @override
   Future<void> markAllUnsynced() async => unsynced = true;
@@ -67,23 +73,27 @@ class AccountRig {
     bool confirmsEmail = false,
     bool offersGoogle = true,
     InMemoryPlayerStorage? playerStorage,
-  }) : gateway = InMemoryAccountGateway(
+    InMemoryCloudStore? cloud,
+    Duration? syncTimeout,
+  }) : cloud = cloud ?? InMemoryCloudStore(),
+       gateway = InMemoryAccountGateway(
          confirmsEmail: confirmsEmail,
          offersGoogle: offersGoogle,
        ),
        players = InMemoryPlayerCatalog(playerStorage) {
     controller = AccountController(
       gateway,
-      SyncEngine(local, cloud),
+      SyncEngine(local, this.cloud),
       players: players,
-      friends: InMemoryFriendsGateway(cloud),
+      friends: InMemoryFriendsGateway(this.cloud),
       now: () => DateTime(2026, 12, 7, 18, 5),
+      syncTimeout: syncTimeout ?? const Duration(seconds: 30),
     );
   }
 
   final InMemoryAccountGateway gateway;
   final InMemoryPlayerCatalog players;
   final local = FakeSyncLocal();
-  final cloud = InMemoryCloudStore();
+  final InMemoryCloudStore cloud;
   late final AccountController controller;
 }

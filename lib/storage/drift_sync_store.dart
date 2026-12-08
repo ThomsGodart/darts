@@ -70,11 +70,9 @@ class DriftSyncStore implements SyncLocal {
     await _db
         .update(_db.players)
         .write(const PlayersCompanion(dirty: Value(false)));
-    await (_db.update(
-      _db.sessions,
-    )..where((s) => s.id.isIn([for (final s in sessions) s.id]))).write(
-      const SessionsCompanion(dirty: Value(false), inAccount: Value(true)),
-    );
+    await (_db.update(_db.sessions)
+          ..where((s) => s.id.isIn([for (final s in sessions) s.id])))
+        .write(const SessionsCompanion(dirty: Value(false)));
     await (_db.update(_db.sessions)
           ..where((s) => s.id.isIn([for (final s in hidden) s.id])))
         .write(const SessionsCompanion(dirty: Value(false)));
@@ -103,28 +101,38 @@ class DriftSyncStore implements SyncLocal {
   });
 
   @override
-  Future<void> restoreChanges(LocalChanges changes) async {
-    await (_db.update(_db.players)
-          ..where((p) => p.uid.isIn([for (final p in changes.players) p.id])))
-        .write(const PlayersCompanion(dirty: Value(true)));
-    await (_db.update(_db.sessions)..where(
-          (s) => s.uid.isIn([
-            for (final s in changes.sessions) s.id,
-            for (final s in changes.hidden) s.sessionId,
-          ]),
-        ))
-        .write(const SessionsCompanion(dirty: Value(true)));
-  }
-
-  @override
-  Future<void> forgetDeletions(LocalChanges changes) =>
-      (_db.delete(_db.syncDeletions)..where(
-            (d) => d.uid.isIn([
-              ...changes.deletedPlayers,
-              ...changes.deletedSessions,
+  Future<void> restoreChanges(LocalChanges changes) => _db.transaction(
+    () async {
+      await (_db.update(_db.players)
+            ..where((p) => p.uid.isIn([for (final p in changes.players) p.id])))
+          .write(const PlayersCompanion(dirty: Value(true)));
+      await (_db.update(_db.sessions)..where(
+            (s) => s.uid.isIn([
+              for (final s in changes.sessions) s.id,
+              for (final s in changes.hidden) s.sessionId,
             ]),
           ))
-          .go();
+          .write(const SessionsCompanion(dirty: Value(true)));
+    },
+  );
+
+  // The pushed sessions only count as the account's once it has them: a
+  // push that failed leaves them as they were.
+  @override
+  Future<void> forgetDeletions(LocalChanges changes) =>
+      _db.transaction(() async {
+        await (_db.update(_db.sessions)..where(
+              (s) => s.uid.isIn([for (final s in changes.sessions) s.id]),
+            ))
+            .write(const SessionsCompanion(inAccount: Value(true)));
+        await (_db.delete(_db.syncDeletions)..where(
+              (d) => d.uid.isIn([
+                ...changes.deletedPlayers,
+                ...changes.deletedSessions,
+              ]),
+            ))
+            .go();
+      });
 
   @override
   Future<void> applyFriends(List<CloudFriend> friends) =>

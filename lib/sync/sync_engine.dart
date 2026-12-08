@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show debugPrint;
+
 import 'cloud.dart';
 
 /// What this device changed since its last push.
@@ -31,7 +33,8 @@ abstract interface class SyncLocal {
   /// Marks [changes] as not pushed again, after a push failed.
   Future<void> restoreChanges(LocalChanges changes);
 
-  /// Forgets the deletions of [changes]: the account was told.
+  /// Forgets the deletions of [changes] and counts their sessions as the
+  /// account's: the account was told.
   Future<void> forgetDeletions(LocalChanges changes);
 
   /// Takes the account's friends: each one's own player is a catalog
@@ -122,10 +125,20 @@ class SyncEngine {
         await _cloud.deleteSessions(changes.deletedSessions);
       }
       for (final share in changes.hidden) {
-        await _cloud.setHidden(share.sessionId, share.hidden);
+        try {
+          await _cloud.setHidden(share.sessionId, share.hidden);
+        } on CloudRefused {
+          // No longer shared with this account: trying again would fail
+          // for good, and the pull below drops or reads the session.
+        }
       }
     } catch (_) {
-      await _local.restoreChanges(changes);
+      // Whatever the restore does, the push's own error is the one told.
+      try {
+        await _local.restoreChanges(changes);
+      } catch (error) {
+        debugPrint('Changes not restored: $error');
+      }
       rethrow;
     }
     await _local.forgetDeletions(changes);

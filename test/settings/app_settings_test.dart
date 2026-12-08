@@ -22,6 +22,19 @@ class _BrokenStore implements SettingsStore {
       throw StateError('no disk');
 }
 
+/// A store that cannot read one key.
+class _FlakyStore extends InMemorySettingsStore {
+  _FlakyStore(this.broken);
+
+  final String broken;
+
+  void seed(String key, String value) => writeString(key, value);
+
+  @override
+  Future<String?> readString(String key) =>
+      key == broken ? throw StateError('bad sector') : super.readString(key);
+}
+
 void main() {
   test('the game screen follows the phone until asked otherwise', () async {
     final settings = AppSettings(InMemorySettingsStore());
@@ -52,6 +65,19 @@ void main() {
     await settings.setPortraitLock(true);
     expect(settings.portraitLock, isTrue);
   });
+
+  test(
+    'a setting that cannot be read leaves the ones after it alone',
+    () async {
+      final store = _FlakyStore('locale')
+        ..seed('inputSide', 'left')
+        ..seed('statsHiddenPlayers', '{not a list');
+      final settings = AppSettings(store);
+      await settings.load();
+      expect(settings.inputSide, InputSide.left);
+      expect(settings.statsHiddenPlayers, isEmpty);
+    },
+  );
 
   test('the device database keeps settings across launches', () async {
     final database = AppDatabase(NativeDatabase.memory());
