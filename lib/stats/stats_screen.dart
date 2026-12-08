@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../account/account_controller.dart';
+import '../account/account_menu.dart';
 import '../session/session.dart';
 import '../session_launcher.dart';
 import '../settings/app_settings.dart';
@@ -36,10 +38,14 @@ class StatsScreen extends StatefulWidget {
     super.key,
     required this.launcher,
     required this.settings,
+    this.account,
     this.now = DateTime.now,
   });
 
   final SessionLauncher launcher;
+
+  /// The account menu is in the top bar when given.
+  final AccountController? account;
 
   /// Remembers who the players left out.
   final AppSettings settings;
@@ -97,6 +103,8 @@ class _StatsScreenState extends State<StatsScreen> {
           appBar: AppBar(
             title: Text(context.l10n.statsTitle),
             actions: [
+              if (widget.account case final account?)
+                AccountMenuButton(account: account, settings: widget.settings),
               if (games != null && games.isNotEmpty)
                 IconButton(
                   key: const Key('stats-players'),

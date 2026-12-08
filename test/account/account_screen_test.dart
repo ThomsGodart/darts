@@ -81,7 +81,7 @@ void main() {
     await submit(tester);
 
     expect(
-      find.textContaining('Un email de confirmation a été envoyé'),
+      find.textContaining('Si un compte existe déjà avec cet email'),
       findsOneWidget,
     );
     expect(rig.controller.user, isNull);
@@ -297,7 +297,7 @@ void main() {
     expect((own.avatarIcon, own.avatarColor), ('rocket', 'teal'));
     final badge = tester.widget<AvatarBadge>(
       find.descendant(
-        of: find.byKey(const Key('own-player')),
+        of: find.byKey(const Key('avatar-own-player')),
         matching: find.byType(AvatarBadge),
       ),
     );

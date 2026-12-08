@@ -118,14 +118,8 @@ void main() {
     await rig.controller.signIn('ana@example.com', 'secret-123');
     await tester.pumpAndSettle();
     expectOnly(
-      ['Signed in', 'Your player', 'Sync now', 'Sign out', 'Delete my account'],
-      [
-        'Connecté',
-        'Votre joueur',
-        'Synchroniser maintenant',
-        'Se déconnecter',
-        'Supprimer mon compte',
-      ],
+      ['My account', 'Sign out', 'Delete my account'],
+      ['Mon compte', 'Se déconnecter', 'Supprimer mon compte'],
     );
   });
 

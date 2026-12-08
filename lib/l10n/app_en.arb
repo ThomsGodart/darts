@@ -119,7 +119,6 @@
   "accountForgotPassword": "Forgot your password?",
   "accountOr": "or",
   "accountGoogle": "Continue with Google",
-  "accountConfirmationSent": "A confirmation email was sent to {email}. Open the link, then sign in here.",
   "accountResetSent": "If an account exists for {email}, a link to choose a new password has just been sent to it.",
   "accountResetTitle": "Forgot password",
   "accountResetHelper": "You will get a link to choose a new one.",
@@ -133,11 +132,7 @@
   "accountProblemNetwork": "Could not connect. Check the network.",
   "accountProblemServerNotReady": "The accounts server is not installed yet. Try again later.",
   "accountProblemUnknown": "Something went wrong. Try again.",
-  "accountSignedInTitle": "Signed in",
-  "accountOwnPlayerTitle": "Your player",
   "accountOwnPlayerWaiting": "Waiting for sync…",
-  "accountOwnPlayerHint": "Always in the player list, ticked for a new session.",
-  "accountSyncTitle": "Sync",
   "accountSyncing": "Syncing…",
   "accountSyncServerNotReady": "The accounts server is not installed yet: nothing could be synced. Your games stay on this device.",
   "accountSyncFailed": "The last sync failed. Your games stay on this device and will go out with the next one.",
@@ -578,5 +573,10 @@
   "avatarColorGreen": "Green",
   "avatarColorOrange": "Orange",
   "avatarColorBrown": "Brown",
-  "avatarColorSlate": "Slate"
+  "avatarColorSlate": "Slate",
+  "accountMyTitle": "My account",
+  "accountMenuTooltip": "Account",
+  "homeGreeting": "Hello {name}",
+  "accountSignUpNotice": "Open the link in the confirmation email, then sign in here. If an account already exists with this email, you won't receive anything: try resetting your password.",
+  "accountSyncRetry": "Retry"
 }

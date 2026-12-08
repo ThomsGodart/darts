@@ -26,8 +26,39 @@ String? accountProblemText(AppLocalizations l10n, AccountProblem problem) =>
 
 /// What went wrong with a request, to be told in the language in use
 /// when it is shown.
-AccountProblem _problemOf(Object error) =>
+AccountProblem problemOf(Object error) =>
     error is AccountException ? error.problem : AccountProblem.unknown;
+
+/// Signs out, asking first when the latest games could not be sent to the
+/// account: signing out then loses them. Throws what the sign-out throws.
+Future<void> signOutAsking(
+  BuildContext context,
+  AccountController account,
+) async {
+  try {
+    await account.signOut();
+  } on UnsyncedChanges {
+    if (!context.mounted) return;
+    final losing = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.accountSignOutBlockedTitle),
+        content: Text(context.l10n.accountSignOutBlockedBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(context.l10n.accountStaySignedIn),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(context.l10n.accountSignOutAnyway),
+          ),
+        ],
+      ),
+    );
+    if (losing ?? false) await account.signOut(losingChanges: true);
+  }
+}
 
 /// Signing in to an account, and what it does once signed in.
 class AccountScreen extends StatelessWidget {
@@ -36,11 +67,17 @@ class AccountScreen extends StatelessWidget {
   final AccountController account;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.accountTitle)),
-    body: ListenableBuilder(
-      listenable: account,
-      builder: (context, _) => account.user == null
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: account,
+    builder: (context, _) => Scaffold(
+      appBar: AppBar(
+        title: Text(
+          account.user == null
+              ? context.l10n.accountTitle
+              : context.l10n.accountMyTitle,
+        ),
+      ),
+      body: account.user == null
           ? SignInPanel(account: account)
           : _SignedIn(account: account, user: account.user!),
     ),
@@ -50,7 +87,7 @@ class AccountScreen extends StatelessWidget {
 enum _Mode { signIn, signUp }
 
 /// What the sign-in form tells the person once a request went through.
-enum _Notice { confirmationSent, resetSent }
+enum _Notice { signUpSent, resetSent }
 
 /// Signing in or creating an account: email and password, or Google.
 class SignInPanel extends StatefulWidget {
@@ -101,7 +138,7 @@ class _SignInPanelState extends State<SignInPanel> {
     try {
       await request();
     } catch (error) {
-      if (mounted) setState(() => _problem = _problemOf(error));
+      if (mounted) setState(() => _problem = problemOf(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -116,11 +153,22 @@ class _SignInPanelState extends State<SignInPanel> {
         await widget.account.signIn(email, password);
         return;
       }
-      final outcome = await widget.account.signUp(email, password);
-      if (outcome == SignUpOutcome.confirmEmail && mounted) {
+      // Whatever the server says about this address, the person is told the
+      // same thing, so the form never reveals whether it has an account:
+      // "confirm your email" (Supabase's answer for a new address, and for
+      // a known one when it confirms emails) and "already registered"
+      // (its answer for a known one when it does not) look alike here. An
+      // [AccountProblem.emailTaken] from signing up is therefore no error.
+      try {
+        final outcome = await widget.account.signUp(email, password);
+        if (outcome == SignUpOutcome.signedIn) return;
+      } on AccountException catch (error) {
+        if (error.problem != AccountProblem.emailTaken) rethrow;
+      }
+      if (mounted) {
         setState(() {
           _mode = _Mode.signIn;
-          _notice = (_Notice.confirmationSent, email);
+          _notice = (_Notice.signUpSent, email);
         });
       }
     });
@@ -238,6 +286,15 @@ class _SignInPanelState extends State<SignInPanel> {
                     return null;
                   },
                 ),
+                if (!signingUp)
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton(
+                      key: const Key('account-forgot-password'),
+                      onPressed: _busy ? null : _forgotPassword,
+                      child: Text(l10n.accountForgotPassword),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -255,7 +312,7 @@ class _SignInPanelState extends State<SignInPanel> {
         if (_notice case (final kind, final email)) ...[
           const SizedBox(height: DartsSpace.md),
           Text(switch (kind) {
-            _Notice.confirmationSent => l10n.accountConfirmationSent(email),
+            _Notice.signUpSent => l10n.accountSignUpNotice,
             _Notice.resetSent => l10n.accountResetSent(email),
           }, key: const Key('account-notice')),
         ],
@@ -275,13 +332,6 @@ class _SignInPanelState extends State<SignInPanel> {
                   signingUp ? l10n.accountSubmitSignUp : l10n.accountModeSignIn,
                 ),
         ),
-        if (!signingUp)
-          Align(
-            child: TextButton(
-              onPressed: _busy ? null : _forgotPassword,
-              child: Text(l10n.accountForgotPassword),
-            ),
-          ),
         if (widget.account.offersGoogle) ...[
           const SizedBox(height: DartsSpace.md),
           Row(
@@ -396,7 +446,7 @@ class _SignedInState extends State<_SignedIn> {
     try {
       await request();
     } catch (error) {
-      if (mounted) setState(() => _problem = _problemOf(error));
+      if (mounted) setState(() => _problem = problemOf(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -423,41 +473,7 @@ class _SignedInState extends State<_SignedIn> {
     await _account.setOwnAvatar(choice.icon, choice.color);
   }
 
-  Future<void> _signOut() async {
-    setState(() {
-      _busy = true;
-      _problem = null;
-    });
-    try {
-      await _account.signOut();
-    } on UnsyncedChanges {
-      if (!mounted) return;
-      final losing = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(context.l10n.accountSignOutBlockedTitle),
-          content: Text(context.l10n.accountSignOutBlockedBody),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(context.l10n.accountStaySignedIn),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(context.l10n.accountSignOutAnyway),
-            ),
-          ],
-        ),
-      );
-      if (losing ?? false) {
-        await _run(() => _account.signOut(losingChanges: true));
-      }
-    } catch (error) {
-      if (mounted) setState(() => _problem = _problemOf(error));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
+  Future<void> _signOut() => _run(() => signOutAsking(context, _account));
 
   Future<void> _delete() async {
     final confirmed = await showDialog<bool>(
@@ -507,69 +523,99 @@ class _SignedInState extends State<_SignedIn> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final syncing = _account.status == SyncStatus.syncing;
+    final failed = _account.status == SyncStatus.failed;
+    final own = _account.ownPlayer;
     final error = _problem == null ? null : accountProblemText(l10n, _problem!);
     return ListView(
       padding: const EdgeInsets.all(DartsSpace.lg),
       children: [
-        Text(l10n.accountSignedInTitle, style: theme.textTheme.titleLarge),
-        const SizedBox(height: DartsSpace.xs),
+        // Amis (ticket 18) is left out until it exists, rather than shown
+        // as a dead row.
+        Center(
+          child: Semantics(
+            button: own != null,
+            label: l10n.avatarChange,
+            child: InkResponse(
+              key: const Key('avatar-own-player'),
+              radius: 48,
+              onTap: _busy || own == null ? null : _pickOwnAvatar,
+              child: Stack(
+                alignment: Alignment.bottomRight,
+                children: [
+                  if (own != null)
+                    PlayerAvatar(player: own, size: 72)
+                  else
+                    const Icon(Icons.account_circle_outlined, size: 72),
+                  if (own != null)
+                    Container(
+                      padding: const EdgeInsets.all(DartsSpace.xs),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: theme.colorScheme.surfaceContainerHighest,
+                      ),
+                      child: const Icon(Icons.edit_outlined, size: 16),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: DartsSpace.md),
+        Row(
+          key: const Key('own-player'),
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                own?.name ?? l10n.accountOwnPlayerWaiting,
+                key: const Key('own-player-shown'),
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.headlineSmall,
+              ),
+            ),
+            if (own != null)
+              IconButton(
+                key: const Key('rename-own-player'),
+                tooltip: l10n.commonRename,
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: _busy ? null : _renameOwnPlayer,
+              ),
+          ],
+        ),
         Text(
           widget.user.email ?? '',
           key: const Key('account-email-shown'),
-          style: theme.textTheme.bodyLarge,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall,
         ),
-        const SizedBox(height: DartsSpace.xl),
-        Text(l10n.accountOwnPlayerTitle, style: theme.textTheme.titleLarge),
-        const SizedBox(height: DartsSpace.xs),
-        ListTile(
-          key: const Key('own-player'),
-          contentPadding: EdgeInsets.zero,
-          leading: _account.ownPlayer == null
-              ? const Icon(Icons.person_outline)
-              : PlayerAvatar(player: _account.ownPlayer!, size: 32),
-          title: Text(_account.ownPlayer?.name ?? l10n.accountOwnPlayerWaiting),
-          subtitle: Text(l10n.accountOwnPlayerHint),
-          trailing: _account.ownPlayer == null
-              ? null
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      key: const Key('avatar-own-player'),
-                      tooltip: l10n.avatarChange,
-                      icon: const Icon(Icons.palette_outlined),
-                      onPressed: _busy ? null : _pickOwnAvatar,
-                    ),
-                    IconButton(
-                      key: const Key('rename-own-player'),
-                      tooltip: l10n.commonRename,
-                      icon: const Icon(Icons.edit_outlined),
-                      onPressed: _busy ? null : _renameOwnPlayer,
-                    ),
-                  ],
-                ),
-        ),
-        const SizedBox(height: DartsSpace.xl),
-        Text(l10n.accountSyncTitle, style: theme.textTheme.titleLarge),
-        const SizedBox(height: DartsSpace.xs),
-        Text(
-          _syncLine(l10n),
-          key: const Key('sync-status'),
-          style: _account.status == SyncStatus.failed
-              ? theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.error,
-                )
-              : theme.textTheme.bodyMedium,
-        ),
-        const SizedBox(height: DartsSpace.md),
-        OutlinedButton.icon(
-          key: const Key('sync-now'),
-          onPressed: _busy || syncing ? null : _sync,
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(DartsSpace.tap),
-          ),
-          icon: const Icon(Icons.sync),
-          label: Text(l10n.accountSyncNow),
+        const SizedBox(height: DartsSpace.lg),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                _syncLine(l10n),
+                key: const Key('sync-status'),
+                style: failed
+                    ? theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.error,
+                      )
+                    : theme.textTheme.bodyMedium,
+              ),
+            ),
+            if (failed)
+              TextButton(
+                key: const Key('sync-now'),
+                onPressed: _busy ? null : _sync,
+                child: Text(l10n.accountSyncRetry),
+              )
+            else
+              IconButton(
+                key: const Key('sync-now'),
+                tooltip: l10n.accountSyncNow,
+                icon: const Icon(Icons.sync),
+                onPressed: _busy || syncing ? null : _sync,
+              ),
+          ],
         ),
         if (error != null) ...[
           const SizedBox(height: DartsSpace.md),
@@ -581,18 +627,17 @@ class _SignedInState extends State<_SignedIn> {
             ),
           ),
         ],
-        const SizedBox(height: DartsSpace.xl),
-        FilledButton.tonal(
+        const Divider(height: DartsSpace.xl),
+        ListTile(
           key: const Key('sign-out'),
-          onPressed: _busy ? null : _signOut,
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(DartsSpace.tap),
-          ),
-          child: Text(l10n.accountSignOut),
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.logout),
+          title: Text(l10n.accountSignOut),
+          subtitle: Text(l10n.accountSignOutNote),
+          enabled: !_busy,
+          onTap: _signOut,
         ),
-        const SizedBox(height: DartsSpace.xs),
-        Text(l10n.accountSignOutNote, style: theme.textTheme.bodySmall),
-        const SizedBox(height: DartsSpace.xxl),
+        const Divider(height: DartsSpace.xxl),
         TextButton(
           key: const Key('delete-account'),
           onPressed: _busy ? null : _delete,
@@ -646,7 +691,7 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
       await widget.account.setPassword(_password.text);
       if (mounted) Navigator.of(context).pop();
     } catch (error) {
-      if (mounted) setState(() => _problem = _problemOf(error));
+      if (mounted) setState(() => _problem = problemOf(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

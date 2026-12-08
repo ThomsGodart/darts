@@ -80,6 +80,11 @@ class SupabaseAccountGateway implements AccountGateway {
     () => _auth.signInWithPassword(email: email.trim(), password: password),
   );
 
+  /// The screen tells the person the same thing whatever comes back for an
+  /// address already registered: `confirmEmail` (Supabase hides it behind a
+  /// fake user when it confirms emails) or [AccountProblem.emailTaken]
+  /// (`user_already_exists` when it does not). Neither must reach the person
+  /// as news about the address.
   @override
   Future<SignUpOutcome> signUp(String email, String password) =>
       _guard(() async {

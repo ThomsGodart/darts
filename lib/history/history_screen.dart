@@ -1,16 +1,28 @@
 import 'package:flutter/material.dart';
 
+import '../account/account_controller.dart';
+import '../account/account_menu.dart';
 import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../session_launcher.dart';
+import '../settings/app_settings.dart';
 import 'formatting.dart';
 import 'session_detail_screen.dart';
 
 /// Ended sessions, newest first.
 class HistoryScreen extends StatefulWidget {
-  const HistoryScreen({super.key, required this.launcher});
+  const HistoryScreen({
+    super.key,
+    required this.launcher,
+    this.account,
+    this.settings,
+  });
 
   final SessionLauncher launcher;
+
+  /// The account menu is in the top bar when both are given.
+  final AccountController? account;
+  final AppSettings? settings;
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
@@ -103,6 +115,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
         appBar: AppBar(
           title: Text(context.l10n.historyTitle),
           actions: [
+            if (widget.account case final account? when widget.settings != null)
+              AccountMenuButton(account: account, settings: widget.settings!),
             if (snapshot.data case final history? when history.isNotEmpty)
               PopupMenuButton<void>(
                 key: const Key('history-menu'),

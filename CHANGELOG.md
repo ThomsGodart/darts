@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Account in the top bar: an avatar at the top right of home, history and stats opens a menu (Mon compte, Réglages, Se déconnecter; signed out: Se connecter, Réglages), so signing out takes two taps, still asking when changes were not sent. Home greets "Bonjour {name}". "Mon compte" shows a 72 avatar and the name, each with its edit, the email, the sync line with Réessayer on failure, sign out and, apart, delete. After every sign-up, whatever the server answers, the same notice is shown and it never reveals whether the address has an account. "Mot de passe oublié ?" sits right under the password.
+
 - Avatars: every player is drawn as a coloured circle with an icon (10 colours, 12 icons, the dart painted) in the setup list and on the scoreboard. "Avatar…" in a player's menu, and a button by the own player on the account screen, open a picker with a preview. Until chosen, an avatar comes from the player's id, the same on every device.
 
 - Settings has a "Thème" choice (Sombre, Clair, Système), applied at once; Sombre stays the default. The light theme has its own scoreboard colours, held to the same contrast tests as the dark one.

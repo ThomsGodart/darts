@@ -70,6 +70,11 @@ class AccountController extends ChangeNotifier {
   /// default. Null when signed out, and until this device has it.
   Player? get ownPlayer => _ownPlayer;
 
+  /// What to call the person: their own player's name, else the name the
+  /// account came with, else the email before the @; null when none is
+  /// known.
+  String? get displayName => _ownPlayer?.name ?? _user?.suggestedName;
+
   /// When the last sync ended well, in this run of the app.
   DateTime? lastSynced;
 

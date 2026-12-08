@@ -812,12 +812,6 @@ abstract class AppLocalizations {
   /// **'Continuer avec Google'**
   String get accountGoogle;
 
-  /// Account: notice after creating an account.
-  ///
-  /// In fr, this message translates to:
-  /// **'Un email de confirmation a été envoyé à {email}. Ouvrez le lien, puis connectez-vous ici.'**
-  String accountConfirmationSent(String email);
-
   /// Account: notice after asking for a password reset.
   ///
   /// In fr, this message translates to:
@@ -896,35 +890,11 @@ abstract class AppLocalizations {
   /// **'Une erreur est survenue. Réessayez.'**
   String get accountProblemUnknown;
 
-  /// Account: heading above the signed in email.
-  ///
-  /// In fr, this message translates to:
-  /// **'Connecté'**
-  String get accountSignedInTitle;
-
-  /// Account: heading of the own player.
-  ///
-  /// In fr, this message translates to:
-  /// **'Votre joueur'**
-  String get accountOwnPlayerTitle;
-
   /// Account: own player not here yet.
   ///
   /// In fr, this message translates to:
   /// **'En attente de synchronisation…'**
   String get accountOwnPlayerWaiting;
-
-  /// Account: what the own player is.
-  ///
-  /// In fr, this message translates to:
-  /// **'Toujours dans la liste des joueurs, coché pour une nouvelle session.'**
-  String get accountOwnPlayerHint;
-
-  /// Account: heading of the sync status.
-  ///
-  /// In fr, this message translates to:
-  /// **'Synchronisation'**
-  String get accountSyncTitle;
 
   /// Account: a sync is running.
   ///
@@ -3571,6 +3541,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ardoise'**
   String get avatarColorSlate;
+
+  /// Account: title of the screen of the signed-in account, and menu entry opening it.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon compte'**
+  String get accountMyTitle;
+
+  /// Top bar: tooltip and screen-reader name of the avatar button opening the account menu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte'**
+  String get accountMenuTooltip;
+
+  /// Home: greeting of the signed-in person.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour {name}'**
+  String homeGreeting(String name);
+
+  /// Account: notice shown after every sign-up, whatever the server answered. Must never reveal whether the address already has an account.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez le lien de l’email de confirmation, puis connectez-vous ici. Si un compte existe déjà avec cet email, vous ne recevrez rien : essayez de réinitialiser le mot de passe.'**
+  String get accountSignUpNotice;
+
+  /// Account: button retrying a failed sync.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get accountSyncRetry;
 }
 
 class _AppLocalizationsDelegate

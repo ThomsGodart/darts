@@ -468,11 +468,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accountGoogle => 'Continuer avec Google';
 
   @override
-  String accountConfirmationSent(String email) {
-    return 'Un email de confirmation a été envoyé à $email. Ouvrez le lien, puis connectez-vous ici.';
-  }
-
-  @override
   String accountResetSent(String email) {
     return 'Si un compte existe pour $email, un lien pour choisir un nouveau mot de passe vient de lui être envoyé.';
   }
@@ -522,20 +517,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accountProblemUnknown => 'Une erreur est survenue. Réessayez.';
 
   @override
-  String get accountSignedInTitle => 'Connecté';
-
-  @override
-  String get accountOwnPlayerTitle => 'Votre joueur';
-
-  @override
   String get accountOwnPlayerWaiting => 'En attente de synchronisation…';
-
-  @override
-  String get accountOwnPlayerHint =>
-      'Toujours dans la liste des joueurs, coché pour une nouvelle session.';
-
-  @override
-  String get accountSyncTitle => 'Synchronisation';
 
   @override
   String get accountSyncing => 'Synchronisation…';
@@ -2232,4 +2214,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get avatarColorSlate => 'Ardoise';
+
+  @override
+  String get accountMyTitle => 'Mon compte';
+
+  @override
+  String get accountMenuTooltip => 'Compte';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Bonjour $name';
+  }
+
+  @override
+  String get accountSignUpNotice =>
+      'Ouvrez le lien de l’email de confirmation, puis connectez-vous ici. Si un compte existe déjà avec cet email, vous ne recevrez rien : essayez de réinitialiser le mot de passe.';
+
+  @override
+  String get accountSyncRetry => 'Réessayer';
 }

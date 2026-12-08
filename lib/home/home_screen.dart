@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../account/account_controller.dart';
+import '../account/account_menu.dart';
 import '../game/game_screen.dart';
 import '../history/history_screen.dart';
 import '../l10n/l10n.dart';
@@ -136,14 +137,21 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _openHistory() => Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => HistoryScreen(launcher: widget.launcher),
+      builder: (_) => HistoryScreen(
+        launcher: widget.launcher,
+        account: widget.account,
+        settings: widget.settings,
+      ),
     ),
   );
 
   Future<void> _openStats() => Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) =>
-          StatsScreen(launcher: widget.launcher, settings: widget.settings),
+      builder: (_) => StatsScreen(
+        launcher: widget.launcher,
+        settings: widget.settings,
+        account: widget.account,
+      ),
     ),
   );
 
@@ -154,7 +162,11 @@ class _HomeScreenState extends State<HomeScreen> {
             SettingsScreen(settings: widget.settings, account: widget.account),
       ),
     );
-    // Signing out empties the device: there may be nothing to resume.
+    _checkResume();
+  }
+
+  /// Signing out empties the device: there may be nothing to resume.
+  void _checkResume() {
     if (!mounted) return;
     final canResume = widget.launcher.canResume();
     setState(() {
@@ -271,12 +283,19 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         actions: [
           FullscreenButton(fullscreen: widget.fullscreen),
-          IconButton(
-            key: const Key('settings-button'),
-            tooltip: context.l10n.homeSettingsTooltip,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: _openSettings,
-          ),
+          if (widget.account case final account?)
+            AccountMenuButton(
+              account: account,
+              settings: widget.settings,
+              onSettingsClosed: _checkResume,
+            )
+          else
+            IconButton(
+              key: const Key('settings-button'),
+              tooltip: context.l10n.homeSettingsTooltip,
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: _openSettings,
+            ),
         ],
       ),
       body: SafeArea(
@@ -299,6 +318,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             context.l10n.appTitle,
                             style: textTheme.displayMedium,
                           ),
+                          if (widget.account case final account?)
+                            _Greeting(account: account),
                           const SizedBox(height: DartsSpace.xxl),
                           FutureBuilder(
                             future: _canResume,
@@ -395,4 +416,28 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+/// "Bonjour {name}" once signed in.
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.account});
+
+  final AccountController account;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: account,
+    builder: (context, _) {
+      final name = account.user == null ? null : account.displayName;
+      if (name == null) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: DartsSpace.sm),
+        child: Text(
+          context.l10n.homeGreeting(name),
+          key: const Key('home-greeting'),
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+      );
+    },
+  );
 }

@@ -464,11 +464,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountGoogle => 'Continue with Google';
 
   @override
-  String accountConfirmationSent(String email) {
-    return 'A confirmation email was sent to $email. Open the link, then sign in here.';
-  }
-
-  @override
   String accountResetSent(String email) {
     return 'If an account exists for $email, a link to choose a new password has just been sent to it.';
   }
@@ -515,20 +510,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountProblemUnknown => 'Something went wrong. Try again.';
 
   @override
-  String get accountSignedInTitle => 'Signed in';
-
-  @override
-  String get accountOwnPlayerTitle => 'Your player';
-
-  @override
   String get accountOwnPlayerWaiting => 'Waiting for sync…';
-
-  @override
-  String get accountOwnPlayerHint =>
-      'Always in the player list, ticked for a new session.';
-
-  @override
-  String get accountSyncTitle => 'Sync';
 
   @override
   String get accountSyncing => 'Syncing…';
@@ -2216,4 +2198,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avatarColorSlate => 'Slate';
+
+  @override
+  String get accountMyTitle => 'My account';
+
+  @override
+  String get accountMenuTooltip => 'Account';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Hello $name';
+  }
+
+  @override
+  String get accountSignUpNotice =>
+      'Open the link in the confirmation email, then sign in here. If an account already exists with this email, you won\'t receive anything: try resetting your password.';
+
+  @override
+  String get accountSyncRetry => 'Retry';
 }
