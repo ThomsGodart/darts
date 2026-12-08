@@ -740,10 +740,10 @@ abstract class AppLocalizations {
   /// **'Écran toujours allumé'**
   String get settingsKeepScreenOn;
 
-  /// Settings: switch to ask before a game or a session is ended.
+  /// Settings: switch to ask before the session is ended. Back during a game always asks.
   ///
   /// In fr, this message translates to:
-  /// **'Confirmer avant de finir une partie'**
+  /// **'Confirmer avant de terminer la session'**
   String get settingsConfirmGameEnd;
 
   /// Settings: the side of the screen the buttons are on, for left-handed players.
@@ -769,6 +769,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Gauche'**
   String get settingsInputSideLeft;
+
+  /// Settings: entry opening the list of games offered in the setup, and title of that screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jeux affichés'**
+  String get settingsVisibleGames;
+
+  /// Settings: how many games are offered, under the Jeux affichés entry.
+  ///
+  /// In fr, this message translates to:
+  /// **'{shown} sur {total}'**
+  String settingsVisibleGamesSummary(int shown, int total);
+
+  /// Settings: explains the games list; at least one stays ticked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuls les jeux cochés sont proposés au choix du jeu et à Aléatoire. Au moins un jeu doit rester affiché.'**
+  String get settingsVisibleGamesHint;
 
   /// Settings: heading of the app version.
   ///

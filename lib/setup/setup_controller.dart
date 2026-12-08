@@ -56,7 +56,10 @@ class SetupController extends ChangeNotifier {
          for (final side in from?.players ?? const <Player>[])
            if (side.isTeam) ...side.members else side,
        ],
-       _kind = from?.config.kind ?? GameKind.x01 {
+       _kind =
+           from?.config.kind ?? settings?.visibleGames.first ?? GameKind.x01,
+       _settings = settings,
+       _prefilledKind = from?.config.kind {
     if (from == null) return;
     _configs[from.config.kind] = from.config;
     if (!from.players.any((side) => side.isTeam)) return;
@@ -69,6 +72,11 @@ class SetupController extends ChangeNotifier {
   }
 
   final PlayerCatalog _catalog;
+  final AppSettings? _settings;
+
+  /// The game of the setup this one starts from, if any: offered even
+  /// when hidden, so a rematch can be set up again.
+  final GameKind? _prefilledKind;
 
   /// The signed-in person's player, if any.
   final String? ownPlayerId;
@@ -114,6 +122,14 @@ class SetupController extends ChangeNotifier {
 
   /// Players picked for the game, in throwing order.
   List<Player> get picked => List.unmodifiable(_picked);
+
+  /// The games the setup offers: those shown in the settings, and the game
+  /// this setup started from, whatever the settings say.
+  List<GameKind> get offeredKinds => [
+    for (final kind in GameKind.values)
+      if (kind == _prefilledKind || (_settings?.isGameVisible(kind) ?? true))
+        kind,
+  ];
 
   /// The game picked.
   GameKind get kind => _kind;
@@ -195,14 +211,26 @@ class SetupController extends ChangeNotifier {
 
   bool get canStart => problem == null;
 
-  /// Whether [pickRandom] has anyone to pick a game for.
-  bool get canPickRandom => sides.isNotEmpty;
+  /// The games [pickRandom] draws from: those shown in the settings.
+  List<GameKind> get _randomKinds => _settings?.visibleGames ?? GameKind.values;
+
+  /// Whether [pickRandom] has a game the sides can play to pick.
+  bool get canPickRandom {
+    if (sides.isEmpty) return false;
+    try {
+      randomGameConfig(Random(0), sides, kinds: _randomKinds);
+      return true;
+    } on StateError {
+      return false;
+    }
+  }
 
   /// Picks a game the sides can play, with random rules, as the setup
-  /// would have them chosen by hand.
+  /// would have them chosen by hand. Only the games shown in the settings
+  /// are drawn.
   void pickRandom([Random? random]) {
     if (!canPickRandom) return;
-    config = randomGameConfig(random ?? Random(), sides);
+    config = randomGameConfig(random ?? Random(), sides, kinds: _randomKinds);
   }
 
   GameSetup get result => (players: sides, config: config);

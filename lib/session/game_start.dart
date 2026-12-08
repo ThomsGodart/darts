@@ -46,8 +46,13 @@ StartProblem? startProblem(List<Player> sides, GameConfig config) {
 
 /// A game picked at random for [sides], with random rules among those the
 /// setup offers: one [sides] can play, as a single game (an X01 is one
-/// leg). Throws [StateError] when they can play none.
-GameConfig randomGameConfig(Random random, List<Player> sides) {
+/// leg). Only the [kinds] are drawn from, all of them by default. Throws
+/// [StateError] when [sides] can play none of them.
+GameConfig randomGameConfig(
+  Random random,
+  List<Player> sides, {
+  Iterable<GameKind> kinds = GameKind.values,
+}) {
   T pick<T>(List<T> options) => options[random.nextInt(options.length)];
   GameConfig rulesOf(GameKind kind) => switch (kind) {
     GameKind.x01 => X01Config(
@@ -96,7 +101,7 @@ GameConfig randomGameConfig(Random random, List<Player> sides) {
     GameKind.baseball => defaultConfigOf(kind),
   };
   final playable = [
-    for (final kind in GameKind.values)
+    for (final kind in kinds)
       if (startProblem(sides, rulesOf(kind)) == null) kind,
   ];
   if (playable.isEmpty) throw StateError('No game these sides can play');

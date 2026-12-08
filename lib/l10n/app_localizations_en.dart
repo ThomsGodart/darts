@@ -427,7 +427,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsKeepScreenOn => 'Keep screen on';
 
   @override
-  String get settingsConfirmGameEnd => 'Confirm before ending a game';
+  String get settingsConfirmGameEnd => 'Confirm before ending the session';
 
   @override
   String get settingsInputSide => 'Buttons side';
@@ -441,6 +441,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsInputSideLeft => 'Left';
+
+  @override
+  String get settingsVisibleGames => 'Games shown';
+
+  @override
+  String settingsVisibleGamesSummary(int shown, int total) {
+    return '$shown of $total';
+  }
+
+  @override
+  String get settingsVisibleGamesHint =>
+      'Only the ticked games are offered when choosing a game and by Random. At least one game must stay shown.';
 
   @override
   String get settingsVersionTitle => 'Version';

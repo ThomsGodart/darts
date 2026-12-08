@@ -588,7 +588,8 @@ class _GameScreenState extends State<GameScreen> {
     if (_cancelling) return;
     _cancelling = true;
     try {
-      if (controller.canUndo && _settings.confirmGameEnd) {
+      // Always asked: the setting governs only ending the session.
+      if (controller.canUndo) {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(

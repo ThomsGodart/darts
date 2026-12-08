@@ -336,7 +336,7 @@ class _SetupScreenState extends State<SetupScreen> {
               spacing: DartsSpace.sm,
               runSpacing: DartsSpace.sm,
               children: [
-                for (final kind in GameKind.values)
+                for (final kind in setup.offeredKinds)
                   ChoiceChip(
                     label: Text(kindLabel(kind, l10n)),
                     selected: setup.kind == kind,

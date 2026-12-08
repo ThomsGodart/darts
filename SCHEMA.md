@@ -56,6 +56,7 @@ Une ligne par clé ; clés stockées, jamais renommées. Une valeur inconnue vau
 | `keepScreenOn` | `true` / `false` | `true` |
 | `confirmGameEnd` | `true` / `false` | `true` |
 | `inputSide` | `right`, `left` | `right` |
+| `hiddenGames` | JSON : liste triée de noms de `GameKind` (ADR 0002) cachés ; seuls les jeux non cachés sont proposés par le choix du jeu et « Aléatoire » ; une revanche garde son jeu même caché | `[]` (tous affichés) |
 
 Le fichier SQLite s'appelle `darts`. Sur le web, il passe par un worker WebAssembly placé dans `web/` (voir README).
 
@@ -112,13 +113,7 @@ Source : `lib/share/supabase_share_transport.dart`.
 
 Les colonnes de la v7 sont décrites plus haut (« Base locale (Drift) »).
 
-Réglages restants (les autres sont dans « Base locale (Drift) > Réglages ») :
-
-| Clé | Valeurs stockées | Défaut (clé absente) |
-|---|---|---|
-| `hiddenGames` | JSON : liste triée de noms de `GameKind` (ADR 0002) cachés | `[]` (tous affichés) |
-
-Les jeux affichés sont stockés comme ceux qu'on cache (comme `statsHiddenPlayers`) : un nouveau jeu apparaît sans rien changer. `hiddenGames` ne peut pas contenir tous les jeux (refusé par `AppSettings`).
+Le réglage `hiddenGames` (jeux cachés) est livré : voir « Base locale (Drift) > Réglages ». Il ne peut pas contenir tous les jeux (refusé par `AppSettings`).
 
 ### Supabase (`public`)
 

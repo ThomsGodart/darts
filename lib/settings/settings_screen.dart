@@ -6,9 +6,10 @@ import '../account/account_screen.dart';
 import '../l10n/l10n.dart';
 import '../theme/darts_space.dart';
 import '../app_version.dart';
-import '../session/game_config.dart' show CricketInput, OutRule;
+import '../session/game_config.dart' show CricketInput, GameKind, OutRule;
 import '../ui/game_labels.dart' show outRuleLabel;
 import 'app_settings.dart';
+import 'visible_games_screen.dart';
 
 /// The app's settings, its account, its version and its privacy policy.
 class SettingsScreen extends StatelessWidget {
@@ -194,6 +195,23 @@ class _PlaySettings extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        ListTile(
+          key: const Key('visible-games-entry'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.settingsVisibleGames),
+          subtitle: Text(
+            l10n.settingsVisibleGamesSummary(
+              settings.visibleGames.length,
+              GameKind.values.length,
+            ),
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => VisibleGamesScreen(settings: settings),
+            ),
+          ),
+        ),
         _Choice<X01Entry>(
           title: l10n.settingsX01Entry,
           hint: l10n.settingsX01EntryHint,

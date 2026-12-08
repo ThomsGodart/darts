@@ -262,7 +262,9 @@ void main() {
       expect(find.text('Annuler la partie ?'), findsOneWidget);
     });
 
-    testWidgets('cancelling a game does not ask when off', (tester) async {
+    testWidgets('Back still asks when off: a slip must not lose a game', (
+      tester,
+    ) async {
       final settings = AppSettings(InMemorySettingsStore());
       await settings.setConfirmGameEnd(false);
       final controller = x01()..submitVisitTotal(60);
@@ -274,7 +276,11 @@ void main() {
       );
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Annuler la partie ?'), findsNothing);
+      expect(find.text('Annuler la partie ?'), findsOneWidget);
+      expect(controller.state.game, isNotNull);
+
+      await tester.tap(find.text('Annuler la partie'));
+      await tester.pumpAndSettle();
       expect(controller.state.game, isNull);
     });
   });

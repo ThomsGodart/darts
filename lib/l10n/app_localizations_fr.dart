@@ -430,7 +430,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsKeepScreenOn => 'Écran toujours allumé';
 
   @override
-  String get settingsConfirmGameEnd => 'Confirmer avant de finir une partie';
+  String get settingsConfirmGameEnd => 'Confirmer avant de terminer la session';
 
   @override
   String get settingsInputSide => 'Côté des boutons';
@@ -444,6 +444,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsInputSideLeft => 'Gauche';
+
+  @override
+  String get settingsVisibleGames => 'Jeux affichés';
+
+  @override
+  String settingsVisibleGamesSummary(int shown, int total) {
+    return '$shown sur $total';
+  }
+
+  @override
+  String get settingsVisibleGamesHint =>
+      'Seuls les jeux cochés sont proposés au choix du jeu et à Aléatoire. Au moins un jeu doit rester affiché.';
 
   @override
   String get settingsVersionTitle => 'Version';

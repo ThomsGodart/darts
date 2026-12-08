@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 
-import '../session/game_config.dart' show CricketInput, OutRule;
+import '../session/game_config.dart' show CricketInput, GameKind, OutRule;
 
 /// The language the person chose: the phone's, or one of the two. The names
 /// are stored: never rename one.
@@ -68,6 +68,7 @@ class AppSettings extends ChangeNotifier {
   static const _keepScreenOnKey = 'keepScreenOn';
   static const _confirmGameEndKey = 'confirmGameEnd';
   static const _inputSideKey = 'inputSide';
+  static const _hiddenGamesKey = 'hiddenGames';
 
   /// Start scores the setting offers.
   static const x01StartScores = [301, 501, 701];
@@ -149,6 +150,21 @@ class AppSettings extends ChangeNotifier {
   /// The side of the screen the buttons are on, where it is split in two.
   InputSide get inputSide => _inputSide;
 
+  Set<GameKind> _hiddenGames = const {};
+
+  /// The games left out of the setup. Kept as what is hidden rather than
+  /// what is shown, so that a game added later shows up. Never all of them.
+  Set<GameKind> get hiddenGames => _hiddenGames;
+
+  /// Whether the setup offers [kind].
+  bool isGameVisible(GameKind kind) => !_hiddenGames.contains(kind);
+
+  /// The games the setup offers, in their usual order; never none.
+  List<GameKind> get visibleGames => [
+    for (final kind in GameKind.values)
+      if (isGameVisible(kind)) kind,
+  ];
+
   Set<String> _statsHiddenPlayers = const {};
 
   /// Ids of the players left out of the stats screen. Kept as who is
@@ -200,6 +216,21 @@ class AppSettings extends ChangeNotifier {
         await _store.readString(_inputSideKey),
         InputSide.right,
       );
+      final hiddenGames = await _store.readString(_hiddenGamesKey);
+      if (hiddenGames != null) {
+        try {
+          final hiddenKinds = {
+            for (final kind in GameKind.values)
+              if ((jsonDecode(hiddenGames) as List).contains(kind.name)) kind,
+          };
+          // Hiding every game would leave nothing to play.
+          if (hiddenKinds.length < GameKind.values.length) {
+            _hiddenGames = hiddenKinds;
+          }
+        } catch (_) {
+          // The default stays: every game shown.
+        }
+      }
       final hidden = await _store.readString(_statsHiddenPlayersKey);
       if (hidden != null) {
         _statsHiddenPlayers = {...(jsonDecode(hidden) as List).cast<String>()};
@@ -337,6 +368,19 @@ class AppSettings extends ChangeNotifier {
     _confirmGameEnd = value;
     notifyListeners();
     return _storeBool(_confirmGameEndKey, value);
+  }
+
+  /// Shows or hides [kind]. Hiding the last game shown does nothing.
+  Future<void> setGameVisible(GameKind kind, {required bool visible}) async {
+    final hidden = {..._hiddenGames};
+    if (visible ? !hidden.remove(kind) : !hidden.add(kind)) return;
+    if (hidden.length == GameKind.values.length) return;
+    _hiddenGames = Set.unmodifiable(hidden);
+    notifyListeners();
+    await _storeString(
+      _hiddenGamesKey,
+      jsonEncode([for (final k in hidden) k.name]..sort()),
+    );
   }
 
   Future<void> setInputSide(InputSide value) {
