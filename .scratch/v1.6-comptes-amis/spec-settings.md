@@ -1,6 +1,6 @@
 # Spec `settings` : plus de réglages
 
-**Status:** waiting-for-approval
+**Status:** ready-for-agent
 
 ## Objectif
 

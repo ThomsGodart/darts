@@ -1,6 +1,6 @@
 # v1.6 : comptes, amis, réglages, anglais : carte des modules
 
-**Status:** waiting-for-approval
+**Status:** ready-for-agent
 
 Demande du 2026-12-08 (cycle-orchestrator). Décisions prises en entretien : Q1 à Q15, résumées dans chaque spec.
 

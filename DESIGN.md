@@ -58,7 +58,7 @@ Wireframes at 360 × 640, French. Every screen also has the states listed under 
 │ [   + Nouvelle session     ] │  FilledButton, full width, 56 high
 │                              │
 │ Dernières sessions           │  up to 3, tap opens detail
-│  12 déc · Cricket · Ana 🏆   │  (trophy is an Icon, not emoji)
+│  12 déc · Cricket · Ana (T)  │  (T) = trophy icon
 │                              │
 ├──────────────────────────────┤
 │  Jouer   Historique   Stats  │
@@ -96,7 +96,7 @@ States: no other player yet ("Ajoutez un joueur pour commencer"); catalog load e
 │ │ X01  │ │Cricket│ │Killer│  │  card: game icon + name, 96 high
 │ └──────┘ └──────┘ └──────┘   │
 │ ┌──────┐ ┌──────┐            │  only games ticked in Réglages
-│ │Golf  │ │ 🎲 Aléatoire│      │  Aléatoire: casino icon
+│ │Golf  │ │Aléatoire│          │  Aléatoire: casino icon
 │ └──────┘ └──────┘            │
 └──────────────────────────────┘
 ```

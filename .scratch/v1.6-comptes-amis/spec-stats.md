@@ -1,6 +1,6 @@
 # Spec `stats` : revue des statistiques
 
-**Status:** waiting-for-approval
+**Status:** ready-for-agent
 
 ## Objectif
 

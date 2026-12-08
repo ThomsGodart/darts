@@ -1,6 +1,6 @@
 # Spec `ui-fit` : rien ne sort de l'écran
 
-**Status:** waiting-for-approval
+**Status:** ready-for-agent
 
 ## Objectif
 

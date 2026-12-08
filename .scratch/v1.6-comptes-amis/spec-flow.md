@@ -1,6 +1,6 @@
 # Spec `flow` : le parcours de l'app
 
-**Status:** waiting-for-approval
+**Status:** ready-for-agent
 
 ## Objectif
 

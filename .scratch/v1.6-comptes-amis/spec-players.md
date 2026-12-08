@@ -1,6 +1,6 @@
 # Spec `players` : une liste de joueurs plus courte
 
-**Status:** waiting-for-approval
+**Status:** ready-for-agent
 
 ## Objectif
 

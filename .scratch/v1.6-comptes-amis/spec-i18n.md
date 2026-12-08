@@ -1,6 +1,6 @@
 # Spec `i18n` : français et anglais
 
-**Status:** waiting-for-approval
+**Status:** ready-for-agent
 
 ## Objectif
 

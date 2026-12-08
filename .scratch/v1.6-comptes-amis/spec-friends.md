@@ -1,6 +1,6 @@
 # Spec `friends` : amis
 
-**Status:** waiting-for-approval
+**Status:** ready-for-agent
 
 ## Objectif
 

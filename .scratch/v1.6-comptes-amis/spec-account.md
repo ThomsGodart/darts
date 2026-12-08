@@ -1,6 +1,6 @@
 # Spec `account` : compte plus clair
 
-**Status:** waiting-for-approval
+**Status:** ready-for-agent
 
 ## Objectif
 
