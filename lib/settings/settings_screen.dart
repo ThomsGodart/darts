@@ -6,6 +6,7 @@ import '../account/account_screen.dart';
 import '../l10n/l10n.dart';
 import '../session/player_catalog.dart' show PlayerCatalog;
 import '../theme/darts_space.dart';
+import '../ui/section_title.dart';
 import '../app_version.dart';
 import '../session/game_config.dart' show CricketInput, GameKind, OutRule;
 import '../ui/game_labels.dart' show outRuleLabel;
@@ -48,10 +49,7 @@ class SettingsScreen extends StatelessWidget {
         padding: const EdgeInsets.all(DartsSpace.lg),
         children: [
           if (account case final account?) ...[
-            Text(
-              context.l10n.settingsAccountTitle,
-              style: textTheme.titleLarge,
-            ),
+            SectionTitle(context.l10n.settingsAccountTitle, first: true),
             ListenableBuilder(
               listenable: account,
               builder: (context, _) => ListTile(
@@ -74,9 +72,9 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: DartsSpace.xl),
           ],
           if (catalog case final catalog?) ...[
+            const SizedBox(height: DartsSpace.sectionAbove),
             ListTile(
               key: const Key('players-entry'),
               contentPadding: EdgeInsets.zero,
@@ -92,11 +90,10 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: DartsSpace.xl),
           ],
-          Text(
+          SectionTitle(
             context.l10n.settingsGameScreenTitle,
-            style: textTheme.titleLarge,
+            first: account == null && catalog == null,
           ),
           ListenableBuilder(
             listenable: settings,
@@ -109,7 +106,7 @@ class SettingsScreen extends StatelessWidget {
               onChanged: settings.setPortraitLock,
             ),
           ),
-          Text(context.l10n.settingsLanguageTitle, style: textTheme.titleLarge),
+          SectionTitle(context.l10n.settingsLanguageTitle),
           ListenableBuilder(
             listenable: settings,
             builder: (context, _) => RadioGroup<LocaleChoice>(
@@ -134,8 +131,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: DartsSpace.xl),
-          Text(context.l10n.settingsThemeTitle, style: textTheme.titleLarge),
+          SectionTitle(context.l10n.settingsThemeTitle),
           ListenableBuilder(
             listenable: settings,
             builder: (context, _) => RadioGroup<ThemeMode>(
@@ -160,23 +156,18 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: DartsSpace.xl),
-          Text(context.l10n.settingsPlayTitle, style: textTheme.titleLarge),
+          SectionTitle(context.l10n.settingsPlayTitle),
           ListenableBuilder(
             listenable: settings,
             builder: (context, _) => _PlaySettings(settings: settings),
           ),
-          const SizedBox(height: DartsSpace.xl),
-          Text(context.l10n.settingsVersionTitle, style: textTheme.titleLarge),
-          const SizedBox(height: DartsSpace.xs),
+          SectionTitle(context.l10n.settingsVersionTitle),
           Text(
             appVersionName,
             key: const Key('app-version'),
             style: textTheme.bodyLarge,
           ),
-          const SizedBox(height: DartsSpace.xl),
-          Text(context.l10n.settingsPrivacyTitle, style: textTheme.titleLarge),
-          const SizedBox(height: DartsSpace.sm),
+          SectionTitle(context.l10n.settingsPrivacyTitle),
           FutureBuilder<String>(
             future: rootBundle.loadString(
               privacyAsset ?? _privacyAssetFor(context),
@@ -351,7 +342,7 @@ class _Choice<T extends Object> extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: DartsSpace.sm),
+      padding: const EdgeInsets.symmetric(vertical: DartsSpace.itemGap),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -363,7 +354,7 @@ class _Choice<T extends Object> extends StatelessWidget {
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
-          const SizedBox(height: DartsSpace.xs),
+          const SizedBox(height: DartsSpace.sm),
           SegmentedButton<T>(
             key: choiceKey,
             segments: [

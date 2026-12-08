@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../theme/darts_space.dart';
+import '../ui/section_title.dart';
 import '../ui/avatar_book.dart';
 import '../ui/avatar_picker.dart';
 import '../ui/game_icons.dart';
@@ -179,7 +180,10 @@ class _SetupScreenState extends State<SetupScreen> {
 
   /// A heading over a group of players.
   Widget _heading(BuildContext context, String text) => Padding(
-    padding: const EdgeInsets.only(top: DartsSpace.md),
+    padding: const EdgeInsets.only(
+      top: DartsSpace.sectionAbove,
+      bottom: DartsSpace.sectionBelow,
+    ),
     child: Text(text, style: Theme.of(context).textTheme.titleMedium),
   );
 
@@ -232,13 +236,16 @@ class _SetupScreenState extends State<SetupScreen> {
     ];
   }
 
-  Widget _searchField(BuildContext context) => TextField(
-    key: const Key('players-search'),
-    decoration: InputDecoration(
-      labelText: context.l10n.setupSearchLabel,
-      prefixIcon: const Icon(Icons.search),
+  Widget _searchField(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: DartsSpace.itemGap),
+    child: TextField(
+      key: const Key('players-search'),
+      decoration: InputDecoration(
+        labelText: context.l10n.setupSearchLabel,
+        prefixIcon: const Icon(Icons.search),
+      ),
+      onChanged: (value) => setState(() => _query = value),
     ),
-    onChanged: (value) => setState(() => _query = value),
   );
 
   Widget _noMatch(BuildContext context) => Padding(
@@ -359,6 +366,7 @@ class _SetupScreenState extends State<SetupScreen> {
           )
         else
           ..._playerSections(context),
+        const SizedBox(height: DartsSpace.sectionAbove),
         TextField(
           controller: _newName,
           textCapitalization: TextCapitalization.words,
@@ -373,7 +381,7 @@ class _SetupScreenState extends State<SetupScreen> {
           ),
           onSubmitted: (_) => _addPlayer(),
         ),
-        const SizedBox(height: DartsSpace.sm),
+        const SizedBox(height: DartsSpace.fieldGap),
         Wrap(
           spacing: DartsSpace.sm,
           runSpacing: DartsSpace.sm,
@@ -394,8 +402,7 @@ class _SetupScreenState extends State<SetupScreen> {
           ],
         ),
         if (setup.picked.length > 1) ...[
-          const SizedBox(height: DartsSpace.xl),
-          Text(l10n.setupOrderTitle, style: textTheme.titleLarge),
+          SectionTitle(l10n.setupOrderTitle),
           Text(
             l10n.setupOrderHint,
             key: const Key('reorder-hint'),
@@ -403,6 +410,7 @@ class _SetupScreenState extends State<SetupScreen> {
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
+          const SizedBox(height: DartsSpace.itemGap),
           ReorderableListView(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -436,9 +444,7 @@ class _SetupScreenState extends State<SetupScreen> {
         ],
         // Two players are two sides already: teams start at three.
         if (setup.picked.length > 2) ...[
-          const SizedBox(height: DartsSpace.xl),
-          Text(l10n.setupTeamsTitle, style: textTheme.titleLarge),
-          const SizedBox(height: DartsSpace.sm),
+          SectionTitle(l10n.setupTeamsTitle),
           SegmentedButton<int>(
             key: const Key('team-count'),
             segments: [
@@ -475,7 +481,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.only(top: DartsSpace.xs),
+              padding: const EdgeInsets.only(top: DartsSpace.fieldGap),
               child: Text(
                 [
                   for (final (i, side) in setup.sides.indexed)
@@ -512,7 +518,7 @@ class _SetupScreenState extends State<SetupScreen> {
         ),
         if (reason != null)
           Padding(
-            padding: const EdgeInsets.only(top: DartsSpace.sm),
+            padding: const EdgeInsets.only(top: DartsSpace.itemGap),
             child: Text(
               reason,
               key: const Key('setup-next-reason'),
@@ -565,8 +571,8 @@ class _SetupScreenState extends State<SetupScreen> {
       gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 120,
         mainAxisExtent: 96 * max(1, MediaQuery.textScalerOf(context).scale(1)),
-        crossAxisSpacing: DartsSpace.sm,
-        mainAxisSpacing: DartsSpace.sm,
+        crossAxisSpacing: DartsSpace.md,
+        mainAxisSpacing: DartsSpace.md,
       ),
       children: [
         for (final kind in setup.offeredKinds)
@@ -608,12 +614,12 @@ class _SetupScreenState extends State<SetupScreen> {
             ),
           ],
         ),
-        const SizedBox(height: DartsSpace.md),
+        const SizedBox(height: DartsSpace.fieldGap),
         RulesForm(setup: setup),
         if (_problemText(l10n, setup, setup.kind, setup.problem)
             case final text?)
           Padding(
-            padding: const EdgeInsets.only(top: DartsSpace.sm),
+            padding: const EdgeInsets.only(top: DartsSpace.fieldGap),
             child: Text(
               text,
               key: const Key('setup-problem'),
@@ -638,6 +644,7 @@ class _SetupScreenState extends State<SetupScreen> {
           icon: const Icon(Icons.menu_book_outlined),
           label: Text(l10n.setupRulesButton),
         ),
+        const SizedBox(height: DartsSpace.itemGap),
         FilledButton(
           key: const Key('setup-start'),
           onPressed: setup.canStart

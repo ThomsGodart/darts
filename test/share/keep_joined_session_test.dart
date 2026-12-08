@@ -116,18 +116,18 @@ void main() {
     expect(await catalog.archived(), [bob]);
   });
 
-  test('someone said to be new although their name is known gets a name '
-      'of their own', () async {
+  test('someone said to be new although their name is known is a new player '
+      'of the same name', () async {
     final guest = await joinGameOf(['Ana', 'Bob']);
 
     await launcher.keep(guest, const {});
 
     expect(
       (await catalog.active()).map((p) => p.name),
-      containsAll(['Ana', 'Ana (2)', 'Bob']),
+      unorderedEquals(['Ana', 'Ana', 'Bob', 'Zoé']),
     );
     final record = (await launcher.history()).single;
-    expect(record.state.game!.players.first.name, 'Ana (2)');
+    expect(record.state.game!.players.first.id, isNot(ana.id));
   });
 
   test('the members of a team are told apart too', () async {

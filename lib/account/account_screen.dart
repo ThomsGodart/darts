@@ -265,7 +265,7 @@ class _SignInPanelState extends State<SignInPanel> {
                         : l10n.accountEmailInvalid;
                   },
                 ),
-                const SizedBox(height: DartsSpace.md),
+                const SizedBox(height: DartsSpace.fieldGap),
                 TextFormField(
                   key: const Key('account-password'),
                   controller: _password,
@@ -318,7 +318,7 @@ class _SignInPanelState extends State<SignInPanel> {
           ),
         ),
         if (error != null) ...[
-          const SizedBox(height: DartsSpace.md),
+          const SizedBox(height: DartsSpace.fieldGap),
           Semantics(
             liveRegion: true,
             child: Text(
@@ -331,13 +331,13 @@ class _SignInPanelState extends State<SignInPanel> {
           ),
         ],
         if (_notice case (final kind, final email)) ...[
-          const SizedBox(height: DartsSpace.md),
+          const SizedBox(height: DartsSpace.fieldGap),
           Text(switch (kind) {
             _Notice.signUpSent => l10n.accountSignUpNotice,
             _Notice.resetSent => l10n.accountResetSent(email),
           }, key: const Key('account-notice')),
         ],
-        const SizedBox(height: DartsSpace.lg),
+        const SizedBox(height: DartsSpace.sectionAbove),
         FilledButton(
           key: const Key('account-submit'),
           onPressed: _busy ? null : _submit,
@@ -354,7 +354,7 @@ class _SignInPanelState extends State<SignInPanel> {
                 ),
         ),
         if (widget.account.offersGoogle) ...[
-          const SizedBox(height: DartsSpace.md),
+          const SizedBox(height: DartsSpace.fieldGap),
           Row(
             children: [
               const Expanded(child: Divider()),
@@ -365,7 +365,7 @@ class _SignInPanelState extends State<SignInPanel> {
               const Expanded(child: Divider()),
             ],
           ),
-          const SizedBox(height: DartsSpace.md),
+          const SizedBox(height: DartsSpace.fieldGap),
           OutlinedButton.icon(
             key: const Key('account-google'),
             onPressed: _busy
@@ -582,7 +582,7 @@ class _SignedInState extends State<_SignedIn> {
             ),
           ),
         ),
-        const SizedBox(height: DartsSpace.md),
+        const SizedBox(height: DartsSpace.lg),
         Row(
           key: const Key('own-player'),
           mainAxisAlignment: MainAxisAlignment.center,
@@ -610,7 +610,7 @@ class _SignedInState extends State<_SignedIn> {
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall,
         ),
-        const SizedBox(height: DartsSpace.lg),
+        const SizedBox(height: DartsSpace.sectionAbove),
         Row(
           children: [
             Expanded(
@@ -643,7 +643,7 @@ class _SignedInState extends State<_SignedIn> {
           ],
         ),
         if (error != null) ...[
-          const SizedBox(height: DartsSpace.md),
+          const SizedBox(height: DartsSpace.fieldGap),
           Semantics(
             liveRegion: true,
             child: Text(
@@ -655,7 +655,7 @@ class _SignedInState extends State<_SignedIn> {
             ),
           ),
         ],
-        const Divider(height: DartsSpace.xl),
+        const Divider(height: DartsSpace.xxl),
         if (_account.friends != null)
           ListTile(
             key: const Key('friends-row'),

@@ -346,13 +346,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: const Icon(Icons.add),
                       label: Text(context.l10n.homeNewSession),
                     ),
-                    if (launcher.canShare)
+                    if (launcher.canShare) ...[
+                      const SizedBox(height: DartsSpace.itemGap),
                       TextButton.icon(
                         onPressed: _join,
                         icon: const Icon(Icons.cast_connected),
                         label: Text(context.l10n.homeJoin),
                       ),
-                    const SizedBox(height: DartsSpace.lg),
+                    ],
+                    const SizedBox(height: DartsSpace.sectionAbove),
                     _LastSessions(
                       recent: _recent,
                       open: _openSession,
@@ -428,12 +430,12 @@ class _ResumeCard extends StatelessWidget {
         final state = snapshot.data;
         if (state == null) return const SizedBox.shrink();
         return Padding(
-          padding: const EdgeInsets.only(bottom: DartsSpace.md),
+          padding: const EdgeInsets.only(bottom: DartsSpace.lg),
           child: Card(
             key: const Key('home-resume-card'),
             margin: EdgeInsets.zero,
             child: Padding(
-              padding: const EdgeInsets.all(DartsSpace.md),
+              padding: const EdgeInsets.all(DartsSpace.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -441,7 +443,7 @@ class _ResumeCard extends StatelessWidget {
                     l10n.homeResumeCardTitle,
                     style: theme.textTheme.titleMedium,
                   ),
-                  const SizedBox(height: DartsSpace.xs),
+                  const SizedBox(height: DartsSpace.sm),
                   Text(
                     [
                       state.players.map((p) => p.name).join(', '),
@@ -515,6 +517,7 @@ class _LastSessions extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l10n.homeLastSessions, style: theme.textTheme.titleMedium),
+            const SizedBox(height: DartsSpace.sectionBelow),
             for (final record in sessions)
               ListTile(
                 key: Key('home-recent-${record.id}'),
@@ -544,7 +547,10 @@ class _Greeting extends StatelessWidget {
       final name = account.user == null ? null : account.displayName;
       if (name == null) return const SizedBox.shrink();
       return Padding(
-        padding: const EdgeInsets.only(top: DartsSpace.sm),
+        padding: const EdgeInsets.only(
+          top: DartsSpace.sm,
+          bottom: DartsSpace.lg,
+        ),
         child: Text(
           context.l10n.homeGreeting(name),
           key: const Key('home-greeting'),

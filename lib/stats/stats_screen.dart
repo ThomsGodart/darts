@@ -156,6 +156,7 @@ class _StatsScreenState extends State<StatsScreen> {
                     key: const Key('stats-load-error'),
                     textAlign: TextAlign.center,
                   ),
+                  const SizedBox(height: DartsSpace.itemGap),
                   TextButton(
                     key: const Key('stats-retry'),
                     onPressed: _reload,
@@ -233,7 +234,7 @@ class _StatsScreenState extends State<StatsScreen> {
     ]..sort((a, b) => b.gamesPlayed.compareTo(a.gamesPlayed));
 
     return ListView(
-      padding: const EdgeInsets.symmetric(vertical: DartsSpace.sm),
+      padding: const EdgeInsets.symmetric(vertical: DartsSpace.md),
       children: [
         _ChipRow(
           key: const Key('stats-kinds'),
@@ -249,7 +250,7 @@ class _StatsScreenState extends State<StatsScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: DartsSpace.lg,
-            vertical: DartsSpace.xs,
+            vertical: DartsSpace.sm,
           ),
           child: SegmentedButton<StatsPeriod>(
             key: const Key('stats-period'),
@@ -269,7 +270,7 @@ class _StatsScreenState extends State<StatsScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: DartsSpace.lg,
-              vertical: DartsSpace.xs,
+              vertical: DartsSpace.sm,
             ),
             child: SegmentedButton<Participation>(
               key: const Key('stats-participation'),
@@ -334,7 +335,7 @@ class _StatsScreenState extends State<StatsScreen> {
                 ),
             ],
           ),
-        const SizedBox(height: DartsSpace.sm),
+        const SizedBox(height: DartsSpace.lg),
         if (stats.isEmpty)
           Padding(
             padding: const EdgeInsets.all(DartsSpace.xl),
@@ -362,7 +363,7 @@ class _ChipRow extends StatelessWidget {
     scrollDirection: Axis.horizontal,
     padding: const EdgeInsets.symmetric(
       horizontal: DartsSpace.lg,
-      vertical: DartsSpace.xs,
+      vertical: DartsSpace.sm,
     ),
     child: Row(
       children: [

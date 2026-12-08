@@ -367,6 +367,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       ),
       Wrap(
         spacing: DartsSpace.sm,
+        runSpacing: DartsSpace.itemGap,
         children: [
           OutlinedButton.icon(
             key: const Key('friends-qr'),
@@ -394,11 +395,12 @@ class _FriendsScreenState extends State<FriendsScreen> {
         Player(id: id, name: name, avatarIcon: icon, avatarColor: color);
     return [
       if (data.requests.isNotEmpty) ...[
-        const SizedBox(height: DartsSpace.lg),
+        const SizedBox(height: DartsSpace.sectionAbove),
         Text(
           l10n.friendsRequestsHeading(data.requests.length),
           style: theme.textTheme.titleMedium,
         ),
+        const SizedBox(height: DartsSpace.sectionBelow),
         for (final request in data.requests) ...[
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -417,6 +419,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
             alignment: AlignmentDirectional.centerEnd,
             child: Wrap(
               spacing: DartsSpace.sm,
+              runSpacing: DartsSpace.itemGap,
               children: [
                 TextButton(
                   key: Key('friend-refuse-${request.fromUser}'),
@@ -439,12 +442,13 @@ class _FriendsScreenState extends State<FriendsScreen> {
       ],
       if (data.friends.isEmpty && data.requests.isEmpty)
         Padding(
-          padding: const EdgeInsets.only(top: DartsSpace.lg),
+          padding: const EdgeInsets.only(top: DartsSpace.sectionAbove),
           child: Text(l10n.friendsEmpty, style: theme.textTheme.bodyMedium),
         ),
       if (data.friends.isNotEmpty) ...[
-        const SizedBox(height: DartsSpace.lg),
+        const SizedBox(height: DartsSpace.sectionAbove),
         Text(l10n.friendsListHeading, style: theme.textTheme.titleMedium),
+        const SizedBox(height: DartsSpace.sectionBelow),
         for (final friend in data.friends)
           ListTile(
             contentPadding: EdgeInsets.zero,

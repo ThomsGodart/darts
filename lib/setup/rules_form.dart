@@ -19,6 +19,7 @@ class RulesForm extends StatelessWidget {
     final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: DartsSpace.itemGap,
       children: [
         ...switch (setup.config) {
           final X01Config x01 => [
@@ -106,7 +107,6 @@ class RulesForm extends StatelessWidget {
               ),
             ),
             if (x01.legsToWin > 1) ...[
-              const SizedBox(height: DartsSpace.sm),
               SegmentedButton<int>(
                 key: const Key('sets-to-win'),
                 segments: [
@@ -142,7 +142,6 @@ class RulesForm extends StatelessWidget {
               onSelectionChanged: (s) =>
                   setup.config = CricketConfig(variant: s.single, input: input),
             ),
-            const SizedBox(height: DartsSpace.sm),
             SegmentedButton<CricketInput>(
               key: const Key('cricket-input'),
               segments: [
@@ -208,7 +207,6 @@ class RulesForm extends StatelessWidget {
                 doublesToKiller: doublesToKiller,
               ),
             ),
-            const SizedBox(height: DartsSpace.sm),
             SegmentedButton<int>(
               segments: [
                 for (final doubles in KillerConfig.doublesToKillerOptions)

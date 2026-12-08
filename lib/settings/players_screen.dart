@@ -153,7 +153,12 @@ class _PlayersScreenState extends State<PlayersScreen> {
         title: Text(l10n.playersLinkTitle(player.name)),
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: DartsSpace.lg),
+            padding: const EdgeInsets.fromLTRB(
+              DartsSpace.lg,
+              0,
+              DartsSpace.lg,
+              DartsSpace.itemGap,
+            ),
             child: Text(l10n.playersLinkBody),
           ),
           for (final f in friends)
@@ -190,7 +195,8 @@ class _PlayersScreenState extends State<PlayersScreen> {
                 if (active.isEmpty)
                   Text(l10n.playersEmpty, key: const Key('players-empty')),
                 for (final player in active) _row(player, l10n),
-                if (_archived.isNotEmpty)
+                if (_archived.isNotEmpty) ...[
+                  const SizedBox(height: DartsSpace.sectionAbove),
                   ExpansionTile(
                     key: const Key('players-archived'),
                     title: Text(l10n.playersArchivedTitle(_archived.length)),
@@ -211,13 +217,14 @@ class _PlayersScreenState extends State<PlayersScreen> {
                         ),
                     ],
                   ),
+                ],
               ],
             ),
       bottomNavigationBar: _selected.isEmpty
           ? null
           : SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(DartsSpace.md),
+                padding: const EdgeInsets.all(DartsSpace.lg),
                 child: FilledButton(
                   key: const Key('players-remove'),
                   onPressed: _remove,

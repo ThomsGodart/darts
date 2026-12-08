@@ -6,6 +6,7 @@ import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../session_launcher.dart';
 import '../settings/app_settings.dart';
+import '../theme/darts_space.dart';
 import 'formatting.dart';
 import 'hide_session.dart';
 import 'session_detail_screen.dart';
@@ -222,6 +223,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       key: const Key('history-load-error'),
                       textAlign: TextAlign.center,
                     ),
+                    const SizedBox(height: DartsSpace.itemGap),
                     TextButton(
                       key: const Key('history-retry'),
                       onPressed: _reload,
@@ -240,6 +242,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               return Center(child: Text(context.l10n.historyEmpty));
             }
             return ListView(
+              padding: const EdgeInsets.symmetric(vertical: DartsSpace.sm),
               children: [
                 for (final record in history)
                   ListTile(
@@ -267,7 +270,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     onLongPress: () =>
                         record.fromFriend ? _hide(record) : _delete(record),
                   ),
-                if (data.hidden.isNotEmpty)
+                if (data.hidden.isNotEmpty) ...[
+                  const SizedBox(height: DartsSpace.sectionAbove),
                   ListTile(
                     key: const Key('history-hidden-entry'),
                     leading: const Icon(Icons.visibility_off_outlined),
@@ -276,6 +280,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                     onTap: () => _showHidden(data.hidden),
                   ),
+                ],
               ],
             );
           },

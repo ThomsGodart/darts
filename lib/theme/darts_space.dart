@@ -9,6 +9,14 @@ abstract final class DartsSpace {
   static const xl = 24.0;
   static const xxl = 32.0;
 
+  /// What the screens read for the gaps between things (DESIGN.md):
+  /// clear space above a section header and less below it, between list
+  /// items and buttons, between form fields.
+  static const sectionAbove = xl;
+  static const sectionBelow = sm;
+  static const itemGap = sm;
+  static const fieldGap = lg;
+
   /// Minimum interactive target (Material / a11y).
   static const tap = 48.0;
 

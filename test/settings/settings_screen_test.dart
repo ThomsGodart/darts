@@ -205,6 +205,14 @@ void main() {
       return store;
     }
 
+    /// Scrolls the setting [key] into view: a long list builds lazily.
+    Future<void> reveal(WidgetTester tester, String key) =>
+        tester.scrollUntilVisible(
+          find.byKey(Key(key)),
+          100,
+          scrollable: find.byType(Scrollable).first,
+        );
+
     /// Taps the segment [label] of the setting [key], scrolled into view.
     Future<void> choose(WidgetTester tester, String key, String label) async {
       final segment = find.descendant(
@@ -268,6 +276,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('settings-button')));
       await tester.pumpAndSettle();
+      await reveal(tester, 'cricket-entry');
       expect(
         tester
             .widget<SegmentedButton<CricketInput>>(
@@ -320,6 +329,7 @@ void main() {
         tester,
       ) async {
         final store = await openSettings(tester);
+        await reveal(tester, key);
         expect(
           tester.widget<SwitchListTile>(find.byKey(Key(key))).value,
           isTrue,
@@ -337,6 +347,7 @@ void main() {
       tester,
     ) async {
       final store = await openSettings(tester);
+      await reveal(tester, 'board-entry');
       expect(
         tester
             .widget<SwitchListTile>(find.byKey(const Key('board-entry')))
@@ -357,6 +368,7 @@ void main() {
       tester,
     ) async {
       final store = await openSettings(tester);
+      await reveal(tester, 'input-side');
       expect(
         tester
             .widget<SegmentedButton<InputSide>>(
