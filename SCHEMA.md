@@ -99,7 +99,7 @@ Réglages (`settings`, une ligne par clé ; clés stockées, jamais renommées) 
 | Clé | Valeurs stockées | Défaut (clé absente) |
 |---|---|---|
 | `locale` | `system`, `fr`, `en` | `system` |
-| `themeMode` | `dark`, `light`, `system` | `dark` (le thème actuel est sombre ; « Clair » est à créer) |
+| `themeMode` | `dark`, `light`, `system` | `dark` (fait : Sombre, Clair, Système) |
 | `x01Entry` | `total`, `darts` | `total` |
 | `cricketEntry` | `CricketInput.name` : `board`, `keypad` | `board` |
 | `hiddenGames` | JSON : liste triée de noms de `GameKind` (ADR 0002) cachés | `[]` (tous affichés) |
