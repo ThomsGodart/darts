@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'cloud.dart';
@@ -16,10 +18,15 @@ class SupabaseCloudStore implements CloudStore {
   /// migration (avatars) is missing.
   static const _missingColumn = 'PGRST204';
 
-  /// Runs [request], a missing schema told as [CloudNotReady].
+  /// How long one request may take: a request that never answers would
+  /// otherwise keep the sync busy until the app restarts.
+  static const requestTimeout = Duration(seconds: 20);
+
+  /// Runs [request], a missing schema told as [CloudNotReady], a request
+  /// that takes longer than [requestTimeout] as a [TimeoutException].
   static Future<T> _call<T>(Future<T> Function() request) async {
     try {
-      return await request();
+      return await request().timeout(requestTimeout);
     } on PostgrestException catch (error) {
       if (_missing.contains(error.code) || error.code == _missingColumn) {
         throw CloudNotReady(error);

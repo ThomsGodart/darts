@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:darts_points_counter/sync/cloud.dart';
 import 'package:darts_points_counter/sync/supabase_cloud_store.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,5 +42,17 @@ void main() {
       ),
       DateTime.utc(2026, 12, 7, 18, 4, 0, 123, 456),
     );
+  });
+
+  testWidgets('a request that never answers fails after the timeout', (
+    tester,
+  ) async {
+    Object? failure;
+    SupabaseCloudStore.guarded(
+      () => Completer<void>().future,
+    ).catchError((Object error) => failure = error);
+    await tester.pump(SupabaseCloudStore.requestTimeout);
+    await tester.pump(const Duration(seconds: 1));
+    expect(failure, isA<TimeoutException>());
   });
 }
