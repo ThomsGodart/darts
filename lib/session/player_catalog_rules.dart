@@ -26,30 +26,14 @@ void checkAvatarIds(String? icon, String? color) {
   }
 }
 
-/// The catalog's naming rule, over every stored entry.
-PlayerNameProblem? nameProblemAmong(
-  Iterable<CatalogEntry> entries,
-  String name, {
-  Player? renaming,
-}) {
-  final trimmed = name.trim();
-  if (trimmed.isEmpty) return PlayerNameProblem.empty;
-  final taken = entries.any(
-    (e) =>
-        !e.archived &&
-        e.player.id != renaming?.id &&
-        e.player.name.toLowerCase() == trimmed.toLowerCase(),
-  );
-  return taken ? PlayerNameProblem.taken : null;
-}
+/// The catalog's naming rule: a name is not empty. Two players may share
+/// one (docs/adr/0012, amended 2026-12-08).
+PlayerNameProblem? nameProblemOf(String name) =>
+    name.trim().isEmpty ? PlayerNameProblem.empty : null;
 
 /// The trimmed [name], or an [ArgumentError] saying why it is refused.
-String checkedPlayerName(
-  Iterable<CatalogEntry> entries,
-  String name, {
-  Player? renaming,
-}) {
-  final problem = nameProblemAmong(entries, name, renaming: renaming);
+String checkedPlayerName(String name) {
+  final problem = nameProblemOf(name);
   if (problem != null) throw ArgumentError.value(name, 'name', problem.name);
   return name.trim();
 }

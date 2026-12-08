@@ -42,3 +42,8 @@ Signed out, the app opens on signing in or creating an account, with "Jouer hors
 - The same session open on two devices of one account (sharing to yourself) is two sessions in the history.
 - Google sign-in runs natively on Android and iOS, by redirect on the web, and is not offered on desktop builds: email works everywhere.
 - Email confirmation and password reset links open the web app, which handles them.
+
+## Amended 2026-12-08: no merge by name
+
+Players are no longer merged by name when two devices of an account pull each other's players (see ADR 0012, amended the same day): two players of the same name stay two, and the journals are never rewritten for it. Adoption of the own player by name now needs the name to be unambiguous: exactly one non-friend active player has it, otherwise a new own player is made.
+

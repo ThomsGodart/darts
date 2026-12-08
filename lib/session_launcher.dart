@@ -132,15 +132,8 @@ class SessionLauncher extends ChangeNotifier {
     if (code != null) _keptCopies[code] = (await _repository.played()).first.id;
   }
 
-  /// A new player called [name], or as near as the catalog allows when
-  /// the name is taken.
-  Future<Player> _addAs(String name) async {
-    var free = name;
-    for (var n = 2; await _catalog.nameProblem(free) != null; n++) {
-      free = '$name ($n)';
-    }
-    return _catalog.add(free);
-  }
+  /// A new player called [name]; names may repeat.
+  Future<Player> _addAs(String name) => _catalog.add(name);
 
   /// Joins the session another device shares under [code]: played here
   /// too, and kept there. Throws what [SessionShare.join] throws.

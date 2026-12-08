@@ -400,13 +400,7 @@ class SetupController extends ChangeNotifier {
   Future<PlayerNameProblem?> addPlayer(String name) async {
     final problem = await _catalog.nameProblem(name);
     if (problem != null) return problem;
-    final Player player;
-    try {
-      player = await _catalog.add(name);
-    } on ArgumentError {
-      // Someone took the name between the check and the add.
-      return PlayerNameProblem.taken;
-    }
+    final player = await _catalog.add(name);
     _players = await _active();
     if (canPick(player)) _pick(player);
     _notify();
@@ -416,11 +410,7 @@ class SetupController extends ChangeNotifier {
   Future<PlayerNameProblem?> renamePlayer(Player player, String name) async {
     final problem = await _catalog.nameProblem(name, renaming: player);
     if (problem != null) return problem;
-    try {
-      await _catalog.rename(player, name);
-    } on ArgumentError {
-      return PlayerNameProblem.taken;
-    }
+    await _catalog.rename(player, name);
     _players = await _active();
     final renamed = _players.where((p) => p.id == player.id).firstOrNull;
     final index = _picked.indexWhere((p) => p.id == player.id);

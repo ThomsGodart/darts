@@ -154,8 +154,8 @@ class AccountController extends ChangeNotifier {
     }
   }
 
-  /// Finds the account's own player on this device, or makes it: a
-  /// player already named as the account becomes it, a friend never. While
+  /// Finds the account's own player on this device, or makes it: the only
+  /// player named as the account becomes it, a friend never. While
   /// the account is out of reach, a player it names that this device lacks
   /// is waited for rather than made twice. Once the own player is known
   /// and its row can have reached the server, binds it there.
@@ -174,14 +174,12 @@ class AccountController extends ChangeNotifier {
         }
       }
       final name = user.suggestedName ?? ownNameFallback;
-      final own =
-          active
-              .where(
-                (p) =>
-                    !p.isFriend && p.name.toLowerCase() == name.toLowerCase(),
-              )
-              .firstOrNull ??
-          await players.add(await _freeName(players, name));
+      // Adopted by name only when it is unambiguous: names may repeat, and
+      // guessing between two would bind the account to the wrong one.
+      final named = active.where(
+        (p) => !p.isFriend && p.name.toLowerCase() == name.toLowerCase(),
+      );
+      final own = named.length == 1 ? named.single : await players.add(name);
       _ownPlayer = own;
       if (user.playerId != own.id) await _gateway.setPlayerId(own.id);
     } catch (error) {
@@ -205,15 +203,6 @@ class AccountController extends ChangeNotifier {
     } catch (error) {
       debugPrint('Own player not claimed: $error');
     }
-  }
-
-  /// [name], or [name] followed by the first number that makes it free.
-  static Future<String> _freeName(PlayerCatalog players, String name) async {
-    var candidate = name;
-    for (var n = 2; await players.nameProblem(candidate) != null; n++) {
-      candidate = '$name $n';
-    }
-    return candidate;
   }
 
   /// Renames the own player; says why not when the name cannot be used.

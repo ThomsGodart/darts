@@ -743,7 +743,6 @@ String? _describe(AppLocalizations l10n, PlayerNameProblem? problem) =>
     switch (problem) {
       null => null,
       PlayerNameProblem.empty => l10n.setupNameEmpty,
-      PlayerNameProblem.taken => l10n.setupNameTaken,
     };
 
 class _RenameDialog extends StatefulWidget {

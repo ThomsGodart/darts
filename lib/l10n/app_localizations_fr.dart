@@ -364,9 +364,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get setupNameEmpty => 'Le nom est vide';
 
   @override
-  String get setupNameTaken => 'Ce nom est déjà pris';
-
-  @override
   String setupRemoveTitle(String name) {
     return 'Supprimer $name ?';
   }
@@ -681,9 +678,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountOwnNameEmpty => 'Saisissez un nom.';
-
-  @override
-  String get accountOwnNameTaken => 'Un autre joueur porte déjà ce nom.';
 
   @override
   String get accountFallbackName => 'Moi';

@@ -199,7 +199,7 @@ void main() {
       expect(await ana.repository.played(), hasLength(1));
     });
 
-    test('a name now taken gets the first free suffix', () async {
+    test('a name another player has is kept as it is', () async {
       await ana.catalog.add('Bob');
       await befriend();
 
@@ -207,8 +207,8 @@ void main() {
       await ana.run();
 
       final row = await ana.row(bob.own.id);
-      expect(row.name, 'Bob 2');
-      expect(row.dirty, isTrue);
+      expect(row.name, 'Bob');
+      expect(row.dirty, isFalse);
     });
 
     test('befriending again links the same row back', () async {

@@ -165,7 +165,7 @@ class DriftSyncStore implements SyncLocal {
 
   /// A friend gone from the server's list (unfriended, or the account
   /// deleted) becomes a local player again, keeping its id, so history
-  /// keeps its name; under a name now taken, it gets the first free suffix.
+  /// keeps its name (names may repeat).
   Future<void> _releaseFormerFriends(Set<String> kept) async {
     final gone = await (_db.select(
       _db.players,
@@ -180,18 +180,8 @@ class DriftSyncStore implements SyncLocal {
               value: row.uid!,
             ),
           );
-      var name = row.name;
-      if (!row.archived) {
-        for (var n = 2; await _activeNamed(name) != null; n++) {
-          name = '${row.name} $n';
-        }
-      }
       await (_db.update(_db.players)..where((p) => p.id.equals(row.id))).write(
-        PlayersCompanion(
-          friendAccount: const Value(null),
-          name: Value(name),
-          dirty: Value(row.dirty || name != row.name),
-        ),
+        const PlayersCompanion(friendAccount: Value(null)),
       );
     }
   }
@@ -200,11 +190,11 @@ class DriftSyncStore implements SyncLocal {
   Future<void> applyPlayers(List<CloudPlayer> players, {String? ownPlayerId}) =>
       _db.transaction(() async {
         for (final remote in players) {
-          await _applyPlayer(remote, ownPlayerId);
+          await _applyPlayer(remote);
         }
       });
 
-  Future<void> _applyPlayer(CloudPlayer remote, String? ownPlayerId) async {
+  Future<void> _applyPlayer(CloudPlayer remote) async {
     final local = await (_db.select(
       _db.players,
     )..where((p) => p.uid.equals(remote.id))).getSingleOrNull();
@@ -222,56 +212,9 @@ class DriftSyncStore implements SyncLocal {
       return;
     }
     if (remote.deleted) return;
-    var hasPlayed = remote.hasPlayed;
-    var dirty = false;
-    if (!remote.archived) {
-      // The same person added on two devices before they synced becomes
-      // one player. Every device keeps the smaller id, so they agree; the
-      // device holding the other one merges it when it pulls this one.
-      // The account's own player keeps its id whatever the order (docs/adr/
-      // 0012): the other one merges into it, on every device alike.
-      final twin = await _activeNamed(remote.name);
-      final keepTwin =
-          twin != null &&
-          (twin.uid == ownPlayerId ||
-              (remote.id != ownPlayerId && twin.uid!.compareTo(remote.id) < 0));
-      if (keepTwin) return;
-      if (twin != null) {
-        final changed = await _db.rewritePlayerIds({twin.uid!: remote.id});
-        await (_db.update(_db.sessions)
-              ..where((s) => s.id.isIn(changed) & s.fromFriend.equals(false)))
-            .write(const SessionsCompanion(dirty: Value(true)));
-        await (_db.delete(
-          _db.players,
-        )..where((p) => p.id.equals(twin.id))).go();
-        await _db
-            .into(_db.syncDeletions)
-            .insertOnConflictUpdate(
-              SyncDeletionsCompanion.insert(uid: twin.uid!, kind: 'player'),
-            );
-        dirty = twin.hasPlayed && !remote.hasPlayed;
-        hasPlayed = hasPlayed || twin.hasPlayed;
-      }
-    }
     await _db
         .into(_db.players)
-        .insert(
-          _companionOf(remote).copyWith(
-            uid: Value(remote.id),
-            hasPlayed: Value(hasPlayed),
-            dirty: Value(dirty),
-          ),
-        );
-  }
-
-  /// The active local player called [name]; a friend's row is never one:
-  /// it is not ours to merge.
-  Future<StoredPlayer?> _activeNamed(String name) async {
-    final wanted = name.trim().toLowerCase();
-    final active = await (_db.select(
-      _db.players,
-    )..where((p) => p.archived.equals(false) & p.friendAccount.isNull())).get();
-    return active.where((p) => p.name.toLowerCase() == wanted).firstOrNull;
+        .insert(_companionOf(remote).copyWith(uid: Value(remote.id)));
   }
 
   static PlayersCompanion _companionOf(CloudPlayer remote) => PlayersCompanion(

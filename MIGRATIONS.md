@@ -24,7 +24,7 @@
 4. Régénérer `app_database.g.dart` (`dart run build_runner build`).
 5. Tester l’ouverture d’une base créée en version 7 **et** d'une base vide. Si une colonne est lue par `select(sessions)` ou `select(players)` dans un bloc plus ancien (le bloc 5), l'ajouter aussi à ce bloc.
 
-Règle : une migration ne supprime pas de données sans être décidée. Le journal d'événements est la source de vérité d'une session : on ne réécrit pas ses événements passés. Seule exception, décidée (ADR 0008) : l'id d'un joueur dans un `game_started`, renommé par la migration 5 et quand la synchro fusionne deux joueurs du même nom.
+Règle : une migration ne supprime pas de données sans être décidée. Le journal d'événements est la source de vérité d'une session : on ne réécrit pas ses événements passés. Seule exception, décidée (ADR 0008) : l'id d'un joueur dans un `game_started`, renommé par la migration 5 (la synchro ne fusionne plus deux joueurs du même nom depuis le 2026-12-08).
 
 ## Supabase
 

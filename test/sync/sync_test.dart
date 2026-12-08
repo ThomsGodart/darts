@@ -244,7 +244,7 @@ void main() {
     expect(await tablet.names(), ['Ana']);
   });
 
-  test('the same name added on two devices becomes one player', () async {
+  test('the same name added on two devices stays two players', () async {
     final onPhone = await phone.catalog.add('Thomas');
     await phone.play([onPhone], score: 60);
     final onTablet = await tablet.catalog.add('thomas');
@@ -253,19 +253,12 @@ void main() {
     await phone.run();
     await tablet.run();
     await phone.run();
-    await tablet.run();
-    // The device that merged pushes the journals it renamed.
-    await phone.run();
-    await tablet.run();
 
-    final kept = [onPhone.id, onTablet.id]..sort();
+    final ids = [onPhone.id, onTablet.id]..sort();
     for (final device in [phone, tablet]) {
       final players = await device.catalog.active();
-      expect([for (final p in players) p.id], [kept.first]);
-      expect(await device.history(), [
-        [kept.first],
-        [kept.first],
-      ]);
+      expect([for (final p in players) p.id]..sort(), ids);
+      expect(await device.history(), hasLength(2));
     }
   });
 
@@ -355,54 +348,27 @@ void main() {
     expect(changes.sessions, isEmpty);
   });
 
-  group('the own player keeps its id', () {
-    // Smaller and larger than any random id.
+  group('players are told apart by id, not by name', () {
+    // Smaller than any random id.
     const smallest = '00000000-0000-4000-8000-000000000000';
-    const largest = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 
     Future<List<String>> ids(Device device) async => [
       for (final p in await device.catalog.active()) p.id,
     ];
 
-    test('a player of the same name with a smaller id does not replace '
-        'it', () async {
-      final device = Device(cloud);
-      addTearDown(device.db.close);
-      await device.run();
-      final own = await device.catalog.add('Ana');
-      await cloud.pushPlayers([const CloudPlayer(id: smallest, name: 'ana')]);
+    test(
+      'a pulled player of the same name as the own one stays another',
+      () async {
+        final device = Device(cloud);
+        addTearDown(device.db.close);
+        await device.run();
+        final own = await device.catalog.add('Ana');
+        await cloud.pushPlayers([const CloudPlayer(id: smallest, name: 'ana')]);
 
-      await device.run(own: own.id);
-      expect(await ids(device), [own.id]);
-    });
-
-    test('the other one, whatever its id, merges into it, and its games '
-        'follow', () async {
-      final device = Device(cloud);
-      addTearDown(device.db.close);
-      await device.run();
-      final other = await device.catalog.add('Ana');
-      await device.play([other]);
-      await cloud.pushPlayers([const CloudPlayer(id: largest, name: 'Ana')]);
-
-      await device.run(own: largest);
-      expect(await ids(device), [largest]);
-      expect(await device.history(), [
-        [largest],
-      ]);
-    });
-
-    test('without an own player, the smaller id is still kept', () async {
-      final device = Device(cloud);
-      addTearDown(device.db.close);
-      await device.run();
-      final mine = await device.catalog.add('Ana');
-      await cloud.pushPlayers([const CloudPlayer(id: smallest, name: 'Ana')]);
-
-      await device.run();
-      expect(await ids(device), [smallest]);
-      expect(mine.id, isNot(smallest));
-    });
+        await device.run(own: own.id);
+        expect(await ids(device), unorderedEquals([own.id, smallest]));
+      },
+    );
 
     test('a friend row is never merged, into or away', () async {
       final device = Device(cloud);

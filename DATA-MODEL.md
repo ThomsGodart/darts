@@ -116,7 +116,7 @@ players    clé (owner_id, id) : le même id peut exister chez plusieurs comptes
 
 1. Un id de joueur est le joueur propre d'au plus un compte (`profiles.player_id` unique), et ce lien ne change plus.
 2. Seul le propriétaire écrit une session ; une session sans propriétaire n'est écrite par personne ; un ami ne change que `hidden` sur sa propre ligne de partage.
-3. Le journal n'est jamais réécrit pour un ami ni pour « Lier à un ami » (alias `linkedTo`), seulement pour une fusion de même nom (ADR 0008), qui ne touche jamais le joueur propre ni un ami.
+3. Le journal n'est jamais réécrit pour un ami ni pour « Lier à un ami » (alias `linkedTo`), et plus pour une fusion de même nom : deux joueurs de même nom restent deux (ADR 0008 et 0012, amendés le 2026-12-08).
 4. Une session d'ami n'est jamais envoyée par l'appareil qui la reçoit.
 5. Une session sans propriétaire existe tant qu'au moins un ami la lit (une ligne `session_shares`) ; la dernière partie, elle est supprimée.
 

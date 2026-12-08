@@ -37,7 +37,7 @@ void main() {
     expect(activeRemaining(tester), '301');
   });
 
-  testWidgets('a taken name is refused inline', (tester) async {
+  testWidgets('a name another player has is allowed', (tester) async {
     await pumpApp(tester, await AppStorage.withTwoPlayers());
     await tester.tap(find.text('Nouvelle session'));
     await tester.pumpAndSettle();
@@ -46,7 +46,8 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    expect(find.text('Ce nom est déjà pris'), findsOneWidget);
+    expect(find.widgetWithText(CheckboxListTile, 'joueur 1'), findsOneWidget);
+    expect(find.widgetWithText(CheckboxListTile, 'Joueur 1'), findsOneWidget);
   });
 
   testWidgets('players are known again on the next session', (tester) async {

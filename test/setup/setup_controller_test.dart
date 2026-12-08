@@ -61,11 +61,13 @@ void main() {
     expect([for (final p in setup.picked) p.name], ['Bob']);
   });
 
-  test('a refused name is reported and nothing is added', () async {
+  test('an empty name is reported and nothing is added; a repeated one is '
+      'allowed', () async {
     final setup = await setupWith(['Ana']);
-    expect(await setup.addPlayer('ana'), PlayerNameProblem.taken);
     expect(await setup.addPlayer(' '), PlayerNameProblem.empty);
     expect(setup.players, hasLength(1));
+    expect(await setup.addPlayer('ana'), isNull);
+    expect(setup.players, hasLength(2));
   });
 
   test('renaming a picked player keeps them picked', () async {

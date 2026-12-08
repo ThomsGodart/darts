@@ -620,12 +620,6 @@ abstract class AppLocalizations {
   /// **'Le nom est vide'**
   String get setupNameEmpty;
 
-  /// Setup: a player name is already used.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ce nom est déjà pris'**
-  String get setupNameTaken;
-
   /// Setup: title of the dialog deleting a player.
   ///
   /// In fr, this message translates to:
@@ -1183,12 +1177,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Saisissez un nom.'**
   String get accountOwnNameEmpty;
-
-  /// Account: own player name is used by another player.
-  ///
-  /// In fr, this message translates to:
-  /// **'Un autre joueur porte déjà ce nom.'**
-  String get accountOwnNameTaken;
 
   /// Account: name of the own player when the account gives none.
   ///

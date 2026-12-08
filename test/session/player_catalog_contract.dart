@@ -51,17 +51,6 @@ void playerCatalogContract(
       expect(await open().archived(), isEmpty);
     });
 
-    test('restore refuses a name an active player has taken', () async {
-      final catalog = open();
-      final ana = await catalog.add('Ana');
-      await catalog.markPlayed([ana]);
-      await catalog.remove(ana);
-      await catalog.add('ANA');
-
-      await expectLater(catalog.restore(ana), throwsArgumentError);
-      expect([for (final p in await catalog.archived()) p.id], [ana.id]);
-    });
-
     test('restoring an active player is harmless', () async {
       final catalog = open();
       final ana = await catalog.add('Ana');
@@ -76,15 +65,27 @@ void playerCatalogContract(
       expect(a.id, isNot(b.id));
     });
 
-    test('names must be non-empty and not already taken', () async {
+    test('names must be non-empty; a name may be shared', () async {
       final catalog = open();
       await catalog.add('Ana');
 
       expect(await catalog.nameProblem('   '), PlayerNameProblem.empty);
-      expect(await catalog.nameProblem('ana'), PlayerNameProblem.taken);
-      expect(await catalog.nameProblem('Bob'), isNull);
+      expect(await catalog.nameProblem('ana'), isNull);
       await expectLater(catalog.add(''), throwsArgumentError);
-      await expectLater(catalog.add(' ANA '), throwsArgumentError);
+      final twin = await catalog.add(' ANA ');
+      expect(twin.name, 'ANA');
+      expect(await catalog.active(), hasLength(2));
+    });
+
+    test('an archived player comes back even if its name is used', () async {
+      final catalog = open();
+      final ana = await catalog.add('Ana');
+      await catalog.markPlayed([ana]);
+      await catalog.remove(ana);
+      await catalog.add('Ana');
+
+      await catalog.restore(ana);
+      expect(await catalog.active(), hasLength(2));
     });
 
     test('rename', () async {
@@ -94,7 +95,9 @@ void playerCatalogContract(
 
       await catalog.rename(ana, 'Ana');
       expect([for (final p in await open().active()) p.name], ['Ana', 'Bob']);
-      await expectLater(catalog.rename(ana, 'bob'), throwsArgumentError);
+      await catalog.rename(ana, 'bob');
+      expect([for (final p in await catalog.active()) p.name], ['bob', 'Bob']);
+      await expectLater(catalog.rename(ana, ' '), throwsArgumentError);
     });
 
     test('renaming to the same name with another case is allowed', () async {
@@ -144,18 +147,6 @@ void playerCatalogContract(
       await catalog.remove(ana);
       await catalog.remove(ana);
       expect(await catalog.active(), isEmpty);
-    });
-
-    test('two quick adds of one name keep a single player', () async {
-      final catalog = open();
-      final results = await Future.wait([
-        catalog.add('Ana').then<Object>((p) => p, onError: (Object e) => e),
-        catalog.add('ana').then<Object>((p) => p, onError: (Object e) => e),
-      ]);
-
-      expect(results.whereType<Player>(), hasLength(1));
-      expect(results.whereType<ArgumentError>(), hasLength(1));
-      expect(await catalog.active(), hasLength(1));
     });
 
     test('a player has no avatar until one is set', () async {

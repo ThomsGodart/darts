@@ -832,7 +832,6 @@ class _OwnNameDialogState extends State<_OwnNameDialog> {
         errorText: switch (_problem) {
           null => null,
           PlayerNameProblem.empty => context.l10n.accountOwnNameEmpty,
-          PlayerNameProblem.taken => context.l10n.accountOwnNameTaken,
         },
       ),
       onSubmitted: (_) => _save(),

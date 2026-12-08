@@ -75,3 +75,14 @@ Only the games played after the link go to the friend; past journals are not rew
 - `CloudStore` grows: `friends()`, `sharedSessions()`, `setHidden()`, `claimOwnPlayer()`; `CloudSession` gets `ownerId` (nullable), `CloudPlayer` its avatar and `linkedTo`. Code, requests and removal go through a separate `FriendsGateway` (`lib/friends/`), with an in-memory version for tests. `InMemoryCloudStore` becomes one server shared by several accounts, so that tests can play Ana and Bob.
 - A kept copy of a broadcast share (ADR 0006) and the friend's synced session are two entries in B's history. Accepted for v1.6.
 - Friend codes need the network; adding a friend offline is not possible (DESIGN.md says so).
+
+## Amended 2026-12-08: names may repeat
+
+Owner decision: two players, local, friend or own, may have the same name. The refusal of an active name (add, rename, restore, link, rename of the own player) is gone, and so is the same-name merge of a pull: two "Bob" from two devices stay two players, and ids alone decide who is who. Consequences for the rules above:
+
+- The own player's id still never changes. It no longer needs protecting from a merge, since nothing merges.
+- Adoption by name (`_ensureOwnPlayer`) takes a player only when exactly one non-friend active player has the account's name; with two or more it makes a new own player rather than guess. A friend is still never adopted.
+- A former friend keeps its name, whoever else has it: the "Bob 2" suffix is gone. A joined session's kept copy (ADR 0006) adds a new guest player under the same name as given.
+- An empty name is still refused. `SyncLocal.applyPlayers(ownPlayerId:)` is still passed but no longer used.
+- Cost: two players of one name look alike in lists; the avatar tells them apart, and a friend shows its account badge in the player pick.
+

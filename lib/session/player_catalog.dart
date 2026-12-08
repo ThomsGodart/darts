@@ -2,7 +2,7 @@ import 'player.dart';
 import 'player_catalog_rules.dart';
 
 /// Why a name cannot be given to a player.
-enum PlayerNameProblem { empty, taken }
+enum PlayerNameProblem { empty }
 
 /// The players known to the app, kept between sessions.
 abstract interface class PlayerCatalog {
@@ -12,8 +12,8 @@ abstract interface class PlayerCatalog {
   /// Players removed after they played: kept so past games stay readable.
   Future<List<Player>> archived();
 
-  /// Why [name] cannot be used, or null if it can. A name is taken when an
-  /// active player has it, whatever the case; [renaming] may keep its own.
+  /// Why [name] cannot be used, or null if it can: only an empty name is
+  /// refused, two players may share a name. [renaming] is kept for callers.
   Future<PlayerNameProblem?> nameProblem(String name, {Player? renaming});
 
   /// Adds a player; throws [ArgumentError] when [nameProblem] objects.
@@ -25,8 +25,7 @@ abstract interface class PlayerCatalog {
   /// Deletes a player who never played; archives one who did.
   Future<void> remove(Player player);
 
-  /// Brings an archived [player] back among the active ones; throws
-  /// [ArgumentError] when an active player now has its name. Harmless on a
+  /// Brings an archived [player] back among the active ones. Harmless on a
   /// player who is not archived.
   Future<void> restore(Player player);
 
@@ -75,13 +74,13 @@ class InMemoryPlayerCatalog implements PlayerCatalog {
   Future<PlayerNameProblem?> nameProblem(
     String name, {
     Player? renaming,
-  }) async => nameProblemAmong(_entries, name, renaming: renaming);
+  }) async => nameProblemOf(name);
 
   @override
   Future<Player> add(String name) async {
     final player = Player(
       id: 'p${_storage.nextId++}',
-      name: checkedPlayerName(_entries, name),
+      name: checkedPlayerName(name),
     );
     _entries.add(CatalogEntry(player));
     return player;
@@ -92,7 +91,7 @@ class InMemoryPlayerCatalog implements PlayerCatalog {
     final entry = _entryOf(player);
     entry.player = Player(
       id: player.id,
-      name: checkedPlayerName(_entries, name, renaming: player),
+      name: checkedPlayerName(name),
       avatarIcon: entry.player.avatarIcon,
       avatarColor: entry.player.avatarColor,
       isFriend: entry.player.isFriend,
@@ -114,7 +113,6 @@ class InMemoryPlayerCatalog implements PlayerCatalog {
   Future<void> restore(Player player) async {
     final entry = _entries.where((e) => e.player.id == player.id).firstOrNull;
     if (entry == null || !entry.archived) return;
-    checkedPlayerName(_entries, entry.player.name);
     entry.archived = false;
   }
 

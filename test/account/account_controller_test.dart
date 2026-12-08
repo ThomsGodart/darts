@@ -175,16 +175,17 @@ void main() {
       expect(rig.controller.ownPlayer!.name, 'Thomas G.');
     });
 
-    test('the own player can be renamed, not to a name taken', () async {
+    test('the own player can be renamed, even to a name another has', () async {
       final rig = await signedIn();
       await rig.players.add('Bob');
       expect(await rig.controller.renameOwnPlayer('Annie'), isNull);
       expect(rig.controller.ownPlayer!.name, 'Annie');
+      expect(await rig.controller.renameOwnPlayer('bob'), isNull);
+      expect(rig.controller.ownPlayer!.name, 'bob');
       expect(
-        await rig.controller.renameOwnPlayer('bob'),
-        PlayerNameProblem.taken,
+        await rig.controller.renameOwnPlayer(' '),
+        PlayerNameProblem.empty,
       );
-      expect(rig.controller.ownPlayer!.name, 'Annie');
     });
 
     test('a player the account names but this device lacks yet is not '
@@ -287,6 +288,20 @@ void main() {
       final rig = await signedIn();
       await rig.controller.sync();
       expect(rig.local.ownPlayerIds.last, rig.controller.ownPlayer!.id);
+    });
+
+    test('two players named like the account: none is adopted, a new own '
+        'player is made', () async {
+      final rig = AccountRig();
+      final first = await rig.players.add('ana');
+      final second = await rig.players.add('Ana');
+      rig.gateway.register('ana@example.com', 'secret-123');
+      await rig.controller.signIn('ana@example.com', 'secret-123');
+      await pumpEventQueue();
+
+      expect(rig.controller.ownPlayer!.id, isNot(first.id));
+      expect(rig.controller.ownPlayer!.id, isNot(second.id));
+      expect(await rig.players.active(), hasLength(3));
     });
 
     test('a friend called like the account is not adopted as its own '

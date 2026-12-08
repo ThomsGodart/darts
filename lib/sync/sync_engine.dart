@@ -45,8 +45,8 @@ abstract interface class SyncLocal {
 
   /// Takes the players changed in the account. A player still changed
   /// here is kept as it is: it is pushed next. [ownPlayerId] is the
-  /// account's own player, when known: its id never changes, so a player
-  /// of the same name merges into it, whatever the order of the ids.
+  /// account's own player, when known. Players are told apart by id only:
+  /// two of the same name stay two (docs/adr/0012, amended 2026-12-08).
   Future<void> applyPlayers(List<CloudPlayer> players, {String? ownPlayerId});
 
   /// Takes the sessions changed in the account [accountId], but neither

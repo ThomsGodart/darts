@@ -47,13 +47,11 @@ class DriftPlayerCatalog implements PlayerCatalog {
   Future<PlayerNameProblem?> nameProblem(
     String name, {
     Player? renaming,
-  }) async => nameProblemAmong(await _entries(), name, renaming: renaming);
+  }) async => nameProblemOf(name);
 
-  // Check and write in one transaction: drift runs transactions one at a
-  // time, so two quick taps cannot both pass the name check.
   @override
   Future<Player> add(String name) => _db.transaction(() async {
-    final checked = checkedPlayerName(await _entries(), name);
+    final checked = checkedPlayerName(name);
     final uid = newUuid();
     await _db
         .into(_db.players)
@@ -63,7 +61,7 @@ class DriftPlayerCatalog implements PlayerCatalog {
 
   @override
   Future<void> rename(Player player, String name) => _db.transaction(() async {
-    final checked = checkedPlayerName(await _entries(), name, renaming: player);
+    final checked = checkedPlayerName(name);
     await _update(
       player,
       PlayersCompanion(name: Value(checked), dirty: const Value(true)),
@@ -99,7 +97,6 @@ class DriftPlayerCatalog implements PlayerCatalog {
       throw StateError('no player ${player.id} in the catalog');
     }
     if (!entry.archived) return;
-    checkedPlayerName(entries, entry.player.name);
     // Back among the players, no longer shown under a friend.
     await _update(
       player,
