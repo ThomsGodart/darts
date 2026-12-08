@@ -8,6 +8,7 @@ class Player {
     this.botAverage,
     this.avatarIcon,
     this.avatarColor,
+    this.isFriend = false,
   });
 
   /// A team: one side of a game, its [members] taking turns to throw.
@@ -38,6 +39,11 @@ class Player {
   /// never written to a journal.
   final String? avatarIcon;
   final String? avatarColor;
+
+  /// Whether the player is an account friend (a stored friend account on
+  /// this device). Set by the catalog only; not part of equality, and never
+  /// written to a journal.
+  final bool isFriend;
 
   bool get isTeam => members.isNotEmpty;
 

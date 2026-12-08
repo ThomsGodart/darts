@@ -105,6 +105,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupNoPlayers => 'No players — add one below';
 
   @override
+  String get setupSectionFriends => 'Friends';
+
+  @override
+  String get setupSectionRecent => 'Recent';
+
+  @override
+  String setupSectionOthers(int count) {
+    return 'Other players ($count)';
+  }
+
+  @override
+  String get setupSearchLabel => 'Search a player';
+
+  @override
+  String get setupSearchNone => 'No player found';
+
+  @override
   String setupPlayerYou(String name) {
     return '$name (you)';
   }

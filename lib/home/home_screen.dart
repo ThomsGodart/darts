@@ -76,11 +76,17 @@ class _HomeScreenState extends State<HomeScreen> {
     String? title,
     bool newSession = false,
   }) async {
+    // Without the history nobody is recent: the list is still usable.
+    final lastPlayed = await widget.launcher.lastPlayedAt().catchError(
+      (Object _) => <String, DateTime>{},
+    );
+    if (!mounted) return null;
     final setupController = widget.launcher.newSetup(
       from: from,
       ownPlayerId: widget.account?.ownPlayer?.id,
       pickOwnPlayer: newSession,
       settings: widget.settings,
+      lastPlayed: lastPlayed,
     );
     final setup = await Navigator.of(context).push<GameSetup>(
       MaterialPageRoute(

@@ -284,6 +284,36 @@ abstract class AppLocalizations {
   /// **'Aucun joueur — ajoutez-en un ci-dessous'**
   String get setupNoPlayers;
 
+  /// Setup: heading of the account friends among the players.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amis'**
+  String get setupSectionFriends;
+
+  /// Setup: heading of the players who played in the last 30 days.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récents'**
+  String get setupSectionRecent;
+
+  /// Setup: heading of the folded section with the other players, and how many.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres joueurs ({count})'**
+  String setupSectionOthers(int count);
+
+  /// Setup: label of the search field among the other players.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher un joueur'**
+  String get setupSearchLabel;
+
+  /// Setup: shown when the search matches no player.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun joueur trouvé'**
+  String get setupSearchNone;
+
   /// Setup: the signed-in person's own player in the list.
   ///
   /// In fr, this message translates to:

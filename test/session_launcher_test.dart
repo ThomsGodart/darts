@@ -3,6 +3,8 @@ import 'package:darts_points_counter/session_launcher.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  _lastPlayed();
+
   test('a refused setup leaves the open session to be resumed', () async {
     final catalog = InMemoryPlayerCatalog();
     final ana = await catalog.add('Ana');
@@ -50,6 +52,41 @@ void main() {
       final last = await launcher.lastSetup();
       expect(last!.players, [bob, ana]);
       expect(last.config, cricket);
+    },
+  );
+}
+
+void _lastPlayed() {
+  test(
+    'last played: latest game of each person, teams opened, bots out',
+    () async {
+      final catalog = InMemoryPlayerCatalog();
+      final ana = await catalog.add('Ana');
+      final bob = await catalog.add('Bob');
+      final cleo = await catalog.add('Cléo');
+      final storage = InMemorySessionStorage();
+      final launcher = SessionLauncher(
+        InMemorySessionRepository(storage),
+        catalog,
+      );
+
+      storage.now = () => DateTime(2026, 12, 1);
+      await launcher.newGame((players: [ana, bob], config: const X01Config()));
+      storage.now = () => DateTime(2026, 12, 5);
+      await launcher.newGame((
+        players: [
+          ana,
+          Player.team([bob, cleo]),
+          Player.bot(50),
+        ],
+        config: const X01Config(),
+      ));
+
+      final last = await launcher.lastPlayedAt();
+      expect(last[ana.id], DateTime(2026, 12, 5));
+      expect(last[bob.id], DateTime(2026, 12, 5));
+      expect(last[cleo.id], DateTime(2026, 12, 5));
+      expect(last, hasLength(3));
     },
   );
 }

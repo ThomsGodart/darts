@@ -106,6 +106,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get setupNoPlayers => 'Aucun joueur — ajoutez-en un ci-dessous';
 
   @override
+  String get setupSectionFriends => 'Amis';
+
+  @override
+  String get setupSectionRecent => 'Récents';
+
+  @override
+  String setupSectionOthers(int count) {
+    return 'Autres joueurs ($count)';
+  }
+
+  @override
+  String get setupSearchLabel => 'Chercher un joueur';
+
+  @override
+  String get setupSearchNone => 'Aucun joueur trouvé';
+
+  @override
   String setupPlayerYou(String name) {
     return '$name (vous)';
   }

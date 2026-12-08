@@ -172,12 +172,14 @@ class SessionLauncher extends ChangeNotifier {
     String? ownPlayerId,
     bool pickOwnPlayer = false,
     AppSettings? settings,
+    Map<String, DateTime> lastPlayed = const {},
   }) => SetupController(
     _catalog,
     from: from,
     ownPlayerId: ownPlayerId,
     pickOwnPlayer: pickOwnPlayer,
     settings: settings,
+    lastPlayed: lastPlayed,
   );
 
   /// A new session with its first game started as [setup] says. A session
@@ -217,6 +219,21 @@ class SessionLauncher extends ChangeNotifier {
     }
     // Only now do these players have a game to their name.
     await _catalog.markPlayed(peopleOf(setup.players));
+  }
+
+  /// When each person last started a game, by player id; team members
+  /// count, virtual opponents do not.
+  Future<Map<String, DateTime>> lastPlayedAt() async {
+    final last = <String, DateTime>{};
+    for (final played in await playedGames()) {
+      for (final person in peopleOf(played.game.players)) {
+        final seen = last[person.id];
+        if (seen == null || played.startedAt.isAfter(seen)) {
+          last[person.id] = played.startedAt;
+        }
+      }
+    }
+    return last;
   }
 
   /// Past and open sessions, newest first.

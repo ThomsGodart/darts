@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Setup, players: yourself first, then "Amis" (account friends), then "Récents" (played in the last 30 days, latest first); everyone else is folded under "Autres joueurs (n)", with a search (case and accents ignored) from 8 players. A player picked among the others stays in sight when the section is folded. Empty sections show no heading. Friends need the device catalog to carry the friend account (ticket 18); until then "Amis" stays empty.
+
 - Settings > Partie > "Jeux affichés": a box per game, all ticked by default, at least one (the last ticked box is disabled). The setup offers only the ticked games and "Aléatoire" draws only among them, among those the picked players can play; a rematch or next game keeps its own game even if hidden. Stored as the hidden set (`hiddenGames`), so a game added later shows up. Pressing Back during a game now always asks before cancelling it; "Confirmer avant de terminer la session" (renamed) only governs ending the session.
 
 - Settings > Partie: score entry for X01 (by total, the default, or dart by dart; the switch in the game does not change it) and for cricket (board or keypad, for new games), default X01 rules (301, 501 or 701; straight or double out) that fill a new setup but not a rematch, checkout suggestions, vibration on each dart or visit (`HapticFeedback`), keep the screen on, confirm before ending a game or a session, and the side of the buttons (right or left: in a split landscape game the input moves to the left). Each applies at once and is kept on the device; an unknown stored value means the default. X01 now opens by total unless the setting says dart by dart.

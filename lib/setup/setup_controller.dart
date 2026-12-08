@@ -37,7 +37,10 @@ class SetupController extends ChangeNotifier {
     this.ownPlayerId,
     bool pickOwnPlayer = true,
     AppSettings? settings,
-  }) : _ownOffered = !pickOwnPlayer,
+    this.lastPlayed = const {},
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now,
+       _ownOffered = !pickOwnPlayer,
        _configs = {
          for (final kind in GameKind.values) kind: defaultConfigOf(kind),
          // The rules a new game opens on are the ones set in the settings;
@@ -72,6 +75,11 @@ class SetupController extends ChangeNotifier {
   }
 
   final PlayerCatalog _catalog;
+  final DateTime Function() _clock;
+
+  /// When each person last played, by player id: what "recent" is
+  /// counted over.
+  final Map<String, DateTime> lastPlayed;
   final AppSettings? _settings;
 
   /// The game of the setup this one starts from, if any: offered even
@@ -113,6 +121,61 @@ class SetupController extends ChangeNotifier {
 
   /// Players of the catalog, by name.
   List<Player> get players => _players;
+
+  /// How long ago someone played to be "recent".
+  static const recentDays = 30;
+
+  /// From how many players the others can be searched.
+  static const searchFrom = 8;
+
+  /// The signed-in person's own player, if the catalog has it.
+  Player? get own => _players.where(isOwn).firstOrNull;
+
+  /// Account friends, by name; not the own player.
+  List<Player> get friends => [
+    for (final player in _players)
+      if (player.isFriend && !isOwn(player)) player,
+  ];
+
+  /// Players who played in the last [recentDays] days, newest first; not
+  /// the own player nor the friends.
+  List<Player> get recent {
+    final since = _clock().subtract(const Duration(days: recentDays));
+    final at = <String, DateTime>{};
+    for (final player in _players) {
+      final last = lastPlayed[player.id];
+      if (last != null && !last.isBefore(since)) at[player.id] = last;
+    }
+    return [
+      for (final player in _players)
+        if (at.containsKey(player.id) && !isOwn(player) && !player.isFriend)
+          player,
+    ]..sort((a, b) => at[b.id]!.compareTo(at[a.id]!));
+  }
+
+  /// Everyone else, by name.
+  List<Player> get others {
+    final shown = {
+      for (final p in [...friends, ...recent]) p.id,
+    };
+    return [
+      for (final player in _players)
+        if (!isOwn(player) && !shown.contains(player.id)) player,
+    ];
+  }
+
+  /// Whether the others can be searched.
+  bool get searchable => _players.length >= searchFrom;
+
+  /// The [others] whose name holds [query], ignoring case and accents; all
+  /// of them for a blank query.
+  List<Player> othersMatching(String query) {
+    final wanted = _fold(query.trim());
+    return [
+      for (final player in others)
+        if (_fold(player.name).contains(wanted)) player,
+    ];
+  }
 
   /// True until the first [load] finishes.
   bool get loading => _loading;
@@ -373,3 +436,40 @@ class SetupController extends ChangeNotifier {
     _notify();
   }
 }
+
+const _accents = {
+  'à': 'a',
+  'â': 'a',
+  'ä': 'a',
+  'á': 'a',
+  'ã': 'a',
+  'å': 'a',
+  'ç': 'c',
+  'é': 'e',
+  'è': 'e',
+  'ê': 'e',
+  'ë': 'e',
+  'î': 'i',
+  'ï': 'i',
+  'í': 'i',
+  'ì': 'i',
+  'ñ': 'n',
+  'ô': 'o',
+  'ö': 'o',
+  'ó': 'o',
+  'ò': 'o',
+  'õ': 'o',
+  'ù': 'u',
+  'û': 'u',
+  'ü': 'u',
+  'ú': 'u',
+  'ÿ': 'y',
+  'œ': 'oe',
+  'æ': 'ae',
+};
+
+/// [text] lowercased, without the common accents.
+String _fold(String text) => [
+  for (final rune in text.toLowerCase().runes)
+    _accents[String.fromCharCode(rune)] ?? String.fromCharCode(rune),
+].join();

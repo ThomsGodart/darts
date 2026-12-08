@@ -32,6 +32,12 @@ class _SetupScreenState extends State<SetupScreen> {
   final _newName = TextEditingController();
   PlayerNameProblem? _newNameProblem;
 
+  /// What is typed in the search of the other players.
+  String _query = '';
+
+  /// Whether the folded section of the other players is open.
+  bool _othersOpen = false;
+
   @override
   void initState() {
     super.initState();
@@ -113,6 +119,117 @@ class _SetupScreenState extends State<SetupScreen> {
     if (!setup.isPicked(bot)) setup.toggle(bot);
   }
 
+  Widget _playerTile(BuildContext context, Player player) {
+    final l10n = context.l10n;
+    return CheckboxListTile(
+      value: setup.isPicked(player),
+      onChanged: setup.canPick(player) ? (_) => setup.toggle(player) : null,
+      title: Row(
+        children: [
+          PlayerAvatar(player: player, size: 24),
+          const SizedBox(width: DartsSpace.sm),
+          Flexible(
+            child: Text(
+              setup.isOwn(player)
+                  ? l10n.setupPlayerYou(player.name)
+                  : player.name,
+            ),
+          ),
+        ],
+      ),
+      controlAffinity: ListTileControlAffinity.leading,
+      secondary: PopupMenuButton<void Function()>(
+        tooltip: l10n.setupPlayerOptions(player.name),
+        onSelected: (action) => action(),
+        itemBuilder: (_) => [
+          PopupMenuItem(
+            value: () => _rename(player),
+            child: Text(l10n.commonRename),
+          ),
+          PopupMenuItem(
+            value: () => _pickAvatar(player),
+            child: Text(l10n.avatarMenuItem),
+          ),
+          // The account's own player stays: it is who plays.
+          if (!setup.isOwn(player))
+            PopupMenuItem(
+              value: () => _remove(player),
+              child: Text(l10n.commonDelete),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// A heading over a group of players.
+  Widget _heading(BuildContext context, String text) => Padding(
+    padding: const EdgeInsets.only(top: DartsSpace.md),
+    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+  );
+
+  /// The players: own first, then friends, then those who played lately;
+  /// the others are folded away (with a search from 8 players), but
+  /// whoever is picked stays in sight.
+  List<Widget> _playerSections(BuildContext context) {
+    final l10n = context.l10n;
+    final own = setup.own;
+    final friends = setup.friends;
+    final recent = setup.recent;
+    final others = setup.others;
+    final fold =
+        setup.searchable &&
+        (own != null || friends.isNotEmpty || recent.isNotEmpty);
+    final matching = setup.othersMatching(_query);
+    return [
+      if (own != null) _playerTile(context, own),
+      if (friends.isNotEmpty) ...[
+        _heading(context, l10n.setupSectionFriends),
+        for (final player in friends) _playerTile(context, player),
+      ],
+      if (recent.isNotEmpty) ...[
+        _heading(context, l10n.setupSectionRecent),
+        for (final player in recent) _playerTile(context, player),
+      ],
+      if (!fold) ...[
+        if (setup.searchable) _searchField(context),
+        for (final player in matching) _playerTile(context, player),
+        if (setup.searchable && _query.isNotEmpty && matching.isEmpty)
+          _noMatch(context),
+      ] else if (others.isNotEmpty) ...[
+        // Folded, the picked ones stay listed above the fold.
+        if (!_othersOpen)
+          for (final player in others.where(setup.isPicked))
+            _playerTile(context, player),
+        ExpansionTile(
+          key: const Key('others-tile'),
+          title: Text(l10n.setupSectionOthers(others.length)),
+          tilePadding: EdgeInsets.zero,
+          initiallyExpanded: _othersOpen,
+          onExpansionChanged: (open) => setState(() => _othersOpen = open),
+          children: [
+            _searchField(context),
+            for (final player in matching) _playerTile(context, player),
+            if (_query.isNotEmpty && matching.isEmpty) _noMatch(context),
+          ],
+        ),
+      ],
+    ];
+  }
+
+  Widget _searchField(BuildContext context) => TextField(
+    key: const Key('players-search'),
+    decoration: InputDecoration(
+      labelText: context.l10n.setupSearchLabel,
+      prefixIcon: const Icon(Icons.search),
+    ),
+    onChanged: (value) => setState(() => _query = value),
+  );
+
+  Widget _noMatch(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: DartsSpace.md),
+    child: Text(context.l10n.setupSearchNone),
+  );
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -160,47 +277,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
               )
             else
-              for (final player in setup.players)
-                CheckboxListTile(
-                  value: setup.isPicked(player),
-                  onChanged: setup.canPick(player)
-                      ? (_) => setup.toggle(player)
-                      : null,
-                  title: Row(
-                    children: [
-                      PlayerAvatar(player: player, size: 24),
-                      const SizedBox(width: DartsSpace.sm),
-                      Flexible(
-                        child: Text(
-                          setup.isOwn(player)
-                              ? l10n.setupPlayerYou(player.name)
-                              : player.name,
-                        ),
-                      ),
-                    ],
-                  ),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  secondary: PopupMenuButton<void Function()>(
-                    tooltip: l10n.setupPlayerOptions(player.name),
-                    onSelected: (action) => action(),
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                        value: () => _rename(player),
-                        child: Text(l10n.commonRename),
-                      ),
-                      PopupMenuItem(
-                        value: () => _pickAvatar(player),
-                        child: Text(l10n.avatarMenuItem),
-                      ),
-                      // The account's own player stays: it is who plays.
-                      if (!setup.isOwn(player))
-                        PopupMenuItem(
-                          value: () => _remove(player),
-                          child: Text(l10n.commonDelete),
-                        ),
-                    ],
-                  ),
-                ),
+              ..._playerSections(context),
             TextField(
               controller: _newName,
               textCapitalization: TextCapitalization.words,

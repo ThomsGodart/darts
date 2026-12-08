@@ -83,6 +83,7 @@ class InMemoryPlayerCatalog implements PlayerCatalog {
       name: checkedPlayerName(_entries, name, renaming: player),
       avatarIcon: entry.player.avatarIcon,
       avatarColor: entry.player.avatarColor,
+      isFriend: entry.player.isFriend,
     );
   }
 
@@ -113,6 +114,20 @@ class InMemoryPlayerCatalog implements PlayerCatalog {
       name: entry.player.name,
       avatarIcon: icon,
       avatarColor: color,
+      isFriend: entry.player.isFriend,
+    );
+  }
+
+  /// Marks [player] as an account friend, or not: what a stored friend
+  /// account does in a persistent catalog.
+  void setFriend(Player player, {required bool friend}) {
+    final entry = _entryOf(player);
+    entry.player = Player(
+      id: entry.player.id,
+      name: entry.player.name,
+      avatarIcon: entry.player.avatarIcon,
+      avatarColor: entry.player.avatarColor,
+      isFriend: friend,
     );
   }
 }
