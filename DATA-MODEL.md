@@ -80,3 +80,48 @@ auth.users 1 ──── n public.sessions   (owner_id)
 
 - Le domaine s'appelait « soirée » avant la migration 3 : les noms `soirees` et `soiree_events` ont disparu, voir [MIGRATIONS.md](MIGRATIONS.md).
 - Un événement de fin de session s'appelle `session_ended` (anciennement `soiree_ended`).
+
+## Prévu (v1.6) : amis et sessions partagées
+
+> **Planned, pas encore dans le code.** Décisions : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md) (amis), [ADR 0013](docs/adr/0013-avatars-are-ids-on-players.md) (avatars). Colonnes : [SCHEMA.md](SCHEMA.md), section « Prévu (v1.6) ».
+
+### Entités nouvelles ou changées
+
+- **Joueur** : gagne un **avatar** (`avatarIcon`, `avatarColor`, ids ; nul = tiré de l'id). Un joueur peut être un **ami** (`friendAccount` posé) : son id est le joueur propre de l'ami, son nom et son avatar viennent du compte de l'ami. Un joueur local **lié** à un ami (`linkedTo`) est archivé ; ses anciennes parties s'affichent sous l'ami, sur mes appareils seulement.
+- **Session** : peut appartenir à un ami (`ownerAccount` posé) : enregistrée par lui, lue ici, jamais modifiée ni envoyée d'ici ; je peux la **masquer** (`hidden`), pour moi seul.
+- **Profil** (serveur) : lie un compte à son joueur propre, une fois. C'est lui, pas la métadonnée `player_id`, qui décide qui lit quoi.
+- **Code d'ami** (serveur) : un par compte, 7 jours, renouvelable.
+- **Demande d'amitié** (serveur) : B a saisi le code de A ; A accepte ou refuse.
+- **Amitié** (serveur) : une ligne par paire de comptes ; l'un ou l'autre la retire.
+- **Partage de session** (serveur) : la session S de A est lisible par B. Posé par le serveur quand le joueur propre de B est dans le journal de S et que A et B sont amis à l'écriture de S. Survit au retrait de l'ami.
+
+### Relations (serveur)
+
+```
+auth.users 1 ──── 0..1 profiles          (user_id)
+profiles   n ──── 1 players               (user_id, player_id) → (owner_id, id)
+auth.users 1 ──── 0..1 friend_codes      (user_id)
+auth.users n ──── n auth.users            friend_requests (from_user → to_user)
+auth.users n ──── n auth.users            friendships (user_low, user_high)
+sessions   1 ──── n session_shares ──── 1 auth.users   (l'ami qui lit)
+players    clé (owner_id, id) : le même id peut exister chez plusieurs comptes (un ami)
+```
+
+### Invariants
+
+1. Un id de joueur est le joueur propre d'au plus un compte (`profiles.player_id` unique), et ce lien ne change plus.
+2. Seul le propriétaire écrit une session ; un ami ne change que `hidden` sur sa propre ligne de partage.
+3. Le journal n'est jamais réécrit pour un ami ni pour « Lier à un ami » (alias `linkedTo`), seulement pour une fusion de même nom (ADR 0008), qui ne touche jamais le joueur propre ni un ami.
+4. Une session d'ami n'est jamais envoyée par l'appareil qui la reçoit.
+
+### Données personnelles (ajouts v1.6)
+
+| Donnée | Où | Qui la voit | Pourquoi | Base légale | Durée |
+|---|---|---|---|---|---|
+| Liens d'amitié et demandes | Supabase | Les deux comptes concernés | Partager les sessions jouées ensemble | Exécution du service demandé (ajout d'un ami) | Jusqu'au retrait de l'ami ou à la suppression d'un des comptes |
+| Nom et avatar du joueur propre | Supabase (`players`) | Mes amis ; celui à qui j'envoie une demande | Me reconnaître dans leurs joueurs | Exécution du service | Tant que le compte existe |
+| Sessions jouées ensemble (noms tels que tapés par celui qui a enregistré, scores) | Supabase ; appareils de l'ami | Chaque ami qui y joue | Son historique et ses stats | Exécution du service | Jusqu'à suppression de la session ou d'un des comptes ; reste chez l'ami après un retrait d'amitié |
+| Code d'ami | Supabase | Qui reçoit le code | Ajouter un ami | Exécution du service | 7 jours ou jusqu'au renouvellement |
+| Codes faux saisis (compte, instant) | Supabase | Personne (serveur) | Freiner la recherche de codes | Intérêt légitime (sécurité) | 1 jour |
+
+L'email n'est jamais montré à un ami. Une personne sans compte jouée par un ami (nom tapé sur son téléphone) apparaît chez les autres amis de la session : c'est déjà le cas sur les écrans pendant la partie ; la politique de confidentialité doit le dire.

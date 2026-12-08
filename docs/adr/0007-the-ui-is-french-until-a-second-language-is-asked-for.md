@@ -1,5 +1,7 @@
 # The UI is French until a second language is asked for
 
+**Superseded** by [ADR 0011](0011-the-ui-speaks-french-or-english-through-gen-l10n.md) (2026-12-08). Kept for the record.
+
 Every user-visible string of the app is written in French in the widgets (`Text('Nouvelle session')`), and the tests find widgets by those strings. There is no string table, no `flutter_localizations` message catalog and no ARB files.
 
 ## Decision

@@ -71,3 +71,56 @@ Source : `lib/share/supabase_share_transport.dart`.
 
 - Migrations : [MIGRATIONS.md](MIGRATIONS.md). Modèle : [DATA-MODEL.md](DATA-MODEL.md). Accès : [RLS-POLICIES.md](RLS-POLICIES.md).
 - La migration Supabase n'a pas encore été appliquée au projet distant : `supabase db push` (ticket `.scratch/accounts/issues/05-console-setup.md`).
+
+## Prévu (v1.6) : avatars, amis, sessions partagées
+
+> **Planned, pas encore dans le code.** Décisions : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md), [ADR 0013](docs/adr/0013-avatars-are-ids-on-players.md). SQL complet en brouillon : `.scratch/v1.6-comptes-amis/draft-supabase-friends.sql` (futur `supabase/migrations/20261215000000_friends.sql`).
+
+### Base locale, `schemaVersion = 7`
+
+| Table | Colonne ajoutée | Type | Rôle |
+|---|---|---|---|
+| `players` | `avatar_icon` | texte, nul | Id d'icône (`dart`, `target`…) ; nul : tirée de l'id du joueur |
+| `players` | `avatar_color` | texte, nul | Id de couleur (`red`, `teal`…) ; nul : tirée de l'id |
+| `players` | `friend_account` | texte, nul | Id du compte de l'ami (Supabase Auth) : ce joueur est un ami ; posé par la liste d'amis du serveur, jamais saisi |
+| `players` | `linked_to` | texte, nul | « Lier à un ami » : les anciennes parties de ce joueur (archivé) s'affichent sous l'ami dont c'est l'id |
+| `sessions` | `owner_account` | texte, nul | Nul : session de l'appareil ou du compte connecté. Sinon : id du compte de l'ami qui l'a enregistrée ; lecture seule |
+| `sessions` | `hidden` | booléen, défaut `false` | Session d'un ami masquée par moi (historique et stats) |
+
+Réglages (`settings`, une ligne par clé ; clés stockées, jamais renommées) : existants `portraitLock`, `playsOffline`, `statsHiddenPlayers`, `sync.cursor.<compte>`, `sync.since.<compte>` ; nouveaux :
+
+| Clé | Valeurs stockées | Défaut (clé absente) |
+|---|---|---|
+| `locale` | `system`, `fr`, `en` | `system` |
+| `themeMode` | `system`, `light`, `dark` | `system` |
+| `x01Entry` | `total`, `darts` | `total` |
+| `cricketEntry` | `CricketInput.name` : `board`, `keypad` | `board` |
+| `hiddenGames` | JSON : liste triée de noms de `GameKind` (ADR 0002) cachés | `[]` (tous affichés) |
+| `x01StartScore` | `301`, `501`, `701` | `501` |
+| `x01OutRule` | `OutRule.name` : `straight`, `double` (le réglage n'offre pas `master`) | `double` |
+| `checkoutHints` | `true` / `false` | `true` |
+| `hapticOnThrow` | `true` / `false` | `true` |
+| `keepScreenOn` | `true` / `false` | `true` |
+| `confirmGameEnd` | `true` / `false` | `true` |
+| `inputSide` | `right`, `left` | `right` |
+
+Les jeux affichés sont stockés comme ceux qu'on cache (comme `statsHiddenPlayers`) : un nouveau jeu apparaît sans rien changer. `hiddenGames` ne peut pas contenir tous les jeux (refusé par `AppSettings`).
+
+### Supabase (`public`)
+
+`players`, colonnes ajoutées : `avatar_icon text`, `avatar_color text` (format `^[a-z_]{1,32}$`), `linked_to uuid`. **Clé primaire : `(owner_id, id)`** au lieu de `id` : un ami est une ligne dans le catalogue de chaque compte qui l'a, sous le même id.
+
+| Table | Clé | Colonnes | Rôle |
+|---|---|---|---|
+| `profiles` | `user_id` | `player_id uuid` unique, `created_at` ; clé étrangère `(user_id, player_id)` → `players (owner_id, id)` | Joueur propre du compte, lié côté serveur, une fois pour toutes |
+| `friend_codes` | `user_id` | `code text` unique (8 caractères base32 de Crockford), `expires_at`, `created_at` | Code d'ami en cours du compte |
+| `friend_requests` | `(from_user, to_user)` | `created_at` | Demande d'amitié en attente |
+| `friendships` | `(user_low, user_high)` | `created_at` ; `user_low < user_high` | Une amitié, une ligne par paire |
+| `friend_code_attempts` | — | `user_id`, `at` | Codes faux saisis, pour freiner les essais |
+| `session_shares` | `(session_id, user_id)` | `hidden boolean`, `created_at` | Session partagée avec un ami qui y joue |
+
+Toutes les clés `user_id`, `from_user`, `to_user`, `user_low`, `user_high` référencent `auth.users(id)` avec `on delete cascade` ; `session_shares.session_id` référence `sessions(id)` avec `on delete cascade`.
+
+Index : `friend_requests (to_user)`, `friendships (user_high)`, `friend_code_attempts (user_id, at)`, `session_shares (user_id)`.
+
+Fonctions : `session_player_ids(jsonb)` (ids des personnes d'un journal), trigger `share_session()` (`after insert or update of events, deleted_at` sur `sessions`), `new_friend_code()`, et l'API : `claim_own_player`, `my_friend_code`, `rotate_friend_code`, `request_friend`, `my_friend_requests`, `answer_friend_request`, `remove_friend`, `my_friends`.

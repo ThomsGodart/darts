@@ -1,5 +1,7 @@
 # Accounts sync whole journals through Supabase
 
+**Amended** by [ADR 0012](0012-friends-read-the-sessions-they-played-in.md) (planned v1.6): friends, the own player bound on the server, and the server key of `players`.
+
 A person may create an account (email and password, or Google) to keep their history and statistics across devices. The account is optional: the app stays local-first, plays offline, and works the same without one. Accounts use **Supabase Auth**, already the backend for sharing, and the data sits in two Postgres tables protected by row-level security on `auth.uid()`.
 
 An account owns its players: the player catalog of a device signed in to it becomes the account's catalog, synced to its other devices. A friend's stats live in the account of whoever's phone they played on; there is no link between accounts.

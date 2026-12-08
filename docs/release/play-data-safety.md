@@ -39,3 +39,19 @@ Answer the questionnaire to match `assets/privacy_fr.txt`, Crashlytics crashes-o
 
 - App does **not** require an account: data collection is optional.
 - Collect crash logs: yes (production with Firebase wired).
+
+## Planned for v1.6: friends (docs/adr/0012)
+
+Not live yet. When friends ship, update the form and `web/privacy.html` (both languages) as follows.
+
+| Type | Change |
+|---|---|
+| Personal info: name | The account's own player name, and its avatar (icon and colour ids), become visible to the account's friends and to anyone the user sends a friend request to. Optional, linked to the user |
+| App activity: other user-generated content | A session recorded by a friend in which the user's own player appears is stored in the friend's account and read by the user. A session the user records is readable by each friend who played in it, including the names the user typed for the others in it. Optional, linked to the user |
+| Social: friend list | New: who the user's friends are, and pending requests. Purpose: app functionality |
+| Security: wrong friend codes entered | Account id and time, kept 1 day, to slow down guessing. Not shown to anyone |
+
+- **Sharing.** Still none with third parties. Data goes from one user to another only between accounts that both agreed to be friends (one sent a request with the other's code, the other accepted).
+- **Deletion.** Deleting the account removes its friendships, its code, and the sessions it recorded, including from its friends' devices at their next sync. Sessions recorded by a friend stay in the friend's account.
+- **Unfriending** keeps already shared sessions readable by the former friend; the privacy page must say so.
+- The email address is never shown to friends.
