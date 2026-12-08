@@ -10,6 +10,7 @@ import '../theme/darts_tokens.dart';
 import '../session/session.dart';
 import '../session_controller.dart';
 import '../session_launcher.dart';
+import '../settings/app_settings.dart';
 import '../share/session_share.dart';
 import '../ui/game_labels.dart';
 import '../ui/game_stats.dart';
@@ -41,6 +42,7 @@ class GameScreen extends StatefulWidget {
     this.onChangeSetup,
     this.onCancelGame,
     this.portraitLock = false,
+    this.settings,
     this.fullscreen,
     this.screenAwake = const WakelockScreenAwake(),
     this.botDelay = const Duration(milliseconds: 900),
@@ -70,6 +72,9 @@ class GameScreen extends StatefulWidget {
   /// follows the phone otherwise.
   final bool portraitLock;
 
+  /// The app's settings; the defaults when null.
+  final AppSettings? settings;
+
   /// In-app fullscreen; null hides the control.
   final AppFullscreen? fullscreen;
   final ScreenAwake screenAwake;
@@ -87,6 +92,9 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> {
   SessionController get controller => widget.controller;
+
+  late final AppSettings _settings =
+      widget.settings ?? AppSettings(InMemorySettingsStore());
 
   /// What the listener last saw, to tell a new game, a visit or an undo.
   late int _gamesSeen;
@@ -199,7 +207,7 @@ class _GameScreenState extends State<GameScreen> {
     } else if (game.visitsPlayed > _visitsSeen && !game.isFinished) {
       // Only a completed visit passes the phone on; an undo does not.
       // Stronger than a tap: the next thrower should feel the hand-off.
-      HapticFeedback.heavyImpact();
+      if (_settings.hapticOnThrow) HapticFeedback.heavyImpact();
       // In a team, whoever of its members is up.
       setState(() => _bannerPlayerName = game.thrower.name);
     } else if (game.visitsPlayed < _visitsSeen) {
@@ -208,6 +216,16 @@ class _GameScreenState extends State<GameScreen> {
     _gamesSeen = state.games.length;
     _visitsSeen = game.visitsPlayed;
     _syncScreenAwake();
+  }
+
+  /// Feels like a tap on the phone, unless the players turned it off.
+  void _buzz() {
+    if (_settings.hapticOnThrow) HapticFeedback.lightImpact();
+  }
+
+  void _throwDart(Dart dart) {
+    _buzz();
+    controller.throwDart(dart);
   }
 
   /// Takes the latest input back, and with it whatever a virtual opponent
@@ -222,7 +240,8 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _syncScreenAwake() {
-    final inProgress = !(controller.state.game?.isFinished ?? true);
+    final inProgress =
+        _settings.keepScreenOn && !(controller.state.game?.isFinished ?? true);
     if (inProgress == _screenKeptOn) return;
     _screenKeptOn = inProgress;
     inProgress ? widget.screenAwake.keepOn() : widget.screenAwake.release();
@@ -309,6 +328,7 @@ class _GameScreenState extends State<GameScreen> {
                       if (keyboardHidden) return statePane;
                       return GameShell(
                         statePane: statePane,
+                        inputOnLeft: _settings.inputSide == InputSide.left,
                         inputPane: _inputPane(
                           context,
                           game,
@@ -355,7 +375,11 @@ class _GameScreenState extends State<GameScreen> {
     required bool keyboardHidden,
     required bool boardKeysOnBoard,
   }) => switch (game) {
-    final X01Game game => Scoreboard(game: game, match: controller.state.match),
+    final X01Game game => Scoreboard(
+      game: game,
+      match: controller.state.match,
+      showCheckout: _settings.checkoutHints,
+    ),
     final CricketGame game => CricketBoard(
       game: game,
       showKeys:
@@ -364,7 +388,7 @@ class _GameScreenState extends State<GameScreen> {
           !keyboardHidden,
       onDart: game.isFinished || game.visitIsOver || keyboardHidden
           ? null
-          : controller.throwDart,
+          : _throwDart,
     ),
     final ShanghaiGame game => ShanghaiBoard(game: game),
     final KillerGame game => KillerBoard(game: game),
@@ -426,7 +450,7 @@ class _GameScreenState extends State<GameScreen> {
       final KillerGame game => KillerPlayInput(
         key: ValueKey(game.visitsPlayed),
         dartsInVisit: game.dartsInVisit,
-        onDart: controller.throwDart,
+        onDart: _throwDart,
         onEndVisit: controller.endVisit,
         onUndo: onUndo,
       ),
@@ -436,7 +460,7 @@ class _GameScreenState extends State<GameScreen> {
         onEntryChanged: (entry) =>
             setState(() => _entry[GameKind.countUp] = entry),
         onSubmit: (score) => _submitTotal(context, score),
-        onDart: controller.throwDart,
+        onDart: _throwDart,
         dartsInVisit: game.dartsInVisit,
         onEndVisit: controller.endVisit,
         onUndo: onUndo,
@@ -466,7 +490,7 @@ class _GameScreenState extends State<GameScreen> {
       HorsesGame() => VisitInput(
         visitIsOver: game.visitIsOver,
         key: ValueKey(game.visitsPlayed),
-        onDart: controller.throwDart,
+        onDart: _throwDart,
         dartsInVisit: game.dartsInVisit,
         onEndVisit: controller.endVisit,
         onUndo: onUndo,
@@ -486,16 +510,21 @@ class _GameScreenState extends State<GameScreen> {
         key: ValueKey(game.visitsPlayed),
         number: game.currentNumber,
         dartsInVisit: game.dartsInVisit,
-        onDart: controller.throwDart,
+        onDart: _throwDart,
         onEndVisit: controller.endVisit,
         onUndo: onUndo,
       ),
       final X01Game game => VisitInput(
         key: ValueKey(game.visitsPlayed),
-        entry: _entry[GameKind.x01] ?? VisitEntry.keypad,
+        entry:
+            _entry[GameKind.x01] ??
+            switch (_settings.x01Entry) {
+              X01Entry.total => VisitEntry.total,
+              X01Entry.darts => VisitEntry.keypad,
+            },
         onEntryChanged: (entry) => setState(() => _entry[GameKind.x01] = entry),
         onSubmit: (score) => _submit(context, game, score),
-        onDart: controller.throwDart,
+        onDart: _throwDart,
         dartsInVisit: game.dartsInVisit,
         visitIsOver: game.visitIsOver,
         onEndVisit: controller.endVisit,
@@ -506,7 +535,7 @@ class _GameScreenState extends State<GameScreen> {
           game: game,
           showKeys: boardKeysInInput,
           dartsInVisit: game.dartsInVisit,
-          onDart: controller.throwDart,
+          onDart: _throwDart,
           onEndVisit: controller.endVisit,
           onUndo: onUndo,
         ),
@@ -516,7 +545,7 @@ class _GameScreenState extends State<GameScreen> {
         onEntryChanged: (entry) =>
             setState(() => _entry[GameKind.cricket] = entry),
         onSubmit: null,
-        onDart: controller.throwDart,
+        onDart: _throwDart,
         dartsInVisit: game.dartsInVisit,
         onEndVisit: controller.endVisit,
         onUndo: onUndo,
@@ -559,7 +588,7 @@ class _GameScreenState extends State<GameScreen> {
     if (_cancelling) return;
     _cancelling = true;
     try {
-      if (controller.canUndo) {
+      if (controller.canUndo && _settings.confirmGameEnd) {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
@@ -590,24 +619,27 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Future<void> _endSession(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.gameEndSessionTitle),
-        content: Text(context.l10n.gameEndSessionBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(context.l10n.gameEndSessionKeep),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(context.l10n.gameEndSessionConfirm),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
+    final confirmed =
+        !_settings.confirmGameEnd ||
+        await showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text(context.l10n.gameEndSessionTitle),
+                content: Text(context.l10n.gameEndSessionBody),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: Text(context.l10n.gameEndSessionKeep),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: Text(context.l10n.gameEndSessionConfirm),
+                  ),
+                ],
+              ),
+            ) ==
+            true;
+    if (!confirmed || !context.mounted) return;
     _leaving = true;
     controller.endSession();
     Navigator.of(context).pop();
@@ -618,7 +650,7 @@ class _GameScreenState extends State<GameScreen> {
     key: ValueKey(game.visitsPlayed),
     keys: keys,
     dartsInVisit: game.dartsInVisit,
-    onDart: controller.throwDart,
+    onDart: _throwDart,
     onEndVisit: controller.endVisit,
     onUndo: controller.canUndo ? _undo : null,
   );
@@ -630,15 +662,17 @@ class _GameScreenState extends State<GameScreen> {
     entry: _entry[game.config.kind] ?? VisitEntry.total,
     onEntryChanged: (entry) => setState(() => _entry[game.config.kind] = entry),
     onSubmit: (score) => _submitTotal(context, score),
-    onDart: controller.throwDart,
+    onDart: _throwDart,
     dartsInVisit: game.dartsInVisit,
     onEndVisit: controller.endVisit,
     onUndo: controller.canUndo ? _undo : null,
   );
 
   /// A visit total of a game without checkouts.
-  void _submitTotal(BuildContext context, int score) =>
-      _reportIfRejected(context, controller.submitVisitTotal(score), score);
+  void _submitTotal(BuildContext context, int score) {
+    _buzz();
+    _reportIfRejected(context, controller.submitVisitTotal(score), score);
+  }
 
   void _reportIfRejected(
     BuildContext context,
@@ -657,6 +691,7 @@ class _GameScreenState extends State<GameScreen> {
   /// rules may need: the players are asked the rest, and dismissing a
   /// question drops the entry.
   Future<void> _submit(BuildContext context, X01Game game, int score) async {
+    _buzz();
     var entry = X01TotalEntry(game, score);
     for (
       var question = entry.question;

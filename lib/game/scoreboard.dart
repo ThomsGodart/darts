@@ -12,9 +12,17 @@ import '../ui/player_avatar.dart';
 /// else in a compact list under it, which scrolls when they do not all
 /// fit.
 class Scoreboard extends StatelessWidget {
-  const Scoreboard({super.key, required this.game, this.match});
+  const Scoreboard({
+    super.key,
+    required this.game,
+    this.match,
+    this.showCheckout = true,
+  });
 
   final X01Game game;
+
+  /// Whether the active player is shown how to check out.
+  final bool showCheckout;
 
   /// The match the game is a leg of: every player then shows the legs,
   /// and the sets, they have won.
@@ -31,7 +39,11 @@ class Scoreboard extends StatelessWidget {
       builder: (context, constraints) => Column(
         children: [
           Expanded(
-            child: _ActivePlayer(game: game, match: match),
+            child: _ActivePlayer(
+              game: game,
+              match: match,
+              showCheckout: showCheckout,
+            ),
           ),
           if (waiting.isNotEmpty)
             ConstrainedBox(
@@ -150,16 +162,21 @@ class _LastVisit extends StatelessWidget {
 }
 
 class _ActivePlayer extends StatelessWidget {
-  const _ActivePlayer({required this.game, required this.match});
+  const _ActivePlayer({
+    required this.game,
+    required this.match,
+    required this.showCheckout,
+  });
 
   final X01Game game;
   final MatchScore? match;
+  final bool showCheckout;
 
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<DartsTokens>()!;
     final score = game.activeScore;
-    final checkout = game.checkoutSuggestion;
+    final checkout = showCheckout ? game.checkoutSuggestion : null;
     // A team's name and thrower sit in the banner over the board; the
     // block still shows the thrower's last visit and average, as in solo.
     final isTeam = score.player.isTeam;

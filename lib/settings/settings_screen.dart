@@ -6,6 +6,8 @@ import '../account/account_screen.dart';
 import '../l10n/l10n.dart';
 import '../theme/darts_space.dart';
 import '../app_version.dart';
+import '../session/game_config.dart' show CricketInput, OutRule;
+import '../ui/game_labels.dart' show outRuleLabel;
 import 'app_settings.dart';
 
 /// The app's settings, its account, its version and its privacy policy.
@@ -82,7 +84,6 @@ class SettingsScreen extends StatelessWidget {
               onChanged: settings.setPortraitLock,
             ),
           ),
-          const SizedBox(height: DartsSpace.xl),
           Text(context.l10n.settingsLanguageTitle, style: textTheme.titleLarge),
           ListenableBuilder(
             listenable: settings,
@@ -135,6 +136,12 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: DartsSpace.xl),
+          Text(context.l10n.settingsPlayTitle, style: textTheme.titleLarge),
+          ListenableBuilder(
+            listenable: settings,
+            builder: (context, _) => _PlaySettings(settings: settings),
+          ),
+          const SizedBox(height: DartsSpace.xl),
           Text(context.l10n.settingsVersionTitle, style: textTheme.titleLarge),
           const SizedBox(height: DartsSpace.xs),
           Text(
@@ -167,6 +174,155 @@ class SettingsScreen extends StatelessWidget {
                 style: textTheme.bodyMedium,
               );
             },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// How games are played: entry, default rules, hints, vibration, screen,
+/// confirmation and the side of the buttons.
+class _PlaySettings extends StatelessWidget {
+  const _PlaySettings({required this.settings});
+
+  final AppSettings settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Choice<X01Entry>(
+          title: l10n.settingsX01Entry,
+          hint: l10n.settingsX01EntryHint,
+          choiceKey: const Key('x01-entry'),
+          values: {
+            X01Entry.total: l10n.boardEntryTotal,
+            X01Entry.darts: l10n.boardEntryDarts,
+          },
+          selected: settings.x01Entry,
+          onChanged: settings.setX01Entry,
+        ),
+        _Choice<CricketInput>(
+          title: l10n.settingsCricketEntry,
+          choiceKey: const Key('cricket-entry'),
+          values: {
+            CricketInput.board: l10n.boardEntryTarget,
+            CricketInput.keypad: l10n.settingsCricketEntryKeypad,
+          },
+          selected: settings.cricketEntry,
+          onChanged: settings.setCricketEntry,
+        ),
+        _Choice<int>(
+          title: l10n.settingsX01Defaults,
+          choiceKey: const Key('x01-start-score'),
+          values: {
+            for (final score in AppSettings.x01StartScores) score: '$score',
+          },
+          selected: settings.x01StartScore,
+          onChanged: settings.setX01StartScore,
+        ),
+        _Choice<OutRule>(
+          choiceKey: const Key('x01-out-rule'),
+          values: {
+            for (final rule in AppSettings.x01OutRules)
+              rule: outRuleLabel(rule, l10n),
+          },
+          selected: settings.x01OutRule,
+          onChanged: settings.setX01OutRule,
+        ),
+        SwitchListTile(
+          key: const Key('checkout-hints'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.settingsCheckoutHints),
+          subtitle: Text(l10n.settingsCheckoutHintsHint),
+          value: settings.checkoutHints,
+          onChanged: settings.setCheckoutHints,
+        ),
+        SwitchListTile(
+          key: const Key('haptic-on-throw'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.settingsHaptic),
+          value: settings.hapticOnThrow,
+          onChanged: settings.setHapticOnThrow,
+        ),
+        SwitchListTile(
+          key: const Key('keep-screen-on'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.settingsKeepScreenOn),
+          value: settings.keepScreenOn,
+          onChanged: settings.setKeepScreenOn,
+        ),
+        SwitchListTile(
+          key: const Key('confirm-game-end'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.settingsConfirmGameEnd),
+          value: settings.confirmGameEnd,
+          onChanged: settings.setConfirmGameEnd,
+        ),
+        _Choice<InputSide>(
+          title: l10n.settingsInputSide,
+          hint: l10n.settingsInputSideHint,
+          choiceKey: const Key('input-side'),
+          values: {
+            InputSide.right: l10n.settingsInputSideRight,
+            InputSide.left: l10n.settingsInputSideLeft,
+          },
+          selected: settings.inputSide,
+          onChanged: settings.setInputSide,
+        ),
+      ],
+    );
+  }
+}
+
+/// One setting among a few values, shown as a row of segments under its
+/// [title] and [hint].
+class _Choice<T extends Object> extends StatelessWidget {
+  const _Choice({
+    required this.choiceKey,
+    required this.values,
+    required this.selected,
+    required this.onChanged,
+    this.title,
+    this.hint,
+  });
+
+  final Key choiceKey;
+  final String? title;
+  final String? hint;
+  final Map<T, String> values;
+  final T selected;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: DartsSpace.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title case final title?) Text(title, style: textTheme.bodyLarge),
+          if (hint case final hint?)
+            Text(
+              hint,
+              style: textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          const SizedBox(height: DartsSpace.xs),
+          SegmentedButton<T>(
+            key: choiceKey,
+            segments: [
+              for (final entry in values.entries)
+                ButtonSegment(value: entry.key, label: Text(entry.value)),
+            ],
+            selected: {selected},
+            showSelectedIcon: false,
+            onSelectionChanged: (selection) => onChanged(selection.single),
           ),
         ],
       ),

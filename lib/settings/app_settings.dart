@@ -3,9 +3,19 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 
+import '../session/game_config.dart' show CricketInput, OutRule;
+
 /// The language the person chose: the phone's, or one of the two. The names
 /// are stored: never rename one.
 enum LocaleChoice { system, fr, en }
+
+/// How an X01 visit is entered when a game opens: as its total, or dart by
+/// dart. The names are stored: never rename one.
+enum X01Entry { total, darts }
+
+/// The side of the screen the buttons are on, where the screen is split in
+/// two. The names are stored: never rename one.
+enum InputSide { right, left }
 
 /// Where the app's settings are kept between launches.
 abstract interface class SettingsStore {
@@ -49,6 +59,21 @@ class AppSettings extends ChangeNotifier {
   static const _playsOfflineKey = 'playsOffline';
   static const _localeKey = 'locale';
   static const _themeModeKey = 'themeMode';
+  static const _x01EntryKey = 'x01Entry';
+  static const _cricketEntryKey = 'cricketEntry';
+  static const _x01StartScoreKey = 'x01StartScore';
+  static const _x01OutRuleKey = 'x01OutRule';
+  static const _checkoutHintsKey = 'checkoutHints';
+  static const _hapticOnThrowKey = 'hapticOnThrow';
+  static const _keepScreenOnKey = 'keepScreenOn';
+  static const _confirmGameEndKey = 'confirmGameEnd';
+  static const _inputSideKey = 'inputSide';
+
+  /// Start scores the setting offers.
+  static const x01StartScores = [301, 501, 701];
+
+  /// Out rules the setting offers.
+  static const x01OutRules = [OutRule.straight, OutRule.double];
 
   final SettingsStore _store;
   bool _portraitLock = false;
@@ -78,6 +103,52 @@ class AppSettings extends ChangeNotifier {
   /// The look of the UI: dark by default, light, or the phone's.
   ThemeMode get themeMode => _themeMode;
 
+  X01Entry _x01Entry = X01Entry.total;
+
+  /// How an X01 visit opens: as a total by default. The switch in the game
+  /// changes the visit, not this.
+  X01Entry get x01Entry => _x01Entry;
+
+  CricketInput _cricketEntry = CricketInput.board;
+
+  /// Where a new cricket game is entered: on the board by default.
+  CricketInput get cricketEntry => _cricketEntry;
+
+  int _x01StartScore = 501;
+
+  /// The start score a new X01 setup opens on.
+  int get x01StartScore => _x01StartScore;
+
+  OutRule _x01OutRule = OutRule.double;
+
+  /// The out rule a new X01 setup opens on.
+  OutRule get x01OutRule => _x01OutRule;
+
+  bool _checkoutHints = true;
+
+  /// Whether the scoreboard suggests how to check out.
+  bool get checkoutHints => _checkoutHints;
+
+  bool _hapticOnThrow = true;
+
+  /// Whether each dart or visit entered makes the phone vibrate.
+  bool get hapticOnThrow => _hapticOnThrow;
+
+  bool _keepScreenOn = true;
+
+  /// Whether the screen stays on during a game.
+  bool get keepScreenOn => _keepScreenOn;
+
+  bool _confirmGameEnd = true;
+
+  /// Whether ending a game asks first.
+  bool get confirmGameEnd => _confirmGameEnd;
+
+  InputSide _inputSide = InputSide.right;
+
+  /// The side of the screen the buttons are on, where it is split in two.
+  InputSide get inputSide => _inputSide;
+
   Set<String> _statsHiddenPlayers = const {};
 
   /// Ids of the players left out of the stats screen. Kept as who is
@@ -99,6 +170,35 @@ class AppSettings extends ChangeNotifier {
       _themeMode = ThemeMode.values.firstWhere(
         (mode) => mode.name == storedTheme,
         orElse: () => ThemeMode.dark,
+      );
+      _x01Entry = _named(
+        X01Entry.values,
+        await _store.readString(_x01EntryKey),
+        X01Entry.total,
+      );
+      _cricketEntry = _named(
+        CricketInput.values,
+        await _store.readString(_cricketEntryKey),
+        CricketInput.board,
+      );
+      final storedStart = await _store.readString(_x01StartScoreKey);
+      _x01StartScore = x01StartScores.firstWhere(
+        (score) => '$score' == storedStart,
+        orElse: () => 501,
+      );
+      _x01OutRule = _named(
+        x01OutRules,
+        await _store.readString(_x01OutRuleKey),
+        OutRule.double,
+      );
+      _checkoutHints = await _store.readBool(_checkoutHintsKey) ?? true;
+      _hapticOnThrow = await _store.readBool(_hapticOnThrowKey) ?? true;
+      _keepScreenOn = await _store.readBool(_keepScreenOnKey) ?? true;
+      _confirmGameEnd = await _store.readBool(_confirmGameEndKey) ?? true;
+      _inputSide = _named(
+        InputSide.values,
+        await _store.readString(_inputSideKey),
+        InputSide.right,
       );
       final hidden = await _store.readString(_statsHiddenPlayersKey);
       if (hidden != null) {
@@ -168,5 +268,80 @@ class AppSettings extends ChangeNotifier {
     } catch (_) {
       // Nothing to undo: the choice still applies until the app closes.
     }
+  }
+
+  /// The value of [values] named [stored]; [fallback] for any other text.
+  static T _named<T extends Enum>(List<T> values, String? stored, T fallback) =>
+      values.firstWhere((v) => v.name == stored, orElse: () => fallback);
+
+  Future<void> _storeBool(String key, bool value) async {
+    try {
+      await _store.writeBool(key, value: value);
+    } catch (_) {
+      // Nothing to undo: the choice still applies until the app closes.
+    }
+  }
+
+  Future<void> _storeString(String key, String value) async {
+    try {
+      await _store.writeString(key, value);
+    } catch (_) {
+      // Nothing to undo: the choice still applies until the app closes.
+    }
+  }
+
+  /// The setters below change the choice at once, then store it.
+  Future<void> setX01Entry(X01Entry value) {
+    _x01Entry = value;
+    notifyListeners();
+    return _storeString(_x01EntryKey, value.name);
+  }
+
+  Future<void> setCricketEntry(CricketInput value) {
+    _cricketEntry = value;
+    notifyListeners();
+    return _storeString(_cricketEntryKey, value.name);
+  }
+
+  Future<void> setX01StartScore(int value) {
+    _x01StartScore = value;
+    notifyListeners();
+    return _storeString(_x01StartScoreKey, '$value');
+  }
+
+  Future<void> setX01OutRule(OutRule value) {
+    _x01OutRule = value;
+    notifyListeners();
+    return _storeString(_x01OutRuleKey, value.name);
+  }
+
+  Future<void> setCheckoutHints(bool value) {
+    _checkoutHints = value;
+    notifyListeners();
+    return _storeBool(_checkoutHintsKey, value);
+  }
+
+  Future<void> setHapticOnThrow(bool value) {
+    _hapticOnThrow = value;
+    notifyListeners();
+    return _storeBool(_hapticOnThrowKey, value);
+  }
+
+  Future<void> setKeepScreenOn(bool value) {
+    _keepScreenOn = value;
+    notifyListeners();
+    return _storeBool(_keepScreenOnKey, value);
+  }
+
+  Future<void> setConfirmGameEnd(bool value) {
+    _confirmGameEnd = value;
+    notifyListeners();
+    return _storeBool(_confirmGameEndKey, value);
+  }
+
+  Future<void> setInputSide(InputSide value) {
+    _inputSide = value;
+    notifyListeners();
+    return _storeString(_inputSideKey, value.name);
   }
 }

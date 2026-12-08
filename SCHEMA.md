@@ -39,6 +39,24 @@ Colonnes de la v7 (v1.6) : le code les pose et les migre ; seuls les avatars ser
 
 L'avatar n'entre jamais dans un journal : le catalogue le porte (ADR 0013).
 
+### Réglages (`settings`)
+
+Une ligne par clé ; clés stockées, jamais renommées. Une valeur inconnue vaut le défaut. Les réglages restent sur l'appareil, jamais sur le compte. Autres clés : `portraitLock`, `playsOffline`, `statsHiddenPlayers`, `sync.cursor.<compte>`, `sync.since.<compte>`.
+
+| Clé | Valeurs stockées | Défaut (clé absente) |
+|---|---|---|
+| `locale` | `system`, `fr`, `en` | `system` |
+| `themeMode` | `dark`, `light`, `system` | `dark` |
+| `x01Entry` | `total`, `darts` : saisie d'une volée X01 à l'ouverture ; le choix fait en partie ne le change pas | `total` |
+| `cricketEntry` | `CricketInput.name` : `board`, `keypad` ; sert aux nouvelles parties, une revanche garde sa configuration | `board` |
+| `x01StartScore` | `301`, `501`, `701` ; préremplit une nouvelle partie X01, pas une revanche | `501` |
+| `x01OutRule` | `OutRule.name` : `straight`, `double` (le réglage n'offre pas `master`) | `double` |
+| `checkoutHints` | `true` / `false` | `true` |
+| `hapticOnThrow` | `true` / `false` | `true` |
+| `keepScreenOn` | `true` / `false` | `true` |
+| `confirmGameEnd` | `true` / `false` | `true` |
+| `inputSide` | `right`, `left` | `right` |
+
 Le fichier SQLite s'appelle `darts`. Sur le web, il passe par un worker WebAssembly placé dans `web/` (voir README).
 
 ## Tables Supabase (`public`)
@@ -94,22 +112,11 @@ Source : `lib/share/supabase_share_transport.dart`.
 
 Les colonnes de la v7 sont décrites plus haut (« Base locale (Drift) »).
 
-Réglages (`settings`, une ligne par clé ; clés stockées, jamais renommées) : existants `portraitLock`, `playsOffline`, `statsHiddenPlayers`, `sync.cursor.<compte>`, `sync.since.<compte>` ; nouveaux :
+Réglages restants (les autres sont dans « Base locale (Drift) > Réglages ») :
 
 | Clé | Valeurs stockées | Défaut (clé absente) |
 |---|---|---|
-| `locale` | `system`, `fr`, `en` | `system` |
-| `themeMode` | `dark`, `light`, `system` | `dark` (fait : Sombre, Clair, Système) |
-| `x01Entry` | `total`, `darts` | `total` |
-| `cricketEntry` | `CricketInput.name` : `board`, `keypad` | `board` |
 | `hiddenGames` | JSON : liste triée de noms de `GameKind` (ADR 0002) cachés | `[]` (tous affichés) |
-| `x01StartScore` | `301`, `501`, `701` | `501` |
-| `x01OutRule` | `OutRule.name` : `straight`, `double` (le réglage n'offre pas `master`) | `double` |
-| `checkoutHints` | `true` / `false` | `true` |
-| `hapticOnThrow` | `true` / `false` | `true` |
-| `keepScreenOn` | `true` / `false` | `true` |
-| `confirmGameEnd` | `true` / `false` | `true` |
-| `inputSide` | `right`, `left` | `right` |
 
 Les jeux affichés sont stockés comme ceux qu'on cache (comme `statsHiddenPlayers`) : un nouveau jeu apparaît sans rien changer. `hiddenGames` ne peut pas contenir tous les jeux (refusé par `AppSettings`).
 

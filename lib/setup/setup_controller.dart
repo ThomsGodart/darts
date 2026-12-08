@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../session/session.dart';
+import '../settings/app_settings.dart';
 
 /// Why a setup cannot start.
 enum SetupProblem {
@@ -35,7 +36,20 @@ class SetupController extends ChangeNotifier {
     GameSetup? from,
     this.ownPlayerId,
     bool pickOwnPlayer = true,
+    AppSettings? settings,
   }) : _ownOffered = !pickOwnPlayer,
+       _configs = {
+         for (final kind in GameKind.values) kind: defaultConfigOf(kind),
+         // The rules a new game opens on are the ones set in the settings;
+         // those of [from] come after and win.
+         if (settings != null) ...{
+           GameKind.x01: X01Config(
+             startScore: settings.x01StartScore,
+             outRule: settings.x01OutRule,
+           ),
+           GameKind.cricket: CricketConfig(input: settings.cricketEntry),
+         },
+       },
        _picked = [
          // Teams open on their members: they are put back together on the
          // way out.
@@ -87,9 +101,7 @@ class SetupController extends ChangeNotifier {
 
   /// The rules last chosen for each game, so switching games and back
   /// loses nothing.
-  final Map<GameKind, GameConfig> _configs = {
-    for (final kind in GameKind.values) kind: defaultConfigOf(kind),
-  };
+  final Map<GameKind, GameConfig> _configs;
 
   /// Players of the catalog, by name.
   List<Player> get players => _players;

@@ -398,6 +398,54 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’écran de jeu ne passe plus en paysage quand le téléphone tourne';
 
   @override
+  String get settingsPlayTitle => 'Partie';
+
+  @override
+  String get settingsX01Entry => 'Saisie des scores (X01)';
+
+  @override
+  String get settingsX01EntryHint =>
+      'Le choix fait pendant une partie ne change pas ce réglage';
+
+  @override
+  String get settingsCricketEntry => 'Saisie au Cricket';
+
+  @override
+  String get settingsCricketEntryKeypad => 'Clavier';
+
+  @override
+  String get settingsX01Defaults => 'Règles X01 par défaut';
+
+  @override
+  String get settingsCheckoutHints => 'Suggestions de sortie';
+
+  @override
+  String get settingsCheckoutHintsHint =>
+      'Propose comment finir sur le tableau des scores';
+
+  @override
+  String get settingsHaptic => 'Vibration à chaque lancer';
+
+  @override
+  String get settingsKeepScreenOn => 'Écran toujours allumé';
+
+  @override
+  String get settingsConfirmGameEnd => 'Confirmer avant de finir une partie';
+
+  @override
+  String get settingsInputSide => 'Côté des boutons';
+
+  @override
+  String get settingsInputSideHint =>
+      'Écran en paysage : les boutons passent d’un côté à l’autre';
+
+  @override
+  String get settingsInputSideRight => 'Droite';
+
+  @override
+  String get settingsInputSideLeft => 'Gauche';
+
+  @override
   String get settingsVersionTitle => 'Version';
 
   @override

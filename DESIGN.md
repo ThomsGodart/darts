@@ -161,6 +161,8 @@ States: no friend ("Partagez votre code pour jouer avec vos amis"); offline ("Co
 
 Grouped list: Général (Langue, Thème, Écran toujours allumé, Verrouiller en portrait); Partie (Saisie X01, Saisie Cricket, Règles X01 par défaut, Suggestions de sortie, Vibration, Confirmer avant de finir, Côté des boutons); Jeux affichés ▸; Joueurs ▸; À propos.
 
+Côté des boutons (gaucher) : seul l'écran de jeu partagé en deux (paysage, ou tablette large) change. « Gauche » met le pavé de saisie à gauche et le score à droite, « Droite » (défaut) l'inverse ; en portrait le pavé reste sous le score et rien ne bascule. Les rangées de touches ne sont pas inversées (les chiffres gardent leur ordre) ; le pavé reste d'un seul bloc, déplacé d'un côté à l'autre. Le réglage s'applique à la partie suivante ouverte, sans redémarrer.
+
 ### Joueurs (management)
 
 List with checkboxes; selection mode shows a bottom bar [Retirer (n)]. "Archivés (n)" section folded, each with Restaurer. Own player has no checkbox.

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'settings/app_settings.dart';
 import 'setup/setup_controller.dart';
 import 'session/session.dart';
 import 'session/stats.dart' as stats;
@@ -170,11 +171,13 @@ class SessionLauncher extends ChangeNotifier {
     GameSetup? from,
     String? ownPlayerId,
     bool pickOwnPlayer = false,
+    AppSettings? settings,
   }) => SetupController(
     _catalog,
     from: from,
     ownPlayerId: ownPlayerId,
     pickOwnPlayer: pickOwnPlayer,
+    settings: settings,
   );
 
   /// A new session with its first game started as [setup] says. A session

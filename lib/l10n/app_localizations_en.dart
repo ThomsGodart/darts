@@ -395,6 +395,54 @@ class AppLocalizationsEn extends AppLocalizations {
       'The game screen no longer turns to landscape when the phone rotates';
 
   @override
+  String get settingsPlayTitle => 'Game';
+
+  @override
+  String get settingsX01Entry => 'Score entry (X01)';
+
+  @override
+  String get settingsX01EntryHint =>
+      'A choice made during a game does not change this setting';
+
+  @override
+  String get settingsCricketEntry => 'Cricket entry';
+
+  @override
+  String get settingsCricketEntryKeypad => 'Keypad';
+
+  @override
+  String get settingsX01Defaults => 'Default X01 rules';
+
+  @override
+  String get settingsCheckoutHints => 'Checkout suggestions';
+
+  @override
+  String get settingsCheckoutHintsHint =>
+      'Shows how to finish on the scoreboard';
+
+  @override
+  String get settingsHaptic => 'Vibrate on each throw';
+
+  @override
+  String get settingsKeepScreenOn => 'Keep screen on';
+
+  @override
+  String get settingsConfirmGameEnd => 'Confirm before ending a game';
+
+  @override
+  String get settingsInputSide => 'Buttons side';
+
+  @override
+  String get settingsInputSideHint =>
+      'Landscape screen: the buttons move from one side to the other';
+
+  @override
+  String get settingsInputSideRight => 'Right';
+
+  @override
+  String get settingsInputSideLeft => 'Left';
+
+  @override
   String get settingsVersionTitle => 'Version';
 
   @override

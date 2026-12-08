@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Settings > Partie: score entry for X01 (by total, the default, or dart by dart; the switch in the game does not change it) and for cricket (board or keypad, for new games), default X01 rules (301, 501 or 701; straight or double out) that fill a new setup but not a rematch, checkout suggestions, vibration on each dart or visit (`HapticFeedback`), keep the screen on, confirm before ending a game or a session, and the side of the buttons (right or left: in a split landscape game the input moves to the left). Each applies at once and is kept on the device; an unknown stored value means the default. X01 now opens by total unless the setting says dart by dart.
+
 - Account in the top bar: an avatar at the top right of home, history and stats opens a menu (Mon compte, Réglages, Se déconnecter; signed out: Se connecter, Réglages), so signing out takes two taps, still asking when changes were not sent. Home greets "Bonjour {name}". "Mon compte" shows a 72 avatar and the name, each with its edit, the email, the sync line with Réessayer on failure, sign out and, apart, delete. After every sign-up, whatever the server answers, the same notice is shown and it never reveals whether the address has an account. "Mot de passe oublié ?" sits right under the password.
 
 - Avatars: every player is drawn as a coloured circle with an icon (10 colours, 12 icons, the dart painted) in the setup list and on the scoreboard. "Avatar…" in a player's menu, and a button by the own player on the account screen, open a picker with a preview. Until chosen, an avatar comes from the player's id, the same on every device.

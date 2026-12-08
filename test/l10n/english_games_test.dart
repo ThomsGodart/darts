@@ -5,6 +5,7 @@ import 'package:darts_points_counter/l10n/app_localizations_fr.dart';
 import 'package:darts_points_counter/l10n/l10n.dart';
 import 'package:darts_points_counter/session/session.dart';
 import 'package:darts_points_counter/session_controller.dart';
+import 'package:darts_points_counter/settings/app_settings.dart';
 import 'package:darts_points_counter/theme/app_themes.dart';
 import 'package:darts_points_counter/ui/game_labels.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +29,7 @@ class _Awake implements ScreenAwake {
 Future<SessionController> pumpEnglishGame(
   WidgetTester tester,
   GameConfig config, {
+  AppSettings? settings,
   List<Player> players = const [_ana, _bob],
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
@@ -41,7 +43,11 @@ Future<SessionController> pumpEnglishGame(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: themeById(defaultThemeId),
-      home: GameScreen(controller: controller, screenAwake: _Awake()),
+      home: GameScreen(
+        controller: controller,
+        settings: settings,
+        screenAwake: _Awake(),
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -93,7 +99,12 @@ void main() {
   });
 
   testWidgets('X01 speaks English', (tester) async {
-    await pumpEnglishGame(tester, const X01Config());
+    await pumpEnglishGame(
+      tester,
+      const X01Config(),
+      settings: AppSettings(InMemorySettingsStore())
+        ..setX01Entry(X01Entry.darts),
+    );
     expectOnly(
       ['501 Double-out', 'Darts', 'Total', 'End turn'],
       ['Fléchettes', 'Fin de tour'],

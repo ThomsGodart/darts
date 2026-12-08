@@ -1,4 +1,5 @@
 import 'package:darts_points_counter/app_version.dart';
+import 'package:darts_points_counter/session/game_config.dart';
 import 'package:darts_points_counter/settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,10 +17,21 @@ void main() {
 
     await tester.tap(find.byKey(const Key('settings-button')));
     await tester.pumpAndSettle();
-
-    expect(find.text('Réglages'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('app-version')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byKey(const Key('app-version')), findsOneWidget);
     expect(find.text(appVersionName), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('privacy-policy')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Réglages'), findsOneWidget);
     expect(find.byKey(const Key('privacy-policy')), findsOneWidget);
     expect(find.textContaining('local-first'), findsOneWidget);
     expect(find.textContaining('Crashlytics'), findsOneWidget);
@@ -32,6 +44,12 @@ void main() {
     await tester.tap(find.byKey(const Key('settings-button')));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('privacy-policy')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('privacy-policy')), findsOneWidget);
     expect(find.textContaining('Privacy policy'), findsWidgets);
     expect(find.textContaining('behavioural analytics'), findsOneWidget);
@@ -171,6 +189,170 @@ void main() {
       expect(find.text('Theme'), findsOneWidget);
       expect(find.text('Dark'), findsOneWidget);
       expect(find.text('Light'), findsOneWidget);
+    });
+  });
+
+  group('Partie', () {
+    Future<InMemorySettingsStore> openSettings(WidgetTester tester) async {
+      final store = InMemorySettingsStore();
+      await pumpApp(
+        tester,
+        await AppStorage.withTwoPlayers(),
+        settingsStore: store,
+      );
+      await tester.tap(find.byKey(const Key('settings-button')));
+      await tester.pumpAndSettle();
+      return store;
+    }
+
+    /// Taps the segment [label] of the setting [key], scrolled into view.
+    Future<void> choose(WidgetTester tester, String key, String label) async {
+      final segment = find.descendant(
+        of: find.byKey(Key(key)),
+        matching: find.text(label),
+      );
+      await tester.scrollUntilVisible(
+        segment,
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await Scrollable.ensureVisible(tester.element(segment), alignment: 0.5);
+      await tester.pump();
+      await tester.tap(segment);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> toggle(WidgetTester tester, String key) async {
+      await tester.scrollUntilVisible(
+        find.byKey(Key(key)),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await Scrollable.ensureVisible(
+        tester.element(find.byKey(Key(key))),
+        alignment: 0.5,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> back(WidgetTester tester) async {
+      await tester.goBack();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('saisie X01: applies to the next game, the in-game switch '
+        'leaves it alone', (tester) async {
+      final store = await openSettings(tester);
+      await choose(tester, 'x01-entry', 'Fléchettes');
+      expect(await store.readString('x01Entry'), 'darts');
+      await back(tester);
+
+      await launchGame(tester, const ['Joueur 1', 'Joueur 2'], null, [], false);
+      expect(find.byKey(const Key('darts-in-visit')), findsOneWidget);
+      await tester.tap(find.text('Total'));
+      await tester.pump();
+      expect(await store.readString('x01Entry'), 'darts');
+    });
+
+    testWidgets('saisie Cricket is stored and shown again', (tester) async {
+      final store = await openSettings(tester);
+      await choose(tester, 'cricket-entry', 'Clavier');
+      expect(await store.readString('cricketEntry'), 'keypad');
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(
+        tester,
+        await AppStorage.withTwoPlayers(),
+        settingsStore: store,
+      );
+      await tester.tap(find.byKey(const Key('settings-button')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<SegmentedButton<CricketInput>>(
+              find.byKey(const Key('cricket-entry')),
+            )
+            .selected,
+        {CricketInput.keypad},
+      );
+    });
+
+    testWidgets('règles X01: the next setup opens on 701, sortie simple', (
+      tester,
+    ) async {
+      final store = await openSettings(tester);
+      await choose(tester, 'x01-start-score', '701');
+      await choose(tester, 'x01-out-rule', 'Straight-out');
+      expect(await store.readString('x01StartScore'), '701');
+      expect(await store.readString('x01OutRule'), 'straight');
+      await back(tester);
+
+      await tester.tap(find.text('Nouvelle session'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('out-rule')),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      final start = tester.widget<SegmentedButton<int>>(
+        find.byType(SegmentedButton<int>).first,
+      );
+      expect(start.selected, {701});
+      expect(
+        tester
+            .widget<SegmentedButton<OutRule>>(find.byKey(const Key('out-rule')))
+            .selected,
+        {OutRule.straight},
+      );
+    });
+
+    for (final (key, stored) in const [
+      ('checkout-hints', 'checkoutHints'),
+      ('haptic-on-throw', 'hapticOnThrow'),
+      ('keep-screen-on', 'keepScreenOn'),
+      ('confirm-game-end', 'confirmGameEnd'),
+    ]) {
+      testWidgets('$key: on by default, off is stored and shown again', (
+        tester,
+      ) async {
+        final store = await openSettings(tester);
+        expect(
+          tester.widget<SwitchListTile>(find.byKey(Key(key))).value,
+          isTrue,
+        );
+        await toggle(tester, key);
+        expect(await store.readBool(stored), isFalse);
+        expect(
+          tester.widget<SwitchListTile>(find.byKey(Key(key))).value,
+          isFalse,
+        );
+      });
+    }
+
+    testWidgets('côté des boutons: right by default, left is stored', (
+      tester,
+    ) async {
+      final store = await openSettings(tester);
+      expect(
+        tester
+            .widget<SegmentedButton<InputSide>>(
+              find.byKey(const Key('input-side')),
+            )
+            .selected,
+        {InputSide.right},
+      );
+      await choose(tester, 'input-side', 'Gauche');
+      expect(await store.readString('inputSide'), 'left');
+    });
+
+    testWidgets('English labels', (tester) async {
+      await pumpApp(tester, await AppStorage.withTwoPlayers(), locale: 'en');
+      await tester.tap(find.byKey(const Key('settings-button')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Buttons side'));
+      expect(find.text('Buttons side'), findsOneWidget);
+      expect(find.text('Score entry (X01)'), findsOneWidget);
     });
   });
 }

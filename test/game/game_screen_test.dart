@@ -136,7 +136,11 @@ void main() {
   });
 
   testWidgets('three darts stay on screen until Fin de tour', (tester) async {
-    await pumpApp(tester, await AppStorage.withTwoPlayers());
+    await pumpApp(
+      tester,
+      await AppStorage.withTwoPlayers(),
+      settingsStore: await dartsEntryStore(),
+    );
     await launchGame(
       tester,
       const ['Joueur 1', 'Joueur 2'],
@@ -203,7 +207,11 @@ void main() {
   });
 
   testWidgets('X01 opens dart by dart', (tester) async {
-    await pumpApp(tester, await AppStorage.withTwoPlayers());
+    await pumpApp(
+      tester,
+      await AppStorage.withTwoPlayers(),
+      settingsStore: await dartsEntryStore(),
+    );
     await launchGame(
       tester,
       const ['Joueur 1', 'Joueur 2'],
@@ -311,7 +319,11 @@ void main() {
 
   testWidgets('a double or a treble is picked under the numbers, never on a '
       'bull', (tester) async {
-    await pumpApp(tester, await AppStorage.withTwoPlayers());
+    await pumpApp(
+      tester,
+      await AppStorage.withTwoPlayers(),
+      settingsStore: await dartsEntryStore(),
+    );
     await launchGame(
       tester,
       const ['Joueur 1', 'Joueur 2'],

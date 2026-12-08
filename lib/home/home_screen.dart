@@ -80,6 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
       from: from,
       ownPlayerId: widget.account?.ownPlayer?.id,
       pickOwnPlayer: newSession,
+      settings: widget.settings,
     );
     final setup = await Navigator.of(context).push<GameSetup>(
       MaterialPageRoute(
@@ -216,6 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
             controller: share.controller,
             share: share,
             portraitLock: widget.settings.portraitLock,
+            settings: widget.settings,
             fullscreen: widget.fullscreen,
           ),
         ),
@@ -256,6 +258,7 @@ class _HomeScreenState extends State<HomeScreen> {
           launcher: widget.launcher,
           share: share,
           portraitLock: widget.settings.portraitLock,
+          settings: widget.settings,
           fullscreen: widget.fullscreen,
           onChangeSetup: () => _changeSetup(controller),
           onCancelGame: (cancelled) => _changeSetup(

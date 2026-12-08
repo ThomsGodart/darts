@@ -8,10 +8,15 @@ class GameShell extends StatelessWidget {
     super.key,
     required this.statePane,
     required this.inputPane,
+    this.inputOnLeft = false,
   });
 
   final Widget statePane;
   final Widget inputPane;
+
+  /// Whether, side by side, the input is on the left (left-handed players)
+  /// rather than on the right. Stacked, it stays under the state.
+  final bool inputOnLeft;
 
   /// Landscape, or a wide portrait tablet: use the side-by-side split.
   static bool splits(BoxConstraints constraints) =>
@@ -39,25 +44,27 @@ class GameShell extends StatelessWidget {
           );
         }
         final paneWidth = constraints.maxWidth / 2;
+        final inputSide = Expanded(
+          // The pane is laid out at the width that, once scaled,
+          // makes it as tall as the screen: a short pad gets taller
+          // keys, a long one gets smaller rather than scrolling.
+          child: ColoredBox(
+            color: Theme.of(context).colorScheme.surfaceContainerHigh,
+            child: FittedBox(
+              child: _PaneFit(
+                pane: Size(paneWidth, constraints.maxHeight),
+                child: input,
+              ),
+            ),
+          ),
+        );
         return Row(
           key: const Key('game-shell-landscape'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (inputOnLeft) inputSide,
             Expanded(child: state),
-            Expanded(
-              // The pane is laid out at the width that, once scaled,
-              // makes it as tall as the screen: a short pad gets taller
-              // keys, a long one gets smaller rather than scrolling.
-              child: ColoredBox(
-                color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                child: FittedBox(
-                  child: _PaneFit(
-                    pane: Size(paneWidth, constraints.maxHeight),
-                    child: input,
-                  ),
-                ),
-              ),
-            ),
+            if (!inputOnLeft) inputSide,
           ],
         );
       },

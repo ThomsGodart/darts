@@ -1,3 +1,4 @@
+import 'package:darts_points_counter/session/game_config.dart';
 import 'package:darts_points_counter/settings/app_settings.dart';
 import 'package:darts_points_counter/storage/app_database.dart';
 import 'package:darts_points_counter/storage/drift_settings_store.dart';
@@ -101,6 +102,157 @@ void main() {
       final settings = AppSettings(_BrokenStore());
       await settings.setThemeMode(ThemeMode.light);
       expect(settings.themeMode, ThemeMode.light);
+    });
+  });
+
+  group('game settings', () {
+    Future<AppSettings> relaunch(SettingsStore store) async {
+      final settings = AppSettings(store);
+      await settings.load();
+      return settings;
+    }
+
+    test('defaults when nothing is stored', () async {
+      final s = await relaunch(InMemorySettingsStore());
+      expect(s.x01Entry, X01Entry.total);
+      expect(s.cricketEntry, CricketInput.board);
+      expect(s.x01StartScore, 501);
+      expect(s.x01OutRule, OutRule.double);
+      expect(s.checkoutHints, isTrue);
+      expect(s.hapticOnThrow, isTrue);
+      expect(s.keepScreenOn, isTrue);
+      expect(s.confirmGameEnd, isTrue);
+      expect(s.inputSide, InputSide.right);
+    });
+
+    // One row per setting: how to change it, what the store holds, and what
+    // a relaunch reads back.
+    final cases =
+        <
+          ({
+            String key,
+            String stored,
+            Future<void> Function(AppSettings) change,
+            Object? Function(AppSettings) read,
+            Object? expected,
+            String bad,
+          })
+        >[
+          (
+            key: 'x01Entry',
+            stored: 'darts',
+            change: (s) => s.setX01Entry(X01Entry.darts),
+            read: (s) => s.x01Entry,
+            expected: X01Entry.darts,
+            bad: 'both',
+          ),
+          (
+            key: 'cricketEntry',
+            stored: 'keypad',
+            change: (s) => s.setCricketEntry(CricketInput.keypad),
+            read: (s) => s.cricketEntry,
+            expected: CricketInput.keypad,
+            bad: 'laser',
+          ),
+          (
+            key: 'x01StartScore',
+            stored: '701',
+            change: (s) => s.setX01StartScore(701),
+            read: (s) => s.x01StartScore,
+            expected: 701,
+            bad: '1001',
+          ),
+          (
+            key: 'x01OutRule',
+            stored: 'straight',
+            change: (s) => s.setX01OutRule(OutRule.straight),
+            read: (s) => s.x01OutRule,
+            expected: OutRule.straight,
+            bad: 'master',
+          ),
+          (
+            key: 'inputSide',
+            stored: 'left',
+            change: (s) => s.setInputSide(InputSide.left),
+            read: (s) => s.inputSide,
+            expected: InputSide.left,
+            bad: 'middle',
+          ),
+        ];
+
+    for (final c in cases) {
+      test('${c.key} applies at once, is stored and is kept', () async {
+        final store = InMemorySettingsStore();
+        final settings = AppSettings(store);
+        var notified = 0;
+        settings.addListener(() => notified++);
+
+        await c.change(settings);
+        expect(c.read(settings), c.expected);
+        expect(notified, 1);
+        expect(await store.readString(c.key), c.stored);
+        expect(c.read(await relaunch(store)), c.expected);
+      });
+
+      test('${c.key}: an unknown stored value means the default', () async {
+        final store = InMemorySettingsStore();
+        final fresh = await relaunch(InMemorySettingsStore());
+        await store.writeString(c.key, c.bad);
+        expect(c.read(await relaunch(store)), c.read(fresh));
+      });
+    }
+
+    final switches =
+        <
+          ({
+            String key,
+            Future<void> Function(AppSettings, bool) change,
+            bool Function(AppSettings) read,
+          })
+        >[
+          (
+            key: 'checkoutHints',
+            change: (s, v) => s.setCheckoutHints(v),
+            read: (s) => s.checkoutHints,
+          ),
+          (
+            key: 'hapticOnThrow',
+            change: (s, v) => s.setHapticOnThrow(v),
+            read: (s) => s.hapticOnThrow,
+          ),
+          (
+            key: 'keepScreenOn',
+            change: (s, v) => s.setKeepScreenOn(v),
+            read: (s) => s.keepScreenOn,
+          ),
+          (
+            key: 'confirmGameEnd',
+            change: (s, v) => s.setConfirmGameEnd(v),
+            read: (s) => s.confirmGameEnd,
+          ),
+        ];
+
+    for (final c in switches) {
+      test('${c.key} applies at once, is stored and is kept', () async {
+        final store = InMemorySettingsStore();
+        final settings = AppSettings(store);
+        var notified = 0;
+        settings.addListener(() => notified++);
+
+        await c.change(settings, false);
+        expect(c.read(settings), isFalse);
+        expect(notified, 1);
+        expect(await store.readBool(c.key), isFalse);
+        expect(c.read(await relaunch(store)), isFalse);
+      });
+    }
+
+    test('a store that cannot be written keeps the choices for now', () async {
+      final settings = AppSettings(_BrokenStore());
+      await settings.setX01StartScore(301);
+      await settings.setKeepScreenOn(false);
+      expect(settings.x01StartScore, 301);
+      expect(settings.keepScreenOn, isFalse);
     });
   });
 }

@@ -121,3 +121,8 @@ Widget screenApp(Widget home, {String locale = 'fr'}) => MaterialApp(
   supportedLocales: AppLocalizations.supportedLocales,
   home: home,
 );
+
+/// A settings store where X01 visits open dart by dart (the default is by
+/// total), for the tests of the keys.
+Future<InMemorySettingsStore> dartsEntryStore() async =>
+    InMemorySettingsStore()..writeString('x01Entry', 'darts');

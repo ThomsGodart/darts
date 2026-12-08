@@ -680,6 +680,96 @@ abstract class AppLocalizations {
   /// **'L’écran de jeu ne passe plus en paysage quand le téléphone tourne'**
   String get settingsPortraitLockHint;
 
+  /// Settings: heading of the section about how games are played.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partie'**
+  String get settingsPlayTitle;
+
+  /// Settings: how an X01 visit opens, as its total or dart by dart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisie des scores (X01)'**
+  String get settingsX01Entry;
+
+  /// Settings: explains that the in-game entry switch leaves this setting alone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le choix fait pendant une partie ne change pas ce réglage'**
+  String get settingsX01EntryHint;
+
+  /// Settings: where a new cricket game is entered, on the board or on a keypad.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisie au Cricket'**
+  String get settingsCricketEntry;
+
+  /// Settings: cricket entry on a keypad.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clavier'**
+  String get settingsCricketEntryKeypad;
+
+  /// Settings: start score and out rule a new X01 game opens on.
+  ///
+  /// In fr, this message translates to:
+  /// **'Règles X01 par défaut'**
+  String get settingsX01Defaults;
+
+  /// Settings: switch for the checkout route shown on the scoreboard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggestions de sortie'**
+  String get settingsCheckoutHints;
+
+  /// Settings: explains the checkout suggestions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Propose comment finir sur le tableau des scores'**
+  String get settingsCheckoutHintsHint;
+
+  /// Settings: switch for the vibration on each dart or visit entered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vibration à chaque lancer'**
+  String get settingsHaptic;
+
+  /// Settings: switch to keep the screen on during a game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écran toujours allumé'**
+  String get settingsKeepScreenOn;
+
+  /// Settings: switch to ask before a game or a session is ended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer avant de finir une partie'**
+  String get settingsConfirmGameEnd;
+
+  /// Settings: the side of the screen the buttons are on, for left-handed players.
+  ///
+  /// In fr, this message translates to:
+  /// **'Côté des boutons'**
+  String get settingsInputSide;
+
+  /// Settings: explains that the side only matters when the screen is split in two.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écran en paysage : les boutons passent d’un côté à l’autre'**
+  String get settingsInputSideHint;
+
+  /// Settings: buttons on the right.
+  ///
+  /// In fr, this message translates to:
+  /// **'Droite'**
+  String get settingsInputSideRight;
+
+  /// Settings: buttons on the left.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gauche'**
+  String get settingsInputSideLeft;
+
   /// Settings: heading of the app version.
   ///
   /// In fr, this message translates to:
