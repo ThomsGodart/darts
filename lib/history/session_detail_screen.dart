@@ -25,16 +25,16 @@ class SessionDetailScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Supprimer cette session ?'),
-        content: const Text('Ses parties seront effacées pour de bon.'),
+        title: Text(context.l10n.historyDeleteTitle),
+        content: Text(context.l10n.historyDetailDeleteBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Annuler'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Supprimer'),
+            child: Text(context.l10n.commonDelete),
           ),
         ],
       ),
@@ -45,7 +45,7 @@ class SessionDetailScreen extends StatelessWidget {
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Impossible de supprimer cette session.')),
+        SnackBar(content: Text(context.l10n.historyDetailDeleteFailed)),
       );
       return;
     }
@@ -56,13 +56,14 @@ class SessionDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final state = record.state;
-    final overall = sessionStats(state, context.l10n);
+    final l10n = context.l10n;
+    final overall = sessionStats(state, l10n);
     return Scaffold(
       appBar: AppBar(
-        title: Text(sessionDate(record.createdAt)),
+        title: Text(sessionDate(record.createdAt, l10n)),
         actions: [
           IconButton(
-            tooltip: 'Supprimer la session',
+            tooltip: l10n.historyDetailDeleteTooltip,
             icon: const Icon(Icons.delete_outline),
             onPressed: () => _delete(context),
           ),
@@ -73,7 +74,7 @@ class SessionDetailScreen extends StatelessWidget {
         children: [
           // Only X01 and cricket have a stat that spans games.
           if (overall.headings.isNotEmpty) ...[
-            Text('Stats de la session', style: textTheme.titleLarge),
+            Text(l10n.historySessionStats, style: textTheme.titleLarge),
             const SizedBox(height: DartsSpace.sm),
             StatsTableView(key: const Key('session-stats'), stats: overall),
             const SizedBox(height: DartsSpace.xl),
@@ -84,29 +85,34 @@ class SessionDetailScreen extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    'Partie ${i + 1} · ${configLabel(game.config, context.l10n)}',
+                    l10n.historyGameTitle(
+                      i + 1,
+                      configLabel(game.config, l10n),
+                    ),
                     style: textTheme.titleMedium,
                   ),
                 ),
                 if (hasTeam(game)) ...[
                   const SizedBox(width: DartsSpace.sm),
-                  const Icon(
+                  Icon(
                     Icons.groups_outlined,
                     size: 20,
-                    semanticLabel: 'En équipe',
+                    semanticLabel: l10n.historyTeamGame,
                   ),
                 ],
               ],
             ),
             Text(switch (game.winner) {
               final winner? => [
-                '${winner.isTeam ? 'Vainqueurs' : 'Vainqueur'} : ${winner.name}',
-                ?gameLengthLabel(game, context.l10n),
+                winner.isTeam
+                    ? l10n.historyWinners(winner.name)
+                    : l10n.historyWinner(winner.name),
+                ?gameLengthLabel(game, l10n),
               ].join(' · '),
-              null => 'Non terminée',
+              null => l10n.historyUnfinished,
             }, style: textTheme.bodyMedium),
             const SizedBox(height: DartsSpace.xs),
-            StatsTableView(stats: gameStats(game, context.l10n)),
+            StatsTableView(stats: gameStats(game, l10n)),
           ],
         ],
       ),

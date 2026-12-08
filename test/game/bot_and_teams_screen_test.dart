@@ -208,7 +208,7 @@ void main() {
       );
       expect(
         tester.widget<Text>(find.byKey(const Key('active-summary'))).data,
-        contains('moy. 60.0'),
+        contains('moy. 60,0'),
       );
     });
 

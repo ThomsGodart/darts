@@ -1,7 +1,10 @@
 import 'package:darts_points_counter/history/formatting.dart';
+import 'package:darts_points_counter/l10n/app_localizations_en.dart';
+import 'package:darts_points_counter/l10n/app_localizations_fr.dart';
 import 'package:darts_points_counter/session/session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import '../app_test_harness.dart';
 
@@ -21,13 +24,19 @@ Future<void> openHistory(WidgetTester tester) async {
 }
 
 void main() {
-  test('dates read the French way', () {
+  test('dates read the way of each language', () async {
+    await initializeDateFormatting('fr');
+    await initializeDateFormatting('en');
+    final when = DateTime(2026, 10, 3, 21, 5);
+    expect(sessionDate(when, AppLocalizationsFr()), 'sam. 03/10/2026 · 21:05');
     expect(
-      sessionDate(DateTime(2026, 10, 3, 21, 5)),
-      'sam. 03/10/2026 · 21:05',
+      sessionDate(when, AppLocalizationsEn()),
+      'Sat, Oct 3, 2026 · 9:05 PM',
     );
-    expect(gamesCount(1), '1 partie');
-    expect(gamesCount(3), '3 parties');
+    expect(AppLocalizationsFr().historyGamesCount(1), '1 partie');
+    expect(AppLocalizationsFr().historyGamesCount(3), '3 parties');
+    expect(AppLocalizationsEn().historyGamesCount(1), '1 game');
+    expect(AppLocalizationsEn().historyGamesCount(3), '3 games');
   });
 
   testWidgets('empty at first', (tester) async {

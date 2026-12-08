@@ -1289,4 +1289,845 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gameEndSession => 'Terminer la session';
+
+  @override
+  String rulesX01Start(int startScore) {
+    return 'Chaque joueur part de $startScore points. À son tour, il lance 3 fléchettes et on retire leur total de son score.';
+  }
+
+  @override
+  String get rulesX01Win => 'Le premier qui arrive exactement à 0 gagne.';
+
+  @override
+  String get rulesX01StraightOut =>
+      'On peut finir avec n’importe quelle fléchette.';
+
+  @override
+  String get rulesX01StraightBust =>
+      'Si un tour fait descendre en dessous de 0, il est annulé : le joueur garde le score qu’il avait avant ce tour.';
+
+  @override
+  String get rulesX01DoubleOut =>
+      'Pour finir, la dernière fléchette doit être un double (l’anneau extérieur de la cible). Le plein centre compte comme un double.';
+
+  @override
+  String get rulesX01DoubleOutExample =>
+      'Exemple : il reste 40, il faut un double 20.';
+
+  @override
+  String get rulesX01DoubleOutBust =>
+      'Un tour est annulé s’il fait descendre en dessous de 0, s’il laisse exactement 1 point, ou s’il arrive à 0 sans finir sur un double. Le joueur garde alors le score qu’il avait avant ce tour.';
+
+  @override
+  String get rulesX01MasterOut =>
+      'Pour finir, la dernière fléchette doit être un double ou un triple. Le plein centre compte comme un double.';
+
+  @override
+  String get rulesX01MasterOutExample =>
+      'Exemple : il reste 57, un triple 19 finit la partie.';
+
+  @override
+  String get rulesX01MasterOutBust =>
+      'Un tour est annulé s’il fait descendre en dessous de 0, s’il laisse exactement 1 point, ou s’il arrive à 0 sur un simple. Le joueur garde alors le score qu’il avait avant ce tour.';
+
+  @override
+  String get rulesX01DoubleIn =>
+      'Double-in : les fléchettes d’un joueur ne comptent pas tant qu’il n’a pas touché un double.';
+
+  @override
+  String rulesX01MatchSets(int legs, int sets) {
+    return 'Match : le premier à $legs manches gagne le set, le premier à $sets sets gagne le match.';
+  }
+
+  @override
+  String rulesX01MatchLegs(int legs) {
+    return 'Match : le premier à $legs manches gagne.';
+  }
+
+  @override
+  String get rulesX01LegStarter =>
+      'Le joueur qui commence change à chaque manche.';
+
+  @override
+  String get rulesCricketNumbers =>
+      'On ne joue que sur 7 numéros : 20, 19, 18, 17, 16, 15 et le centre de la cible (bull).';
+
+  @override
+  String get rulesCricketMarks =>
+      'Une fléchette dans un de ces numéros lui donne des marques : 1 pour un simple, 2 pour un double, 3 pour un triple. Au centre : 1 pour l’anneau, 2 pour le plein centre.';
+
+  @override
+  String get rulesCricketClosed =>
+      'Un numéro est fermé quand un joueur y a 3 marques.';
+
+  @override
+  String get rulesCricketStdScoring =>
+      'Quand vous avez fermé un numéro, chaque marque en plus dessus vous rapporte sa valeur en points (25 pour le centre), tant qu’au moins un adversaire ne l’a pas fermé.';
+
+  @override
+  String get rulesCricketStdExample =>
+      'Exemple : vous avez fermé le 20, pas votre adversaire. Un triple 20 vous rapporte 60 points.';
+
+  @override
+  String get rulesCricketStdDead =>
+      'Un numéro fermé par tout le monde ne rapporte plus rien.';
+
+  @override
+  String get rulesCricketStdWin =>
+      'Pour gagner, il faut avoir fermé les 7 numéros et avoir au moins autant de points que chaque adversaire. Si vous avez tout fermé en étant derrière aux points, il faut continuer à marquer.';
+
+  @override
+  String get rulesCricketCutScoring =>
+      'Quand vous avez fermé un numéro, chaque marque en plus dessus donne sa valeur en points (25 pour le centre) à chaque adversaire qui ne l’a pas fermé. Les points sont une pénalité.';
+
+  @override
+  String get rulesCricketCutExample =>
+      'Exemple : vous avez fermé le 20, pas votre adversaire. Un triple 20 lui donne 60 points.';
+
+  @override
+  String get rulesCricketCutDead =>
+      'Un numéro fermé par tout le monde ne donne plus rien.';
+
+  @override
+  String get rulesCricketCutWin =>
+      'Pour gagner, il faut avoir fermé les 7 numéros et avoir au plus autant de points que chaque adversaire. Si vous avez tout fermé en ayant plus de points qu’un autre, il faut continuer à lui en donner.';
+
+  @override
+  String rulesShanghaiRounds(int count, int first, int last) {
+    return 'La partie se joue en $count manches, une par numéro, du $first au $last dans l’ordre.';
+  }
+
+  @override
+  String get rulesShanghaiDarts =>
+      'À chaque manche, chacun lance 3 fléchettes. Seules celles dans le numéro de la manche comptent : un simple vaut le numéro, un double 2 fois le numéro, un triple 3 fois.';
+
+  @override
+  String get rulesShanghaiExample =>
+      'Exemple : à la manche du 5, un simple vaut 5 points, un double 10, un triple 15. Une fléchette ailleurs vaut 0.';
+
+  @override
+  String get rulesShanghaiInstant =>
+      'Shanghai : un joueur qui met un simple, un double et un triple du numéro dans le même tour gagne la partie immédiatement.';
+
+  @override
+  String get rulesShanghaiEnd =>
+      'Après la dernière manche, le plus de points gagne.';
+
+  @override
+  String rulesKillerSetup(int min, int lives) {
+    return 'Il faut au moins $min joueurs. Chacun choisit un numéro de 1 à 20 et part avec $lives vies.';
+  }
+
+  @override
+  String get rulesKillerDoubles =>
+      'Seuls les doubles comptent : l’anneau extérieur de la cible.';
+
+  @override
+  String get rulesKillerBecomeOne =>
+      'Pour devenir Killer, il faut toucher le double de son propre numéro.';
+
+  @override
+  String rulesKillerBecomeMany(int count) {
+    return 'Pour devenir Killer, il faut toucher $count fois le double de son propre numéro.';
+  }
+
+  @override
+  String get rulesKillerTakes =>
+      'Un Killer enlève une vie à un adversaire chaque fois qu’il touche le double du numéro de cet adversaire.';
+
+  @override
+  String get rulesKillerNotYet =>
+      'Tant qu’on n’est pas Killer, on ne peut enlever de vie à personne.';
+
+  @override
+  String get rulesKillerSelf =>
+      'Attention : un Killer qui touche le double de son propre numéro perd lui-même une vie.';
+
+  @override
+  String get rulesKillerEnd =>
+      'À 0 vie, un joueur est éliminé. Le dernier en vie gagne.';
+
+  @override
+  String rulesHalveItStart(int score) {
+    return 'Tout le monde part de $score.';
+  }
+
+  @override
+  String rulesHalveItRounds(int count) {
+    return 'Il y a $count manches, chacune avec sa cible, dans cet ordre : 20, 16, double 7, 14, triple 10, 17, puis le centre.';
+  }
+
+  @override
+  String get rulesHalveItDarts =>
+      'À chaque manche, chacun lance 3 fléchettes sur la cible. Chaque fléchette dedans ajoute sa valeur au score.';
+
+  @override
+  String get rulesHalveItValues =>
+      'Sur 20, 16, 14 et 17, tout le numéro compte : un double 20 vaut 40. Sur « double 7 », seul le double compte (14 points) ; sur « triple 10 », seul le triple (30 points). Au centre : 25 pour l’anneau, 50 pour le plein centre.';
+
+  @override
+  String get rulesHalveItHalve =>
+      'Si aucune des 3 fléchettes ne touche la cible, le score du joueur est divisé par 2, arrondi au-dessus : 45 devient 23.';
+
+  @override
+  String get rulesHalveItEnd => 'Après le centre, le plus de points gagne.';
+
+  @override
+  String rulesGolfHoles(int holes) {
+    return 'On joue $holes trous. Le trou 1 se joue sur le numéro 1, le trou 2 sur le 2, et ainsi de suite.';
+  }
+
+  @override
+  String get rulesGolfDarts =>
+      'À chaque trou, un joueur a jusqu’à 3 fléchettes. Il peut s’arrêter après n’importe laquelle : seule la dernière lancée compte, même si elle est moins bonne que les précédentes.';
+
+  @override
+  String rulesGolfStrokes(int miss) {
+    return 'La dernière fléchette donne le nombre de coups : dans le double du numéro, 1 coup ; dans le triple, 3 coups ; dans un simple, 4 coups ; à côté du numéro, $miss coups.';
+  }
+
+  @override
+  String get rulesGolfEnd => 'Après le dernier trou, le moins de coups gagne.';
+
+  @override
+  String get rulesClockOrder =>
+      'Il faut toucher les numéros 1, 2, 3… jusqu’à 20, dans l’ordre.';
+
+  @override
+  String get rulesClockOrderBull =>
+      'Il faut toucher les numéros 1, 2, 3… jusqu’à 20, dans l’ordre, puis le centre de la cible.';
+
+  @override
+  String get rulesClockAim =>
+      'On vise le même numéro tant qu’on ne l’a pas touché. Simple, double ou triple, peu importe : une fléchette dedans valide le numéro.';
+
+  @override
+  String get rulesClockNext =>
+      'Dès qu’un numéro est touché, on vise le suivant, même au milieu de son tour de 3 fléchettes.';
+
+  @override
+  String get rulesClockWin => 'Le premier arrivé au bout gagne tout de suite.';
+
+  @override
+  String rulesBobsStart(int score) {
+    return 'Tout le monde part de $score points.';
+  }
+
+  @override
+  String rulesBobsRounds(int count) {
+    return 'Il y a $count manches : double 1, double 2… jusqu’au double 20, puis le plein centre. À chaque manche, chacun lance 3 fléchettes sur le double de la manche.';
+  }
+
+  @override
+  String get rulesBobsHit =>
+      'Chaque fléchette dans le double ajoute sa valeur. Exemple au double 6 : une fléchette dedans donne 12 points, deux en donnent 24.';
+
+  @override
+  String get rulesBobsMiss =>
+      'Si aucune des 3 fléchettes n’est dedans, on retire la valeur du double une seule fois : 12 points en moins au double 6.';
+
+  @override
+  String get rulesBobsBull =>
+      'Au plein centre, chaque fléchette dedans donne 50 points ; aucune, 50 points en moins.';
+
+  @override
+  String get rulesBobsOut => 'Un joueur qui tombe à 0 ou moins est éliminé.';
+
+  @override
+  String get rulesBobsEnd =>
+      'Après le centre, le plus haut score gagne. Si tout le monde est éliminé avant, le dernier éliminé gagne.';
+
+  @override
+  String get rulesCountUpStart => 'Tout le monde part de 0.';
+
+  @override
+  String rulesCountUpRounds(int rounds) {
+    return 'On joue $rounds manches. À chaque manche, chacun lance 3 fléchettes et ajoute leur total à son score.';
+  }
+
+  @override
+  String get rulesCountUpValue =>
+      'Chaque fléchette vaut ce qu’elle touche : un triple 20 vaut 60, l’anneau du centre 25, le plein centre 50.';
+
+  @override
+  String get rulesCountUpEnd =>
+      'Après la dernière manche, le plus gros total gagne.';
+
+  @override
+  String rulesBaseballInnings(int count) {
+    return 'On joue $count manches. La manche 1 se joue sur le numéro 1, la manche 2 sur le 2, et ainsi de suite.';
+  }
+
+  @override
+  String get rulesBaseballRuns =>
+      'À chaque manche, chacun lance 3 fléchettes. Dans le numéro de la manche, un simple donne 1 point (un « run »), un double 2, un triple 3. Une fléchette ailleurs ne donne rien.';
+
+  @override
+  String rulesBaseballEnd(int count) {
+    return 'Après la manche $count, le plus de runs gagne.';
+  }
+
+  @override
+  String rulesBaseballTie(int last) {
+    return 'S’il y a égalité en tête, on joue une manche de plus sur le numéro suivant (10, puis 11…) jusqu’à ce que quelqu’un soit devant, au plus tard au $last.';
+  }
+
+  @override
+  String rulesHitBeatLives(int lives) {
+    return 'Il faut au moins 2 joueurs. Chacun commence avec $lives vies.';
+  }
+
+  @override
+  String get rulesHitBeatFirst =>
+      'Le premier joueur lance 3 fléchettes : son total devient la cible.';
+
+  @override
+  String get rulesHitBeatNext =>
+      'Le suivant doit faire au moins autant. S’il y arrive, son total devient la nouvelle cible pour le joueur d’après.';
+
+  @override
+  String get rulesHitBeatFail =>
+      'S’il fait moins, il perd une vie, et le joueur suivant fixe une nouvelle cible avec son propre total.';
+
+  @override
+  String get rulesHitBeatExample =>
+      'Exemple : Ana fait 45, Bob doit faire 45 ou plus. Il fait 60 : Carla doit faire 60 ou plus.';
+
+  @override
+  String get rulesHitBeatEnd =>
+      'Un joueur sans vie est éliminé. Le dernier joueur qui a encore des vies gagne.';
+
+  @override
+  String rulesPowersStart(int start) {
+    return 'Chaque joueur part de $start et doit descendre exactement à 0.';
+  }
+
+  @override
+  String get rulesPowersTotal =>
+      'À son tour, il lance 3 fléchettes. Leur total n’est retiré que si c’est une puissance de deux : 1, 2, 4, 8, 16, 32, 64 ou 128.';
+
+  @override
+  String get rulesPowersExample => 'Exemple : 32 est retiré, 30 ne compte pas.';
+
+  @override
+  String get rulesPowersTooBig =>
+      'Un total plus grand que ce qui reste ne compte pas non plus.';
+
+  @override
+  String get rulesPowersWin => 'Le premier à arriver exactement à 0 gagne.';
+
+  @override
+  String rulesBeerPour(int glass) {
+    return 'Chaque fléchette verse son score en millilitres dans un verre de $glass ml : un triple 20 verse 60 ml, le plein centre 50 ml.';
+  }
+
+  @override
+  String rulesBeerFull(int glass) {
+    return 'Quand le verre atteint $glass ml, c’est une bière, et on commence un verre vide.';
+  }
+
+  @override
+  String get rulesBeerSpill =>
+      'Ce qui dépasse le bord est renversé : il ne passe pas dans le verre suivant. Exemple : à 480 ml, un triple 20 donne une bière et renverse 40 ml.';
+
+  @override
+  String rulesBeerRounds(int rounds) {
+    return 'On joue $rounds manches de 3 fléchettes.';
+  }
+
+  @override
+  String get rulesBeerEnd =>
+      'Après la dernière manche, le plus de bières gagne. À égalité, le verre le plus plein l’emporte.';
+
+  @override
+  String rulesCombatSetup(int lives) {
+    return 'Il faut au moins 2 joueurs. Chacun choisit un numéro de 1 à 20, différent des autres, et commence avec $lives vies.';
+  }
+
+  @override
+  String get rulesCombatHit =>
+      'Toucher le numéro d’un adversaire lui enlève des vies : 1 pour un simple, 2 pour un double, 3 pour un triple.';
+
+  @override
+  String rulesCombatHeal(int lives) {
+    return 'Toucher son propre numéro redonne autant de vies, sans dépasser $lives. Un numéro que personne n’a choisi ne fait rien.';
+  }
+
+  @override
+  String get rulesCombatExample =>
+      'Exemple : Ana a le 20, Bob le 19. Ana touche un double 19 : Bob perd 2 vies. Bob touche un simple 19 : il en regagne 1.';
+
+  @override
+  String get rulesCombatEnd =>
+      'Un joueur sans vie est éliminé et son numéro ne compte plus. Le dernier debout gagne, dès la fléchette qui élimine l’avant-dernier.';
+
+  @override
+  String get rulesRadarTargets =>
+      'À chaque manche, le radar désigne trois cibles, les mêmes pour tous : un simple, un double et un triple, sur trois numéros différents.';
+
+  @override
+  String get rulesRadarDamage =>
+      'Chaque fléchette dans une cible fait des dégâts : 1 pour le simple, 2 pour le double, 3 pour le triple. Ailleurs, rien. Exemple : si le radar montre 7, D12 et T3, un triple 3 fait 3 dégâts, un simple 12 aucun.';
+
+  @override
+  String get rulesRadarRepeat =>
+      'Une même cible peut être touchée plusieurs fois dans la manche.';
+
+  @override
+  String rulesRadarRandom(int rounds) {
+    return 'Les cibles changent à chaque manche, tirées au hasard au lancement de la partie. On joue $rounds manches de 3 fléchettes.';
+  }
+
+  @override
+  String get rulesRadarEnd =>
+      'Après la dernière manche, le plus de dégâts gagne. À égalité, le premier dans l’ordre de jeu l’emporte.';
+
+  @override
+  String rulesMinigolfCourse(int holes) {
+    return 'Le parcours compte $holes trous. Chaque balle part du départ ; l’écran dit à quelle distance est le trou et quel numéro viser.';
+  }
+
+  @override
+  String get rulesMinigolfDirection =>
+      'Chaque fléchette est un coup. Le numéro touché donne la direction, comme une boussole : le 20 vers le haut, le 6 à droite, le 3 vers le bas, le 11 à gauche.';
+
+  @override
+  String get rulesMinigolfLength =>
+      'L’anneau donne la longueur : triple 1 m, simple 2 m, double 3 m. Une balle qui s’arrête à 50 cm du trou ou moins tombe dedans.';
+
+  @override
+  String get rulesMinigolfExample =>
+      'Exemple : le trou est 4 m plus haut. Un double 20 (3 m) puis un triple 20 (1 m) rentrent la balle ; un double 20 puis un simple 20 la font passer 1 m trop loin.';
+
+  @override
+  String get rulesMinigolfPutt =>
+      'Le centre (25 ou 50) est un putt : il rentre la balle si elle est à 2 m du trou ou moins, sinon elle ne bouge pas. Une fléchette ratée compte un coup.';
+
+  @override
+  String get rulesMinigolfTurns =>
+      'Chacun joue le trou à son tour, une volée à la fois, jusqu’à ce que tout le monde ait fini. Une volée arrêtée avant 3 fléchettes compte quand même 3 coups, sauf si la balle est rentrée.';
+
+  @override
+  String rulesMinigolfMax(int visits, int max) {
+    return 'Après $visits volées sur un trou, une balle pas rentrée compte $max coups.';
+  }
+
+  @override
+  String get rulesMinigolfEnd =>
+      'Après le dernier trou, le moins de coups gagne. À égalité, le premier dans l’ordre de jeu l’emporte.';
+
+  @override
+  String rulesFootballPitch(int goal) {
+    return 'Deux joueurs ou deux équipes. Le ballon part du centre du terrain, à $goal cases de chaque but.';
+  }
+
+  @override
+  String get rulesFootballDirection =>
+      'Le premier camp attaque vers le haut de la cible (le 20), le second vers le bas (le 3).';
+
+  @override
+  String get rulesFootballZones =>
+      'Une fléchette dans la moitié haute (14, 9, 12, 5, 20, 1, 18, 4, 13) pousse le ballon vers le haut ; dans la moitié basse (10, 15, 2, 17, 3, 19, 7, 16, 8), vers le bas. Le 6 et le 11 ne le bougent pas.';
+
+  @override
+  String get rulesFootballPush =>
+      'Un simple le pousse d’une case, un double de deux, un triple de trois. Le centre le pousse vers le but que vous attaquez : 1 case pour le 25, 2 pour le 50.';
+
+  @override
+  String get rulesFootballGoal =>
+      'Un ballon qui atteint un but marque pour le camp qui attaque ce but, même poussé par l’adversaire (but contre son camp). Il revient alors au centre.';
+
+  @override
+  String get rulesFootballExample =>
+      'Exemple : le premier camp fait triple 20 puis triple 5 : le ballon avance de 6 cases, c’est but.';
+
+  @override
+  String rulesFootballEnd(int rounds) {
+    return 'Après $rounds manches, le plus de buts gagne. À égalité, on continue : le prochain but gagne.';
+  }
+
+  @override
+  String get rulesWarlordStart =>
+      'Il faut au moins 2 joueurs. Chacun choisit d’abord un numéro de départ, son premier territoire.';
+
+  @override
+  String get rulesWarlordNeighbours =>
+      'Les voisins d’un numéro sont les deux numéros à côté sur la cible : le 20 est entre le 5 et le 1.';
+
+  @override
+  String get rulesWarlordClaim =>
+      'N’importe quelle fléchette sur un numéro libre, voisin d’un de vos territoires, le prend.';
+
+  @override
+  String get rulesWarlordFortify =>
+      'Un double sur un de vos territoires le fortifie.';
+
+  @override
+  String get rulesWarlordAttack =>
+      'Un triple sur le territoire d’un adversaire, voisin d’un des vôtres, le prend. S’il est fortifié, un premier triple casse la fortification, un second le prend.';
+
+  @override
+  String get rulesWarlordNothing =>
+      'Tout autre coup ne fait rien, le centre compris. Exemple : Ana tient le 20. Un simple 1 lui donne le 1, puis un simple 18 le 18. Un 6 ne fait rien : il n’est voisin d’aucun de ses territoires.';
+
+  @override
+  String get rulesWarlordOut => 'Un joueur sans territoire est éliminé.';
+
+  @override
+  String rulesWarlordEnd(int majority, int rounds) {
+    return 'On gagne tout de suite avec $majority territoires, ou en restant seul. Sinon, après $rounds manches, le plus de territoires gagne, puis le plus de fortifications, puis le premier dans l’ordre de jeu.';
+  }
+
+  @override
+  String rulesHorsesSetup(int pieces) {
+    return 'De 2 à 4 joueurs, avec $pieces pions chacun, tous à l’écurie au départ.';
+  }
+
+  @override
+  String rulesHorsesTrack(int track) {
+    return 'La piste fait le tour de la cible en $track cases ; chaque joueur part d’un endroit différent.';
+  }
+
+  @override
+  String get rulesHorsesDice =>
+      'À chaque volée, l’écran lance deux dés. Une fléchette sur un numéro égal à un dé joue ce dé ; simple, double ou triple, c’est pareil. Chaque dé ne se joue qu’une fois.';
+
+  @override
+  String get rulesHorsesSix =>
+      'Un 6 sort un pion de l’écurie s’il en reste. Sinon, le dé fait avancer votre pion le plus avancé d’autant de cases. Sans pion sur la piste, un autre dé ne fait rien.';
+
+  @override
+  String get rulesHorsesHome =>
+      'Un pion qui dépasse la dernière case est rentré.';
+
+  @override
+  String get rulesHorsesCapture =>
+      'Un pion qui s’arrête sur la case d’un pion adverse le renvoie à son écurie.';
+
+  @override
+  String get rulesHorsesExample =>
+      'Exemple : les dés font 6 et 3. Un simple 6 sort un pion, puis un triple 3 le fait avancer de 3 cases. Un 5 ne fait rien.';
+
+  @override
+  String rulesHorsesEnd(int pieces) {
+    return 'Le premier à rentrer ses $pieces pions gagne.';
+  }
+
+  @override
+  String get historyTitle => 'Historique';
+
+  @override
+  String get historyEmpty => 'Aucune session pour l’instant';
+
+  @override
+  String get historyLoadError => 'Impossible de charger l’historique.';
+
+  @override
+  String get historyClearAll => 'Tout effacer';
+
+  @override
+  String get historyTeamGames => 'Avec des parties en équipe';
+
+  @override
+  String historyGamesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parties',
+      one: '$count partie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyDeleteTitle => 'Supprimer cette session ?';
+
+  @override
+  String historyDeleteBody(String when, String games) {
+    return '$when · $games. Ses parties seront effacées pour de bon.';
+  }
+
+  @override
+  String get historyClearTitle => 'Tout effacer ?';
+
+  @override
+  String historyClearBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Les $count sessions',
+      one: 'La session',
+    );
+    return '$_temp0 de l’historique et leurs statistiques seront effacées pour de bon. Les joueurs et la session en cours restent.';
+  }
+
+  @override
+  String get historyDeleteFailed => 'Impossible de supprimer.';
+
+  @override
+  String get historyDatePattern => 'EEE dd/MM/yyyy · HH:mm';
+
+  @override
+  String get historyDetailDeleteTooltip => 'Supprimer la session';
+
+  @override
+  String get historyDetailDeleteBody =>
+      'Ses parties seront effacées pour de bon.';
+
+  @override
+  String get historyDetailDeleteFailed =>
+      'Impossible de supprimer cette session.';
+
+  @override
+  String get historySessionStats => 'Stats de la session';
+
+  @override
+  String historyGameTitle(int number, String config) {
+    return 'Partie $number · $config';
+  }
+
+  @override
+  String get historyTeamGame => 'En équipe';
+
+  @override
+  String historyWinner(String name) {
+    return 'Vainqueur : $name';
+  }
+
+  @override
+  String historyWinners(String name) {
+    return 'Vainqueurs : $name';
+  }
+
+  @override
+  String get historyUnfinished => 'Non terminée';
+
+  @override
+  String get statsTitle => 'Statistiques';
+
+  @override
+  String get statsChoosePlayers => 'Choisir les joueurs';
+
+  @override
+  String get statsLoadError => 'Impossible de charger les statistiques.';
+
+  @override
+  String get statsEmpty => 'Aucune partie jouée pour l’instant';
+
+  @override
+  String get statsPeriodAll => 'Global';
+
+  @override
+  String get statsPeriodDay => '24 h';
+
+  @override
+  String get statsPeriodWeek => '7 j';
+
+  @override
+  String get statsPeriodMonth => '30 j';
+
+  @override
+  String get statsParticipationAll => 'Toutes';
+
+  @override
+  String get statsParticipationSolo => 'Solo';
+
+  @override
+  String get statsParticipationTeam => 'En équipe';
+
+  @override
+  String get statsStartScoreAll => 'Tous';
+
+  @override
+  String get statsNoGames => 'Aucune partie pour ce choix';
+
+  @override
+  String get statsPlayersTitle => 'Joueurs affichés';
+
+  @override
+  String get statsUncheckAll => 'Tout décocher';
+
+  @override
+  String get statsCheckAll => 'Tout cocher';
+
+  @override
+  String get statsConfirm => 'Valider';
+
+  @override
+  String statsPercent(int value) {
+    return '$value %';
+  }
+
+  @override
+  String get statsGamesPlayed => 'Parties terminées';
+
+  @override
+  String get statsWins => 'Victoires';
+
+  @override
+  String get statsAverage => 'Moyenne';
+
+  @override
+  String get statsFirstNine => 'Moyenne des 9 premières';
+
+  @override
+  String get statsBestVisit => 'Meilleure volée';
+
+  @override
+  String get statsCheckout => 'Checkout';
+
+  @override
+  String get statsBestCheckout => 'Meilleure finition';
+
+  @override
+  String get statsShortestLeg => 'Manche la plus courte';
+
+  @override
+  String statsDartsValue(int count) {
+    return '$count fl.';
+  }
+
+  @override
+  String get statsDartsPerLeg => 'Fléchettes par manche gagnée';
+
+  @override
+  String get statsDartsThrown => 'Fléchettes lancées';
+
+  @override
+  String get statsMatchesPlayed => 'Matchs joués';
+
+  @override
+  String get statsMatchesWon => 'Matchs gagnés';
+
+  @override
+  String get statsBestRound => 'Meilleur round';
+
+  @override
+  String statsMarksValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marques',
+      one: '$count marque',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsFiveMarks => '5 marques et +';
+
+  @override
+  String get statsSevenMarks => '7 marques et +';
+
+  @override
+  String get statsNineMarks => '9 marques';
+
+  @override
+  String get statsRoundsPerGame => 'Rounds par partie';
+
+  @override
+  String get statsShortestGame => 'Partie la plus courte';
+
+  @override
+  String get statsPointsPerGame => 'Points par partie';
+
+  @override
+  String get statsBulls => 'Bulls';
+
+  @override
+  String get statsRoundsPlayed => 'Rounds joués';
+
+  @override
+  String get statsAverageScore => 'Score moyen';
+
+  @override
+  String get statsBestScore => 'Meilleur score';
+
+  @override
+  String get shareUnreachable => 'Connexion impossible. Vérifiez le réseau.';
+
+  @override
+  String get shareIncompatible =>
+      'Un des téléphones utilise une autre version de l’application : mettez-la à jour sur les deux.';
+
+  @override
+  String get shareTitle => 'Session partagée';
+
+  @override
+  String get shareHintLocked =>
+      'Sur l’autre téléphone : « Rejoindre une session » à l’accueil, puis ce code. Il affiche la partie.';
+
+  @override
+  String get shareHintOpen =>
+      'Sur l’autre téléphone : « Rejoindre une session » à l’accueil, puis ce code. Il affiche la partie, et peut saisir lui aussi.';
+
+  @override
+  String get shareLost =>
+      'Connexion perdue : elle reprend dès que le réseau revient.';
+
+  @override
+  String get shareLockInput => 'Saisie sur ce téléphone seulement';
+
+  @override
+  String get shareLockInputNote => 'Les autres téléphones ne font qu’afficher.';
+
+  @override
+  String shareJoined(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count appareils ont rejoint',
+      one: '1 appareil a rejoint',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareRetry => 'Réessayer';
+
+  @override
+  String get shareStop => 'Arrêter le partage';
+
+  @override
+  String get shareClose => 'Fermer';
+
+  @override
+  String get shareJoinTitle => 'Rejoindre une session';
+
+  @override
+  String get shareJoinHint =>
+      'Le code s’affiche sur le téléphone qui partage la session : l’icône de partage, en haut de la partie.';
+
+  @override
+  String get shareCodeLabel => 'Code';
+
+  @override
+  String get shareNotFound => 'Aucune session partagée sous ce code.';
+
+  @override
+  String get shareJoinButton => 'Rejoindre';
+
+  @override
+  String get shareKeepTitle => 'Garder cette session ?';
+
+  @override
+  String get shareKeepBody =>
+      'Elle s’ajoute à l’historique et aux statistiques de ce téléphone. Qui est qui ?';
+
+  @override
+  String get shareKeepNewPlayer => 'Nouveau joueur';
+
+  @override
+  String get shareKeepClash =>
+      'Deux personnes ne peuvent pas être le même joueur.';
+
+  @override
+  String get shareKeepEndsOpen =>
+      'La session en cours sur ce téléphone sera terminée : elle passe dans l’historique.';
+
+  @override
+  String get shareKeepNo => 'Ne pas garder';
+
+  @override
+  String get shareKeepYes => 'Garder';
 }

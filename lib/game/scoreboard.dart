@@ -87,7 +87,7 @@ String _summary(
       dartsInVisit;
   return [
     if (match != null) matchWinsLabel(match, score.player, l10n),
-    if (average != null) l10n.gameSummaryAverage(averageLabel(average)),
+    if (average != null) l10n.gameSummaryAverage(averageLabel(average, l10n)),
     if (darts > 0) l10n.gameSummaryDarts(darts),
   ].join(' · ');
 }

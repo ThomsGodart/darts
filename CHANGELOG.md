@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rules, history, stats and sharing are translated: the full rules of every game with their examples, the session list and detail, the stats tables and the share, join and keep dialogs, in French and English (ADR 0011). Dates and averages follow the language (comma in French, dot in English).
+
 - Game screens are translated: boards, keys, dialogs, game over, stats headings and game names, in French and English (ADR 0011). English names: Around the Clock, Powers of Two, Beer Tap, Ludo; stored game tags do not change.
 
 - Home, setup, settings, account and welcome screens are translated: every text of these screens is in `lib/l10n/*.arb` in French and English, with plurals and placeholders (ADR 0011). The account's own player falls back to "Me" or "Moi" by language.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../session_launcher.dart';
 import 'formatting.dart';
@@ -39,23 +40,23 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   /// A long press on a session: deletes it, once the players confirm.
-  Future<void> _delete(SessionRecord record) => _confirmThenDelete(
-    title: 'Supprimer cette session ?',
-    content:
-        '${sessionDate(record.createdAt)} · '
-        '${gamesCount(record.state.games.length)}. '
-        'Ses parties seront effacées pour de bon.',
-    confirm: 'Supprimer',
-    delete: () => widget.launcher.deleteSession(record),
-  );
+  Future<void> _delete(SessionRecord record) {
+    final l10n = context.l10n;
+    return _confirmThenDelete(
+      title: l10n.historyDeleteTitle,
+      content: l10n.historyDeleteBody(
+        sessionDate(record.createdAt, l10n),
+        l10n.historyGamesCount(record.state.games.length),
+      ),
+      confirm: l10n.commonDelete,
+      delete: () => widget.launcher.deleteSession(record),
+    );
+  }
 
   Future<void> _deleteAll(int sessions) => _confirmThenDelete(
-    title: 'Tout effacer ?',
-    content:
-        '${sessions == 1 ? 'La session' : 'Les $sessions sessions'} de '
-        'l’historique et leurs statistiques seront effacées pour de bon. '
-        'Les joueurs et la session en cours restent.',
-    confirm: 'Tout effacer',
+    title: context.l10n.historyClearTitle,
+    content: context.l10n.historyClearBody(sessions),
+    confirm: context.l10n.historyClearAll,
     delete: widget.launcher.deleteHistory,
   );
 
@@ -73,7 +74,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Annuler'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -89,7 +90,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Impossible de supprimer.')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.historyDeleteFailed)));
     }
     if (mounted) _reload();
   }
@@ -100,7 +101,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       future: _history,
       builder: (context, snapshot) => Scaffold(
         appBar: AppBar(
-          title: const Text('Historique'),
+          title: Text(context.l10n.historyTitle),
           actions: [
             if (snapshot.data case final history? when history.isNotEmpty)
               PopupMenuButton<void>(
@@ -108,7 +109,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 itemBuilder: (context) => [
                   PopupMenuItem(
                     onTap: () => _deleteAll(history.length),
-                    child: const Text('Tout effacer'),
+                    child: Text(context.l10n.historyClearAll),
                   ),
                 ],
               ),
@@ -117,9 +118,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
         body: Builder(
           builder: (context) {
             if (snapshot.hasError) {
-              return const Center(
+              return Center(
                 child: Text(
-                  'Impossible de charger l’historique.',
+                  context.l10n.historyLoadError,
                   key: Key('history-load-error'),
                   textAlign: TextAlign.center,
                 ),
@@ -130,7 +131,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               return const Center(child: CircularProgressIndicator());
             }
             if (history.isEmpty) {
-              return const Center(child: Text('Aucune session pour l’instant'));
+              return Center(child: Text(context.l10n.historyEmpty));
             }
             return ListView(
               children: [
@@ -138,16 +139,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ListTile(
                     // A session with a team game says so.
                     leading: record.state.games.any(hasTeam)
-                        ? const Icon(
+                        ? Icon(
                             Icons.groups_outlined,
-                            semanticLabel: 'Avec des parties en équipe',
+                            semanticLabel: context.l10n.historyTeamGames,
                           )
                         : null,
-                    title: Text(sessionDate(record.createdAt)),
+                    title: Text(sessionDate(record.createdAt, context.l10n)),
                     subtitle: Text(
                       [
                         record.state.players.map((p) => p.name).join(', '),
-                        gamesCount(record.state.games.length),
+                        context.l10n.historyGamesCount(
+                          record.state.games.length,
+                        ),
                       ].join(' · '),
                     ),
                     trailing: const Icon(Icons.chevron_right),

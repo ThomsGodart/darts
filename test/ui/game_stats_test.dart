@@ -20,7 +20,7 @@ void main() {
 
     final stats = gameStats(session.state.game!, french);
     expect(stats.headings, ['moy.', 'max']);
-    expect(rowsOf(stats), ['Alice: 80.0 100', 'Bob: 45.0 45']);
+    expect(rowsOf(stats), ['Alice: 80,0 100', 'Bob: 45,0 45']);
   });
 
   test('a cricket game shows points and MPR', () {
@@ -32,7 +32,7 @@ void main() {
 
     final stats = gameStats(session.state.game!, french);
     expect(stats.headings, ['pts', 'MPR']);
-    expect(rowsOf(stats), ['Alice: 120 9.00', 'Bob: 0 –']);
+    expect(rowsOf(stats), ['Alice: 120 9,00', 'Bob: 0 –']);
   });
 
   test('a Killer game shows numbers and lives, OUT without any', () {
@@ -67,7 +67,7 @@ void main() {
 
     final stats = sessionStats(session.state, french);
     expect(stats.headings, ['moy.', 'MPR']);
-    expect(rowsOf(stats), ['Alice: 101.0 –', 'Bob: – 1.00']);
+    expect(rowsOf(stats), ['Alice: 101,0 –', 'Bob: – 1,00']);
   });
 
   test('game over adds the session stats from the second game on', () {
@@ -80,7 +80,7 @@ void main() {
     checkOut(session, 101);
     final stats = gameOverStats(session.state, french);
     expect(stats.headings, ['moy.', 'max', 'moy. session']);
-    expect(rowsOf(stats), ['Alice: 101.0 101 101.0']);
+    expect(rowsOf(stats), ['Alice: 101,0 101 101,0']);
   });
 
   test('game over shows the session stat of its own kind of game only', () {

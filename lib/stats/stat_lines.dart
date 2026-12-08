@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../ui/average_label.dart';
 
@@ -8,107 +9,115 @@ typedef StatLine = (String label, List<String> values);
 String _count(int? value) => value == null ? '–' : '$value';
 
 /// "3 (60 %)", or "0" before the first finished game.
-String _wins(GameStats stats) => switch (stats.winRate) {
+String _wins(GameStats stats, AppLocalizations l10n) => switch (stats.winRate) {
   null => '${stats.gamesWon}',
-  final rate => '${stats.gamesWon} (${(100 * rate).round()} %)',
+  final rate =>
+    '${stats.gamesWon} (${l10n.statsPercent((100 * rate).round())})',
 };
 
 /// The lines of the table for [stats], everyone's stats over one kind of
 /// game: every stat that says something of that game.
-List<StatLine> statLines(List<GameStats> stats) {
+List<StatLine> statLines(List<GameStats> stats, AppLocalizations l10n) {
   List<String> each<T extends GameStats>(String Function(T) valueOf) => [
     for (final s in stats) valueOf(s as T),
   ];
   final shared = <StatLine>[
-    ('Parties terminées', each<GameStats>((s) => '${s.gamesPlayed}')),
-    ('Victoires', each<GameStats>(_wins)),
+    (l10n.statsGamesPlayed, each<GameStats>((s) => '${s.gamesPlayed}')),
+    (l10n.statsWins, each<GameStats>((s) => _wins(s, l10n))),
   ];
   return switch (stats.firstOrNull) {
     null => const [],
     X01Stats() => [
       ...shared,
-      ('Moyenne', each<X01Stats>((s) => averageLabel(s.average))),
+      (l10n.statsAverage, each<X01Stats>((s) => averageLabel(s.average, l10n))),
       (
-        'Moyenne des 9 premières',
-        each<X01Stats>((s) => averageLabel(s.firstNineAverage)),
+        l10n.statsFirstNine,
+        each<X01Stats>((s) => averageLabel(s.firstNineAverage, l10n)),
       ),
-      ('Meilleure volée', each<X01Stats>((s) => _count(s.bestVisit))),
+      (l10n.statsBestVisit, each<X01Stats>((s) => _count(s.bestVisit))),
       ('60+', each<X01Stats>((s) => '${s.sixtyPlus}')),
       ('100+', each<X01Stats>((s) => '${s.tons}')),
       ('140+', each<X01Stats>((s) => '${s.ton40s}')),
       ('180', each<X01Stats>((s) => '${s.ton80s}')),
       (
-        'Checkout',
+        l10n.statsCheckout,
         each<X01Stats>(
           (s) => switch (s.checkoutRate) {
             null => '–',
             final rate =>
-              '${(100 * rate).round()} % (${s.checkouts}/${s.dartsAtDouble})',
+              '${l10n.statsPercent((100 * rate).round())} '
+                  '(${s.checkouts}/${s.dartsAtDouble})',
           },
         ),
       ),
-      ('Meilleure finition', each<X01Stats>((s) => _count(s.bestCheckout))),
+      (l10n.statsBestCheckout, each<X01Stats>((s) => _count(s.bestCheckout))),
       (
-        'Manche la plus courte',
+        l10n.statsShortestLeg,
         each<X01Stats>(
           (s) => switch (s.fewestDartsToWin) {
             null => '–',
-            final darts => '$darts fl.',
+            final darts => l10n.statsDartsValue(darts),
           },
         ),
       ),
       (
-        'Fléchettes par manche gagnée',
-        each<X01Stats>((s) => averageLabel(s.dartsPerLegWon)),
+        l10n.statsDartsPerLeg,
+        each<X01Stats>((s) => averageLabel(s.dartsPerLegWon, l10n)),
       ),
-      ('Fléchettes lancées', each<X01Stats>((s) => '${s.dartsThrown}')),
+      (l10n.statsDartsThrown, each<X01Stats>((s) => '${s.dartsThrown}')),
       // Only once someone played a match of several legs to its end.
       if (stats.any((s) => (s as X01Stats).matchesPlayed > 0)) ...[
-        ('Matchs joués', each<X01Stats>((s) => '${s.matchesPlayed}')),
-        ('Matchs gagnés', each<X01Stats>((s) => '${s.matchesWon}')),
+        (l10n.statsMatchesPlayed, each<X01Stats>((s) => '${s.matchesPlayed}')),
+        (l10n.statsMatchesWon, each<X01Stats>((s) => '${s.matchesWon}')),
       ],
     ],
     CricketStats() => [
       ...shared,
-      ('MPR', each<CricketStats>((s) => mprLabel(s.marksPerRound))),
       (
-        'Meilleur round',
+        l10n.gameStatMpr,
+        each<CricketStats>((s) => mprLabel(s.marksPerRound, l10n)),
+      ),
+      (
+        l10n.statsBestRound,
         each<CricketStats>(
           (s) => switch (s.bestRound) {
             null => '–',
-            final marks => '$marks marques',
+            final marks => l10n.statsMarksValue(marks),
           },
         ),
       ),
-      ('5 marques et +', each<CricketStats>((s) => '${s.fiveMarkRounds}')),
-      ('7 marques et +', each<CricketStats>((s) => '${s.sevenMarkRounds}')),
-      ('9 marques', each<CricketStats>((s) => '${s.nineMarkRounds}')),
+      (l10n.statsFiveMarks, each<CricketStats>((s) => '${s.fiveMarkRounds}')),
+      (l10n.statsSevenMarks, each<CricketStats>((s) => '${s.sevenMarkRounds}')),
+      (l10n.statsNineMarks, each<CricketStats>((s) => '${s.nineMarkRounds}')),
       (
-        'Rounds par partie',
-        each<CricketStats>((s) => averageLabel(s.roundsPerGame)),
+        l10n.statsRoundsPerGame,
+        each<CricketStats>((s) => averageLabel(s.roundsPerGame, l10n)),
       ),
       (
-        'Partie la plus courte',
+        l10n.statsShortestGame,
         each<CricketStats>(
           (s) => switch (s.fewestRoundsToWin) {
             null => '–',
-            final rounds => '$rounds rounds',
+            final rounds => l10n.gameLengthRounds(rounds),
           },
         ),
       ),
       (
-        'Points par partie',
-        each<CricketStats>((s) => averageLabel(s.pointsPerGame)),
+        l10n.statsPointsPerGame,
+        each<CricketStats>((s) => averageLabel(s.pointsPerGame, l10n)),
       ),
-      ('Bulls', each<CricketStats>((s) => '${s.bulls}')),
-      ('Rounds joués', each<CricketStats>((s) => '${s.roundsPlayed}')),
+      (l10n.statsBulls, each<CricketStats>((s) => '${s.bulls}')),
+      (l10n.statsRoundsPlayed, each<CricketStats>((s) => '${s.roundsPlayed}')),
     ],
     ScoreStats() => [
       ...shared,
       // Killer and Around the Clock end on no score.
       if (stats.any((s) => (s as ScoreStats).averageScore != null)) ...[
-        ('Score moyen', each<ScoreStats>((s) => averageLabel(s.averageScore))),
-        ('Meilleur score', each<ScoreStats>((s) => _count(s.bestScore))),
+        (
+          l10n.statsAverageScore,
+          each<ScoreStats>((s) => averageLabel(s.averageScore, l10n)),
+        ),
+        (l10n.statsBestScore, each<ScoreStats>((s) => _count(s.bestScore))),
       ],
     ],
   };

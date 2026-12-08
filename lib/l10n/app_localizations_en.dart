@@ -1279,4 +1279,839 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameEndSession => 'End the session';
+
+  @override
+  String rulesX01Start(int startScore) {
+    return 'Each player starts on $startScore points. On their turn they throw 3 darts and the total is subtracted from their score.';
+  }
+
+  @override
+  String get rulesX01Win => 'The first to reach exactly 0 wins.';
+
+  @override
+  String get rulesX01StraightOut => 'Any dart can finish the game.';
+
+  @override
+  String get rulesX01StraightBust =>
+      'If a visit takes the score below 0, it is a bust: the visit is cancelled and the player keeps the score they had before it.';
+
+  @override
+  String get rulesX01DoubleOut =>
+      'To finish, the last dart must be a double (the outer ring of the board). The bullseye counts as a double.';
+
+  @override
+  String get rulesX01DoubleOutExample =>
+      'Example: 40 left, you need a double 20.';
+
+  @override
+  String get rulesX01DoubleOutBust =>
+      'A visit is a bust if it takes the score below 0, leaves exactly 1 point, or reaches 0 without finishing on a double. The player then keeps the score they had before the visit.';
+
+  @override
+  String get rulesX01MasterOut =>
+      'To finish, the last dart must be a double or a treble. The bullseye counts as a double.';
+
+  @override
+  String get rulesX01MasterOutExample =>
+      'Example: 57 left, a treble 19 finishes the game.';
+
+  @override
+  String get rulesX01MasterOutBust =>
+      'A visit is a bust if it takes the score below 0, leaves exactly 1 point, or reaches 0 on a single. The player then keeps the score they had before the visit.';
+
+  @override
+  String get rulesX01DoubleIn =>
+      'Double-in: a player’s darts do not count until they have hit a double.';
+
+  @override
+  String rulesX01MatchSets(int legs, int sets) {
+    return 'Match: the first to $legs legs wins the set, the first to $sets sets wins the match.';
+  }
+
+  @override
+  String rulesX01MatchLegs(int legs) {
+    return 'Match: the first to $legs legs wins.';
+  }
+
+  @override
+  String get rulesX01LegStarter => 'The player who starts changes every leg.';
+
+  @override
+  String get rulesCricketNumbers =>
+      'Only 7 numbers are played: 20, 19, 18, 17, 16, 15 and the centre of the board (the bull).';
+
+  @override
+  String get rulesCricketMarks =>
+      'A dart in one of these numbers scores marks on it: 1 for a single, 2 for a double, 3 for a treble. On the bull: 1 for the outer bull, 2 for the bullseye.';
+
+  @override
+  String get rulesCricketClosed =>
+      'A number is closed when a player has 3 marks on it.';
+
+  @override
+  String get rulesCricketStdScoring =>
+      'Once you have closed a number, each extra mark on it scores its value in points (25 for the bull), as long as at least one opponent has not closed it.';
+
+  @override
+  String get rulesCricketStdExample =>
+      'Example: you have closed 20, your opponent has not. A treble 20 scores you 60 points.';
+
+  @override
+  String get rulesCricketStdDead =>
+      'A number closed by everyone scores nothing more.';
+
+  @override
+  String get rulesCricketStdWin =>
+      'To win, you must have closed all 7 numbers and have at least as many points as each opponent. If you have closed everything while behind on points, you must keep scoring.';
+
+  @override
+  String get rulesCricketCutScoring =>
+      'Once you have closed a number, each extra mark on it gives its value in points (25 for the bull) to each opponent who has not closed it. Points are a penalty.';
+
+  @override
+  String get rulesCricketCutExample =>
+      'Example: you have closed 20, your opponent has not. A treble 20 gives them 60 points.';
+
+  @override
+  String get rulesCricketCutDead =>
+      'A number closed by everyone gives nothing more.';
+
+  @override
+  String get rulesCricketCutWin =>
+      'To win, you must have closed all 7 numbers and have at most as many points as each opponent. If you have closed everything while having more points than another player, you must keep giving them points.';
+
+  @override
+  String rulesShanghaiRounds(int count, int first, int last) {
+    return 'The game is played over $count rounds, one per number, from $first to $last in order.';
+  }
+
+  @override
+  String get rulesShanghaiDarts =>
+      'Each round, everyone throws 3 darts. Only those in the round’s number count: a single is worth the number, a double 2 times the number, a treble 3 times.';
+
+  @override
+  String get rulesShanghaiExample =>
+      'Example: in the round of 5, a single is worth 5 points, a double 10, a treble 15. A dart anywhere else is worth 0.';
+
+  @override
+  String get rulesShanghaiInstant =>
+      'Shanghai: a player who hits a single, a double and a treble of the number in the same visit wins the game immediately.';
+
+  @override
+  String get rulesShanghaiEnd => 'After the last round, the most points wins.';
+
+  @override
+  String rulesKillerSetup(int min, int lives) {
+    return 'At least $min players are needed. Each picks a number from 1 to 20 and starts with $lives lives.';
+  }
+
+  @override
+  String get rulesKillerDoubles =>
+      'Only doubles count: the outer ring of the board.';
+
+  @override
+  String get rulesKillerBecomeOne =>
+      'To become a Killer, hit the double of your own number.';
+
+  @override
+  String rulesKillerBecomeMany(int count) {
+    return 'To become a Killer, hit the double of your own number $count times.';
+  }
+
+  @override
+  String get rulesKillerTakes =>
+      'A Killer takes a life from an opponent each time they hit the double of that opponent’s number.';
+
+  @override
+  String get rulesKillerNotYet =>
+      'Until you are a Killer, you cannot take a life from anyone.';
+
+  @override
+  String get rulesKillerSelf =>
+      'Careful: a Killer who hits the double of their own number loses a life themselves.';
+
+  @override
+  String get rulesKillerEnd =>
+      'At 0 lives, a player is eliminated. The last one alive wins.';
+
+  @override
+  String rulesHalveItStart(int score) {
+    return 'Everyone starts on $score.';
+  }
+
+  @override
+  String rulesHalveItRounds(int count) {
+    return 'There are $count rounds, each with its own target, in this order: 20, 16, double 7, 14, treble 10, 17, then the bull.';
+  }
+
+  @override
+  String get rulesHalveItDarts =>
+      'Each round, everyone throws 3 darts at the target. Each dart that hits it adds its value to the score.';
+
+  @override
+  String get rulesHalveItValues =>
+      'On 20, 16, 14 and 17, the whole number counts: a double 20 is worth 40. On “double 7”, only the double counts (14 points); on “treble 10”, only the treble (30 points). On the bull: 25 for the outer bull, 50 for the bullseye.';
+
+  @override
+  String get rulesHalveItHalve =>
+      'If none of the 3 darts hits the target, the player’s score is halved, rounded up: 45 becomes 23.';
+
+  @override
+  String get rulesHalveItEnd => 'After the bull, the most points wins.';
+
+  @override
+  String rulesGolfHoles(int holes) {
+    return '$holes holes are played. Hole 1 is played on number 1, hole 2 on number 2, and so on.';
+  }
+
+  @override
+  String get rulesGolfDarts =>
+      'At each hole, a player has up to 3 darts. They may stop after any of them: only the last one thrown counts, even if it is worse than the previous ones.';
+
+  @override
+  String rulesGolfStrokes(int miss) {
+    return 'The last dart gives the number of strokes: in the double of the number, 1 stroke; in the treble, 3 strokes; in a single, 4 strokes; missing the number, $miss strokes.';
+  }
+
+  @override
+  String get rulesGolfEnd => 'After the last hole, the fewest strokes wins.';
+
+  @override
+  String get rulesClockOrder =>
+      'You must hit the numbers 1, 2, 3… up to 20, in order.';
+
+  @override
+  String get rulesClockOrderBull =>
+      'You must hit the numbers 1, 2, 3… up to 20, in order, then the bull.';
+
+  @override
+  String get rulesClockAim =>
+      'You aim at the same number until you hit it. Single, double or treble, it makes no difference: one dart in it clears the number.';
+
+  @override
+  String get rulesClockNext =>
+      'As soon as a number is hit, you aim at the next one, even in the middle of your visit of 3 darts.';
+
+  @override
+  String get rulesClockWin => 'The first to get to the end wins straight away.';
+
+  @override
+  String rulesBobsStart(int score) {
+    return 'Everyone starts on $score points.';
+  }
+
+  @override
+  String rulesBobsRounds(int count) {
+    return 'There are $count rounds: double 1, double 2… up to double 20, then the bullseye. Each round, everyone throws 3 darts at that round’s double.';
+  }
+
+  @override
+  String get rulesBobsHit =>
+      'Each dart in the double adds its value. Example on double 6: one dart in gives 12 points, two give 24.';
+
+  @override
+  String get rulesBobsMiss =>
+      'If none of the 3 darts is in, the value of the double is subtracted once: 12 points less on double 6.';
+
+  @override
+  String get rulesBobsBull =>
+      'On the bullseye, each dart in gives 50 points; none, 50 points less.';
+
+  @override
+  String get rulesBobsOut => 'A player who falls to 0 or below is eliminated.';
+
+  @override
+  String get rulesBobsEnd =>
+      'After the bull, the highest score wins. If everyone is eliminated before then, the last one eliminated wins.';
+
+  @override
+  String get rulesCountUpStart => 'Everyone starts on 0.';
+
+  @override
+  String rulesCountUpRounds(int rounds) {
+    return '$rounds rounds are played. Each round, everyone throws 3 darts and adds their total to their score.';
+  }
+
+  @override
+  String get rulesCountUpValue =>
+      'Each dart is worth what it hits: a treble 20 is worth 60, the outer bull 25, the bullseye 50.';
+
+  @override
+  String get rulesCountUpEnd => 'After the last round, the highest total wins.';
+
+  @override
+  String rulesBaseballInnings(int count) {
+    return '$count innings are played. Inning 1 is played on number 1, inning 2 on number 2, and so on.';
+  }
+
+  @override
+  String get rulesBaseballRuns =>
+      'Each inning, everyone throws 3 darts. In the inning’s number, a single scores 1 point (a “run”), a double 2, a treble 3. A dart anywhere else scores nothing.';
+
+  @override
+  String rulesBaseballEnd(int count) {
+    return 'After inning $count, the most runs wins.';
+  }
+
+  @override
+  String rulesBaseballTie(int last) {
+    return 'If there is a tie for the lead, one more inning is played on the next number (10, then 11…) until someone is ahead, $last at the latest.';
+  }
+
+  @override
+  String rulesHitBeatLives(int lives) {
+    return 'At least 2 players are needed. Each starts with $lives lives.';
+  }
+
+  @override
+  String get rulesHitBeatFirst =>
+      'The first player throws 3 darts: their total becomes the target.';
+
+  @override
+  String get rulesHitBeatNext =>
+      'The next player must score at least as much. If they do, their total becomes the new target for the player after.';
+
+  @override
+  String get rulesHitBeatFail =>
+      'If they score less, they lose a life, and the next player sets a new target with their own total.';
+
+  @override
+  String get rulesHitBeatExample =>
+      'Example: Ana scores 45, so Bob needs 45 or more. He scores 60: Carla needs 60 or more.';
+
+  @override
+  String get rulesHitBeatEnd =>
+      'A player with no lives left is eliminated. The last player who still has lives wins.';
+
+  @override
+  String rulesPowersStart(int start) {
+    return 'Each player starts on $start and must come down to exactly 0.';
+  }
+
+  @override
+  String get rulesPowersTotal =>
+      'On their turn they throw 3 darts. The total is only subtracted if it is a power of two: 1, 2, 4, 8, 16, 32, 64 or 128.';
+
+  @override
+  String get rulesPowersExample =>
+      'Example: 32 is subtracted, 30 does not count.';
+
+  @override
+  String get rulesPowersTooBig =>
+      'A total larger than what remains does not count either.';
+
+  @override
+  String get rulesPowersWin => 'The first to reach exactly 0 wins.';
+
+  @override
+  String rulesBeerPour(int glass) {
+    return 'Each dart pours its score in millilitres into a $glass ml glass: a treble 20 pours 60 ml, the bullseye 50 ml.';
+  }
+
+  @override
+  String rulesBeerFull(int glass) {
+    return 'When the glass reaches $glass ml, that is one beer, and you start an empty glass.';
+  }
+
+  @override
+  String get rulesBeerSpill =>
+      'Anything over the rim is spilled: it does not carry over to the next glass. Example: at 480 ml, a treble 20 gives a beer and spills 40 ml.';
+
+  @override
+  String rulesBeerRounds(int rounds) {
+    return '$rounds rounds of 3 darts are played.';
+  }
+
+  @override
+  String get rulesBeerEnd =>
+      'After the last round, the most beers wins. In a tie, the fullest glass wins.';
+
+  @override
+  String rulesCombatSetup(int lives) {
+    return 'At least 2 players are needed. Each picks a number from 1 to 20, different from the others, and starts with $lives lives.';
+  }
+
+  @override
+  String get rulesCombatHit =>
+      'Hitting an opponent’s number takes lives from them: 1 for a single, 2 for a double, 3 for a treble.';
+
+  @override
+  String rulesCombatHeal(int lives) {
+    return 'Hitting your own number gives back as many lives, up to $lives. A number nobody chose does nothing.';
+  }
+
+  @override
+  String get rulesCombatExample =>
+      'Example: Ana has 20, Bob has 19. Ana hits a double 19: Bob loses 2 lives. Bob hits a single 19: he gets 1 back.';
+
+  @override
+  String get rulesCombatEnd =>
+      'A player with no lives left is eliminated and their number no longer counts. The last one standing wins, from the very dart that eliminates the second-to-last player.';
+
+  @override
+  String get rulesRadarTargets =>
+      'Each round, the radar picks three targets, the same for everyone: a single, a double and a treble, on three different numbers.';
+
+  @override
+  String get rulesRadarDamage =>
+      'Each dart in a target does damage: 1 for the single, 2 for the double, 3 for the treble. Anywhere else, nothing. Example: if the radar shows 7, D12 and T3, a treble 3 does 3 damage, a single 12 none.';
+
+  @override
+  String get rulesRadarRepeat =>
+      'The same target can be hit several times in the round.';
+
+  @override
+  String rulesRadarRandom(int rounds) {
+    return 'The targets change every round, drawn at random when the game starts. $rounds rounds of 3 darts are played.';
+  }
+
+  @override
+  String get rulesRadarEnd =>
+      'After the last round, the most damage wins. In a tie, the first in playing order wins.';
+
+  @override
+  String rulesMinigolfCourse(int holes) {
+    return 'The course has $holes holes. Each ball starts from the tee; the screen tells you how far the hole is and which number to aim at.';
+  }
+
+  @override
+  String get rulesMinigolfDirection =>
+      'Each dart is a stroke. The number hit gives the direction, like a compass: 20 is up, 6 is right, 3 is down, 11 is left.';
+
+  @override
+  String get rulesMinigolfLength =>
+      'The ring gives the length: treble 1 m, single 2 m, double 3 m. A ball that stops within 50 cm of the hole drops in.';
+
+  @override
+  String get rulesMinigolfExample =>
+      'Example: the hole is 4 m up. A double 20 (3 m) then a treble 20 (1 m) sink the ball; a double 20 then a single 20 take it 1 m too far.';
+
+  @override
+  String get rulesMinigolfPutt =>
+      'The bull (25 or 50) is a putt: it sinks the ball if it is within 2 m of the hole, otherwise the ball does not move. A missed dart counts as a stroke.';
+
+  @override
+  String get rulesMinigolfTurns =>
+      'Each player plays the hole in turn, one visit at a time, until everyone has finished. A visit stopped before 3 darts still counts 3 strokes, unless the ball is sunk.';
+
+  @override
+  String rulesMinigolfMax(int visits, int max) {
+    return 'After $visits visits on a hole, a ball not sunk counts $max strokes.';
+  }
+
+  @override
+  String get rulesMinigolfEnd =>
+      'After the last hole, the fewest strokes wins. In a tie, the first in playing order wins.';
+
+  @override
+  String rulesFootballPitch(int goal) {
+    return 'Two players or two teams. The ball starts at the centre of the pitch, $goal squares from each goal.';
+  }
+
+  @override
+  String get rulesFootballDirection =>
+      'The first side attacks towards the top of the board (the 20), the second towards the bottom (the 3).';
+
+  @override
+  String get rulesFootballZones =>
+      'A dart in the upper half (14, 9, 12, 5, 20, 1, 18, 4, 13) pushes the ball up; in the lower half (10, 15, 2, 17, 3, 19, 7, 16, 8), down. The 6 and the 11 do not move it.';
+
+  @override
+  String get rulesFootballPush =>
+      'A single pushes it one square, a double two, a treble three. The bull pushes it towards the goal you are attacking: 1 square for the 25, 2 for the 50.';
+
+  @override
+  String get rulesFootballGoal =>
+      'A ball that reaches a goal scores for the side attacking that goal, even if pushed by the opponent (an own goal). It then returns to the centre.';
+
+  @override
+  String get rulesFootballExample =>
+      'Example: the first side hits treble 20 then treble 5: the ball moves 6 squares, it is a goal.';
+
+  @override
+  String rulesFootballEnd(int rounds) {
+    return 'After $rounds rounds, the most goals wins. If it is level, play continues: the next goal wins.';
+  }
+
+  @override
+  String get rulesWarlordStart =>
+      'At least 2 players are needed. Each first picks a starting number, their first territory.';
+
+  @override
+  String get rulesWarlordNeighbours =>
+      'The neighbours of a number are the two numbers next to it on the board: 20 sits between 5 and 1.';
+
+  @override
+  String get rulesWarlordClaim =>
+      'Any dart on a free number that neighbours one of your territories takes it.';
+
+  @override
+  String get rulesWarlordFortify =>
+      'A double on one of your territories fortifies it.';
+
+  @override
+  String get rulesWarlordAttack =>
+      'A treble on an opponent’s territory that neighbours one of yours takes it. If it is fortified, a first treble breaks the fortification, a second takes it.';
+
+  @override
+  String get rulesWarlordNothing =>
+      'Any other throw does nothing, the bull included. Example: Ana holds 20. A single 1 gives her 1, then a single 18 gives her 18. A 6 does nothing: it neighbours none of her territories.';
+
+  @override
+  String get rulesWarlordOut => 'A player with no territory is eliminated.';
+
+  @override
+  String rulesWarlordEnd(int majority, int rounds) {
+    return 'You win at once with $majority territories, or by being the last one left. Otherwise, after $rounds rounds, the most territories wins, then the most fortifications, then the first in playing order.';
+  }
+
+  @override
+  String rulesHorsesSetup(int pieces) {
+    return '2 to 4 players, with $pieces pieces each, all in the stable at the start.';
+  }
+
+  @override
+  String rulesHorsesTrack(int track) {
+    return 'The track goes around the board in $track squares; each player starts from a different place.';
+  }
+
+  @override
+  String get rulesHorsesDice =>
+      'Each visit, the screen rolls two dice. A dart on a number equal to a die plays that die; single, double or treble, it is the same. Each die can only be played once.';
+
+  @override
+  String get rulesHorsesSix =>
+      'A 6 brings a piece out of the stable if any are left. Otherwise, the die moves your most advanced piece forward by that many squares. With no piece on the track, any other die does nothing.';
+
+  @override
+  String get rulesHorsesHome =>
+      'A piece that goes past the last square is home.';
+
+  @override
+  String get rulesHorsesCapture =>
+      'A piece that stops on an opponent’s square sends it back to its stable.';
+
+  @override
+  String get rulesHorsesExample =>
+      'Example: the dice show 6 and 3. A single 6 brings a piece out, then a treble 3 moves it forward 3 squares. A 5 does nothing.';
+
+  @override
+  String rulesHorsesEnd(int pieces) {
+    return 'The first to bring all $pieces pieces home wins.';
+  }
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get historyEmpty => 'No sessions yet';
+
+  @override
+  String get historyLoadError => 'Could not load the history.';
+
+  @override
+  String get historyClearAll => 'Clear everything';
+
+  @override
+  String get historyTeamGames => 'With team games';
+
+  @override
+  String historyGamesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count games',
+      one: '$count game',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyDeleteTitle => 'Delete this session?';
+
+  @override
+  String historyDeleteBody(String when, String games) {
+    return '$when · $games. Its games will be erased for good.';
+  }
+
+  @override
+  String get historyClearTitle => 'Clear everything?';
+
+  @override
+  String historyClearBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The $count sessions in the history and their statistics',
+      one: 'The session in the history and its statistics',
+    );
+    return '$_temp0 will be erased for good. The players and the current session stay.';
+  }
+
+  @override
+  String get historyDeleteFailed => 'Could not delete.';
+
+  @override
+  String get historyDatePattern => 'EEE, MMM d, y · h:mm a';
+
+  @override
+  String get historyDetailDeleteTooltip => 'Delete the session';
+
+  @override
+  String get historyDetailDeleteBody => 'Its games will be erased for good.';
+
+  @override
+  String get historyDetailDeleteFailed => 'Could not delete this session.';
+
+  @override
+  String get historySessionStats => 'Session stats';
+
+  @override
+  String historyGameTitle(int number, String config) {
+    return 'Game $number · $config';
+  }
+
+  @override
+  String get historyTeamGame => 'Team game';
+
+  @override
+  String historyWinner(String name) {
+    return 'Winner: $name';
+  }
+
+  @override
+  String historyWinners(String name) {
+    return 'Winners: $name';
+  }
+
+  @override
+  String get historyUnfinished => 'Not finished';
+
+  @override
+  String get statsTitle => 'Statistics';
+
+  @override
+  String get statsChoosePlayers => 'Choose players';
+
+  @override
+  String get statsLoadError => 'Could not load the statistics.';
+
+  @override
+  String get statsEmpty => 'No games played yet';
+
+  @override
+  String get statsPeriodAll => 'All time';
+
+  @override
+  String get statsPeriodDay => '24 h';
+
+  @override
+  String get statsPeriodWeek => '7 d';
+
+  @override
+  String get statsPeriodMonth => '30 d';
+
+  @override
+  String get statsParticipationAll => 'All';
+
+  @override
+  String get statsParticipationSolo => 'Solo';
+
+  @override
+  String get statsParticipationTeam => 'Team';
+
+  @override
+  String get statsStartScoreAll => 'All';
+
+  @override
+  String get statsNoGames => 'No games for this choice';
+
+  @override
+  String get statsPlayersTitle => 'Players shown';
+
+  @override
+  String get statsUncheckAll => 'Uncheck all';
+
+  @override
+  String get statsCheckAll => 'Check all';
+
+  @override
+  String get statsConfirm => 'Done';
+
+  @override
+  String statsPercent(int value) {
+    return '$value%';
+  }
+
+  @override
+  String get statsGamesPlayed => 'Games finished';
+
+  @override
+  String get statsWins => 'Wins';
+
+  @override
+  String get statsAverage => 'Average';
+
+  @override
+  String get statsFirstNine => 'First 9 average';
+
+  @override
+  String get statsBestVisit => 'Best visit';
+
+  @override
+  String get statsCheckout => 'Checkout';
+
+  @override
+  String get statsBestCheckout => 'Best checkout';
+
+  @override
+  String get statsShortestLeg => 'Shortest leg';
+
+  @override
+  String statsDartsValue(int count) {
+    return '$count darts';
+  }
+
+  @override
+  String get statsDartsPerLeg => 'Darts per leg won';
+
+  @override
+  String get statsDartsThrown => 'Darts thrown';
+
+  @override
+  String get statsMatchesPlayed => 'Matches played';
+
+  @override
+  String get statsMatchesWon => 'Matches won';
+
+  @override
+  String get statsBestRound => 'Best round';
+
+  @override
+  String statsMarksValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marks',
+      one: '$count mark',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsFiveMarks => '5+ marks';
+
+  @override
+  String get statsSevenMarks => '7+ marks';
+
+  @override
+  String get statsNineMarks => '9 marks';
+
+  @override
+  String get statsRoundsPerGame => 'Rounds per game';
+
+  @override
+  String get statsShortestGame => 'Shortest game';
+
+  @override
+  String get statsPointsPerGame => 'Points per game';
+
+  @override
+  String get statsBulls => 'Bulls';
+
+  @override
+  String get statsRoundsPlayed => 'Rounds played';
+
+  @override
+  String get statsAverageScore => 'Average score';
+
+  @override
+  String get statsBestScore => 'Best score';
+
+  @override
+  String get shareUnreachable => 'Could not connect. Check the network.';
+
+  @override
+  String get shareIncompatible =>
+      'One of the phones runs a different version of the app: update it on both.';
+
+  @override
+  String get shareTitle => 'Shared session';
+
+  @override
+  String get shareHintLocked =>
+      'On the other phone: “Join a session” on the home screen, then this code. It shows the game.';
+
+  @override
+  String get shareHintOpen =>
+      'On the other phone: “Join a session” on the home screen, then this code. It shows the game, and can enter scores too.';
+
+  @override
+  String get shareLost =>
+      'Connection lost: it resumes as soon as the network is back.';
+
+  @override
+  String get shareLockInput => 'Input on this phone only';
+
+  @override
+  String get shareLockInputNote => 'The other phones only display.';
+
+  @override
+  String shareJoined(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count devices have joined',
+      one: '1 device has joined',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareRetry => 'Retry';
+
+  @override
+  String get shareStop => 'Stop sharing';
+
+  @override
+  String get shareClose => 'Close';
+
+  @override
+  String get shareJoinTitle => 'Join a session';
+
+  @override
+  String get shareJoinHint =>
+      'The code is shown on the phone sharing the session: the share icon, at the top of the game.';
+
+  @override
+  String get shareCodeLabel => 'Code';
+
+  @override
+  String get shareNotFound => 'No shared session under this code.';
+
+  @override
+  String get shareJoinButton => 'Join';
+
+  @override
+  String get shareKeepTitle => 'Keep this session?';
+
+  @override
+  String get shareKeepBody =>
+      'It is added to the history and statistics of this phone. Who is who?';
+
+  @override
+  String get shareKeepNewPlayer => 'New player';
+
+  @override
+  String get shareKeepClash => 'Two people cannot be the same player.';
+
+  @override
+  String get shareKeepEndsOpen =>
+      'The current session on this phone will be ended: it goes into the history.';
+
+  @override
+  String get shareKeepNo => 'Do not keep';
+
+  @override
+  String get shareKeepYes => 'Keep';
 }

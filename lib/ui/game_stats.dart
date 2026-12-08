@@ -18,7 +18,7 @@ StatsTable gameStats(Game game, AppLocalizations l10n) => switch (game) {
         (
           score.player,
           [
-            averageLabel(score.threeDartAverage),
+            averageLabel(score.threeDartAverage, l10n),
             '${score.visits.fold(0, (best, v) => v.points > best ? v.points : best)}',
           ],
         ),
@@ -30,7 +30,7 @@ StatsTable gameStats(Game game, AppLocalizations l10n) => switch (game) {
       for (final score in scores)
         (
           score.player,
-          ['${score.points}', mprLabel(game.marksPerRound(score.player))],
+          ['${score.points}', mprLabel(game.marksPerRound(score.player), l10n)],
         ),
     ],
   ),
@@ -204,8 +204,8 @@ StatsTable sessionStats(SessionState session, AppLocalizations l10n) {
         (
           player,
           [
-            if (x01) averageLabel(session.averageOf(player)),
-            if (cricket) mprLabel(session.marksPerRoundOf(player)),
+            if (x01) averageLabel(session.averageOf(player), l10n),
+            if (cricket) mprLabel(session.marksPerRoundOf(player), l10n),
           ],
         ),
     ],
@@ -224,11 +224,11 @@ StatsTable gameOverStats(SessionState session, AppLocalizations l10n) {
       switch (current) {
         X01Game() => (
           l10n.gameStatSessionAverage,
-          (player) => averageLabel(session.averageOf(player)),
+          (player) => averageLabel(session.averageOf(player), l10n),
         ),
         CricketGame() => (
           l10n.gameStatSessionMpr,
-          (player) => mprLabel(session.marksPerRoundOf(player)),
+          (player) => mprLabel(session.marksPerRoundOf(player), l10n),
         ),
         _ => null,
       };

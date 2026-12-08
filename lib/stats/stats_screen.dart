@@ -10,14 +10,20 @@ import 'stat_lines.dart';
 
 /// How far back the stats look.
 enum StatsPeriod {
-  all('Global', null),
-  day('24 h', Duration(hours: 24)),
-  week('7 j', Duration(days: 7)),
-  month('30 j', Duration(days: 30));
+  all(null),
+  day(Duration(hours: 24)),
+  week(Duration(days: 7)),
+  month(Duration(days: 30));
 
-  const StatsPeriod(this.label, this.length);
+  const StatsPeriod(this.length);
 
-  final String label;
+  /// What the period is called in the language in use.
+  String label(AppLocalizations l10n) => switch (this) {
+    all => l10n.statsPeriodAll,
+    day => l10n.statsPeriodDay,
+    week => l10n.statsPeriodWeek,
+    month => l10n.statsPeriodMonth,
+  };
 
   /// Null for everything ever played.
   final Duration? length;
@@ -89,21 +95,21 @@ class _StatsScreenState extends State<StatsScreen> {
         final games = snapshot.data;
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Statistiques'),
+            title: Text(context.l10n.statsTitle),
             actions: [
               if (games != null && games.isNotEmpty)
                 IconButton(
                   key: const Key('stats-players'),
-                  tooltip: 'Choisir les joueurs',
+                  tooltip: context.l10n.statsChoosePlayers,
                   icon: const Icon(Icons.group_outlined),
                   onPressed: () => _choosePlayers(_peopleOf(games)),
                 ),
             ],
           ),
           body: switch (snapshot) {
-            AsyncSnapshot(hasError: true) => const Center(
+            AsyncSnapshot(hasError: true) => Center(
               child: Text(
-                'Impossible de charger les statistiques.',
+                context.l10n.statsLoadError,
                 key: Key('stats-load-error'),
                 textAlign: TextAlign.center,
               ),
@@ -111,8 +117,8 @@ class _StatsScreenState extends State<StatsScreen> {
             _ when games == null => const Center(
               child: CircularProgressIndicator(),
             ),
-            _ when games.isEmpty => const Center(
-              child: Text('Aucune partie jouée pour l’instant'),
+            _ when games.isEmpty => Center(
+              child: Text(context.l10n.statsEmpty),
             ),
             _ => ListenableBuilder(
               listenable: widget.settings,
@@ -189,7 +195,10 @@ class _StatsScreenState extends State<StatsScreen> {
             key: const Key('stats-period'),
             segments: [
               for (final period in StatsPeriod.values)
-                ButtonSegment(value: period, label: Text(period.label)),
+                ButtonSegment(
+                  value: period,
+                  label: Text(period.label(context.l10n)),
+                ),
             ],
             selected: {_period},
             showSelectedIcon: false,
@@ -204,12 +213,18 @@ class _StatsScreenState extends State<StatsScreen> {
             ),
             child: SegmentedButton<Participation>(
               key: const Key('stats-participation'),
-              segments: const [
-                ButtonSegment(value: Participation.any, label: Text('Toutes')),
-                ButtonSegment(value: Participation.solo, label: Text('Solo')),
+              segments: [
+                ButtonSegment(
+                  value: Participation.any,
+                  label: Text(context.l10n.statsParticipationAll),
+                ),
+                ButtonSegment(
+                  value: Participation.solo,
+                  label: Text(context.l10n.statsParticipationSolo),
+                ),
                 ButtonSegment(
                   value: Participation.team,
-                  label: Text('En équipe'),
+                  label: Text(context.l10n.statsParticipationTeam),
                 ),
               ],
               selected: {_participation},
@@ -223,7 +238,7 @@ class _StatsScreenState extends State<StatsScreen> {
             key: const Key('stats-start-scores'),
             children: [
               ChoiceChip(
-                label: const Text('Tous'),
+                label: Text(context.l10n.statsStartScoreAll),
                 selected: !startScores.contains(_startScore),
                 onSelected: (_) => setState(() => _startScore = null),
               ),
@@ -249,10 +264,10 @@ class _StatsScreenState extends State<StatsScreen> {
           ),
         const SizedBox(height: DartsSpace.sm),
         if (stats.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(DartsSpace.xl),
+          Padding(
+            padding: const EdgeInsets.all(DartsSpace.xl),
             child: Text(
-              'Aucune partie pour ce choix',
+              context.l10n.statsNoGames,
               key: Key('stats-empty'),
               textAlign: TextAlign.center,
             ),
@@ -304,7 +319,7 @@ class _StatsTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
-    final lines = statLines(stats);
+    final lines = statLines(stats, context.l10n);
     Widget cell(String text, {TextStyle? style, bool end = true}) => SizedBox(
       height: _rowHeight,
       child: Align(
@@ -390,7 +405,7 @@ class _PlayersDialogState extends State<_PlayersDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     key: const Key('stats-players-dialog'),
-    title: const Text('Joueurs affichés'),
+    title: Text(context.l10n.statsPlayersTitle),
     contentPadding: const EdgeInsets.symmetric(vertical: DartsSpace.sm),
     content: SizedBox(
       width: double.maxFinite,
@@ -417,16 +432,16 @@ class _PlayersDialogState extends State<_PlayersDialog> {
           onPressed: () => setState(
             () => _hidden.addAll([for (final p in widget.people) p.id]),
           ),
-          child: const Text('Tout décocher'),
+          child: Text(context.l10n.statsUncheckAll),
         )
       else
         TextButton(
           onPressed: () => setState(_hidden.clear),
-          child: const Text('Tout cocher'),
+          child: Text(context.l10n.statsCheckAll),
         ),
       FilledButton(
         onPressed: () => Navigator.of(context).pop(_hidden),
-        child: const Text('Valider'),
+        child: Text(context.l10n.statsConfirm),
       ),
     ],
   );

@@ -1,3 +1,4 @@
+import 'package:darts_points_counter/l10n/app_localizations_fr.dart';
 import 'package:darts_points_counter/session/session.dart';
 import 'package:darts_points_counter/ui/game_rules.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +9,7 @@ import '../app_test_harness.dart';
 void main() {
   test('every game has its rules spelled out', () {
     for (final kind in GameKind.values) {
-      final rules = gameRules(defaultConfigOf(kind));
+      final rules = gameRules(defaultConfigOf(kind), AppLocalizationsFr());
       expect(rules.length, greaterThanOrEqualTo(3), reason: kind.name);
       for (final rule in rules) {
         expect(rule, endsWith('.'), reason: '${kind.name}: $rule');
@@ -17,7 +18,8 @@ void main() {
   });
 
   test('the rules state the numbers the game is scored with', () {
-    String all(GameConfig config) => gameRules(config).join(' ');
+    String all(GameConfig config) =>
+        gameRules(config, AppLocalizationsFr()).join(' ');
 
     // Golf: what the last dart costs.
     for (final (dart, strokes) in [
@@ -48,7 +50,8 @@ void main() {
   });
 
   test('the rules follow what was set up', () {
-    String all(GameConfig config) => gameRules(config).join(' ');
+    String all(GameConfig config) =>
+        gameRules(config, AppLocalizationsFr()).join(' ');
 
     expect(all(const X01Config(startScore: 701)), contains('701'));
     expect(

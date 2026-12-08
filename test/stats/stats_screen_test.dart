@@ -1,3 +1,4 @@
+import 'package:darts_points_counter/l10n/app_localizations_fr.dart';
 import 'package:darts_points_counter/session/session.dart';
 import 'package:darts_points_counter/settings/app_settings.dart';
 import 'package:darts_points_counter/stats/stat_lines.dart';
@@ -84,7 +85,7 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'Cricket'));
     await tester.pumpAndSettle();
     expect(find.text('Moyenne'), findsNothing);
-    expect(valueOf(tester, 'MPR'), '3.00');
+    expect(valueOf(tester, 'MPR'), '3,00');
     expect(valueOf(tester, 'Meilleur round'), '3 marques');
   });
 
@@ -195,11 +196,11 @@ void main() {
     );
     expect(
       [
-        for (final (label, values) in statLines([killer]))
+        for (final (label, values) in statLines([killer], AppLocalizationsFr()))
           '$label ${values.single}',
       ],
       ['Parties terminées 2', 'Victoires 1 (50 %)'],
     );
-    expect(statLines(const []), isEmpty);
+    expect(statLines(const [], AppLocalizationsFr()), isEmpty);
   });
 }

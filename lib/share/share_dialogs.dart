@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../session_launcher.dart';
 import '../theme/darts_space.dart';
 import 'session_share.dart';
 import 'share_transport.dart';
-
-const _unreachable = 'Connexion impossible. Vérifiez le réseau.';
-const _incompatible =
-    'Un des téléphones utilise une autre version de l’application : '
-    'mettez-la à jour sur les deux.';
 
 /// Shows the code of [share] and how it goes; on the device that shares,
 /// puts the session on the line first when it is not, and offers to take
@@ -47,7 +43,7 @@ class _ShareDialogState extends State<_ShareDialog> {
         final failed = snapshot.hasError;
         final waiting = snapshot.connectionState != ConnectionState.done;
         return AlertDialog(
-          title: const Text('Session partagée'),
+          title: Text(context.l10n.shareTitle),
           content: ListenableBuilder(
             listenable: share,
             builder: (context, _) => Column(
@@ -59,7 +55,10 @@ class _ShareDialogState extends State<_ShareDialog> {
                     child: CircularProgressIndicator(),
                   )
                 else if (failed)
-                  const Text(_unreachable, key: Key('share-error'))
+                  Text(
+                    context.l10n.shareUnreachable,
+                    key: const Key('share-error'),
+                  )
                 else ...[
                   SelectableText(
                     share.code ?? '',
@@ -69,19 +68,14 @@ class _ShareDialogState extends State<_ShareDialog> {
                   const SizedBox(height: DartsSpace.md),
                   Text(
                     share.inputLocked
-                        ? 'Sur l’autre téléphone : « Rejoindre une session » '
-                              'à l’accueil, puis ce code. Il affiche la '
-                              'partie.'
-                        : 'Sur l’autre téléphone : « Rejoindre une session » '
-                              'à l’accueil, puis ce code. Il affiche la '
-                              'partie, et peut saisir lui aussi.',
+                        ? context.l10n.shareHintLocked
+                        : context.l10n.shareHintOpen,
                     textAlign: TextAlign.center,
                   ),
                   if (share.isOffLine) ...[
                     const SizedBox(height: DartsSpace.md),
                     Text(
-                      'Connexion perdue : elle reprend dès que le réseau '
-                      'revient.',
+                      context.l10n.shareLost,
                       key: const Key('share-lost'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -91,9 +85,9 @@ class _ShareDialogState extends State<_ShareDialog> {
                   ],
                   if (share.hasIncompatiblePeer) ...[
                     const SizedBox(height: DartsSpace.md),
-                    const Text(
-                      _incompatible,
-                      key: Key('share-incompatible'),
+                    Text(
+                      context.l10n.shareIncompatible,
+                      key: const Key('share-incompatible'),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -101,19 +95,15 @@ class _ShareDialogState extends State<_ShareDialog> {
                     SwitchListTile(
                       key: const Key('share-lock-input'),
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Saisie sur ce téléphone seulement'),
-                      subtitle: const Text(
-                        'Les autres téléphones ne font qu’afficher.',
-                      ),
+                      title: Text(context.l10n.shareLockInput),
+                      subtitle: Text(context.l10n.shareLockInputNote),
                       value: share.inputLocked,
                       onChanged: share.lockInput,
                     ),
                   if (share.joinedCount > 0) ...[
                     const SizedBox(height: DartsSpace.md),
                     Text(
-                      share.joinedCount == 1
-                          ? '1 appareil a rejoint'
-                          : '${share.joinedCount} appareils ont rejoint',
+                      context.l10n.shareJoined(share.joinedCount),
                       key: const Key('share-joined'),
                       style: textTheme.titleMedium,
                     ),
@@ -126,7 +116,7 @@ class _ShareDialogState extends State<_ShareDialog> {
             if (failed)
               TextButton(
                 onPressed: () => setState(() => _started = _start()),
-                child: const Text('Réessayer'),
+                child: Text(context.l10n.shareRetry),
               )
             else if (!waiting && !share.isGuest)
               TextButton(
@@ -134,11 +124,11 @@ class _ShareDialogState extends State<_ShareDialog> {
                   share.stop();
                   Navigator.of(context).pop();
                 },
-                child: const Text('Arrêter le partage'),
+                child: Text(context.l10n.shareStop),
               ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Fermer'),
+              child: Text(context.l10n.shareClose),
             ),
           ],
         );
@@ -200,9 +190,9 @@ class _JoinDialogState extends State<_JoinDialog> {
       setState(() {
         _joining = false;
         _error = switch (error) {
-          ShareUnreachable() => _unreachable,
-          IncompatibleShare() => _incompatible,
-          _ => 'Aucune session partagée sous ce code.',
+          ShareUnreachable() => context.l10n.shareUnreachable,
+          IncompatibleShare() => context.l10n.shareIncompatible,
+          _ => context.l10n.shareNotFound,
         };
       });
     }
@@ -215,14 +205,11 @@ class _JoinDialogState extends State<_JoinDialog> {
       // Not while joining: the share would be made with nobody to take it.
       canPop: !_joining,
       child: AlertDialog(
-        title: const Text('Rejoindre une session'),
+        title: Text(context.l10n.shareJoinTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Le code s’affiche sur le téléphone qui partage la session : '
-              'l’icône de partage, en haut de la partie.',
-            ),
+            Text(context.l10n.shareJoinHint),
             const SizedBox(height: DartsSpace.md),
             TextField(
               key: const Key('join-code'),
@@ -238,7 +225,7 @@ class _JoinDialogState extends State<_JoinDialog> {
               style: Theme.of(context).textTheme.headlineMedium
                   ?.copyWith(letterSpacing: 6),
               decoration: InputDecoration(
-                labelText: 'Code',
+                labelText: context.l10n.shareCodeLabel,
                 errorText: _error,
                 errorMaxLines: 3,
               ),
@@ -251,7 +238,7 @@ class _JoinDialogState extends State<_JoinDialog> {
         actions: [
           TextButton(
             onPressed: _joining ? null : () => Navigator.of(context).pop(),
-            child: const Text('Annuler'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: complete && !_joining ? _join : null,
@@ -260,7 +247,7 @@ class _JoinDialogState extends State<_JoinDialog> {
                     dimension: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Rejoindre'),
+                : Text(context.l10n.shareJoinButton),
           ),
         ],
       ),
@@ -306,16 +293,13 @@ class _KeepDialogState extends State<_KeepDialog> {
     final proposal = widget.proposal;
     final textTheme = Theme.of(context).textTheme;
     return AlertDialog(
-      title: const Text('Garder cette session ?'),
+      title: Text(context.l10n.shareKeepTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Elle s’ajoute à l’historique et aux statistiques de ce '
-              'téléphone. Qui est qui ?',
-            ),
+            Text(context.l10n.shareKeepBody),
             const SizedBox(height: DartsSpace.sm),
             for (final (:shared, match: _) in proposal.people)
               Row(
@@ -332,9 +316,9 @@ class _KeepDialogState extends State<_KeepDialog> {
                     key: Key('keep-as-${shared.id}'),
                     value: _who[shared.id],
                     items: [
-                      const DropdownMenuItem(
+                      DropdownMenuItem(
                         value: null,
-                        child: Text('Nouveau joueur'),
+                        child: Text(context.l10n.shareKeepNewPlayer),
                       ),
                       for (final player in proposal.known)
                         DropdownMenuItem(
@@ -354,18 +338,17 @@ class _KeepDialogState extends State<_KeepDialog> {
               Padding(
                 padding: const EdgeInsets.only(top: DartsSpace.sm),
                 child: Text(
-                  'Deux personnes ne peuvent pas être le même joueur.',
+                  context.l10n.shareKeepClash,
                   key: const Key('keep-clash'),
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
             if (proposal.endsOpenSession)
-              const Padding(
-                padding: EdgeInsets.only(top: DartsSpace.sm),
+              Padding(
+                padding: const EdgeInsets.only(top: DartsSpace.sm),
                 child: Text(
-                  'La session en cours sur ce téléphone sera terminée : '
-                  'elle passe dans l’historique.',
-                  key: Key('keep-ends-open'),
+                  context.l10n.shareKeepEndsOpen,
+                  key: const Key('keep-ends-open'),
                 ),
               ),
           ],
@@ -374,11 +357,11 @@ class _KeepDialogState extends State<_KeepDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Ne pas garder'),
+          child: Text(context.l10n.shareKeepNo),
         ),
         FilledButton(
           onPressed: _clashes ? null : () => Navigator.of(context).pop(_who),
-          child: const Text('Garder'),
+          child: Text(context.l10n.shareKeepYes),
         ),
       ],
     );

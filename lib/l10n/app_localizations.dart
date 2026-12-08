@@ -2089,6 +2089,1284 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Terminer la session'**
   String get gameEndSession;
+
+  /// Rules of X01: starting score and what a visit does.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque joueur part de {startScore} points. À son tour, il lance 3 fléchettes et on retire leur total de son score.'**
+  String rulesX01Start(int startScore);
+
+  /// Rules of X01: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le premier qui arrive exactement à 0 gagne.'**
+  String get rulesX01Win;
+
+  /// Rules of X01 with a straight-out finish: which dart may finish.
+  ///
+  /// In fr, this message translates to:
+  /// **'On peut finir avec n’importe quelle fléchette.'**
+  String get rulesX01StraightOut;
+
+  /// Rules of X01 with a straight-out finish: what a bust is.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si un tour fait descendre en dessous de 0, il est annulé : le joueur garde le score qu’il avait avant ce tour.'**
+  String get rulesX01StraightBust;
+
+  /// Rules of X01 with a double-out finish: which dart may finish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour finir, la dernière fléchette doit être un double (l’anneau extérieur de la cible). Le plein centre compte comme un double.'**
+  String get rulesX01DoubleOut;
+
+  /// Rules of X01 with a double-out finish: example.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple : il reste 40, il faut un double 20.'**
+  String get rulesX01DoubleOutExample;
+
+  /// Rules of X01 with a double-out finish: what a bust is.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un tour est annulé s’il fait descendre en dessous de 0, s’il laisse exactement 1 point, ou s’il arrive à 0 sans finir sur un double. Le joueur garde alors le score qu’il avait avant ce tour.'**
+  String get rulesX01DoubleOutBust;
+
+  /// Rules of X01 with a master-out finish: which dart may finish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour finir, la dernière fléchette doit être un double ou un triple. Le plein centre compte comme un double.'**
+  String get rulesX01MasterOut;
+
+  /// Rules of X01 with a master-out finish: example.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple : il reste 57, un triple 19 finit la partie.'**
+  String get rulesX01MasterOutExample;
+
+  /// Rules of X01 with a master-out finish: what a bust is.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un tour est annulé s’il fait descendre en dessous de 0, s’il laisse exactement 1 point, ou s’il arrive à 0 sur un simple. Le joueur garde alors le score qu’il avait avant ce tour.'**
+  String get rulesX01MasterOutBust;
+
+  /// Rules of X01 with double-in.
+  ///
+  /// In fr, this message translates to:
+  /// **'Double-in : les fléchettes d’un joueur ne comptent pas tant qu’il n’a pas touché un double.'**
+  String get rulesX01DoubleIn;
+
+  /// Rules of an X01 match in sets and legs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Match : le premier à {legs} manches gagne le set, le premier à {sets} sets gagne le match.'**
+  String rulesX01MatchSets(int legs, int sets);
+
+  /// Rules of an X01 match in legs only.
+  ///
+  /// In fr, this message translates to:
+  /// **'Match : le premier à {legs} manches gagne.'**
+  String rulesX01MatchLegs(int legs);
+
+  /// Rules of an X01 match: who starts each leg.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le joueur qui commence change à chaque manche.'**
+  String get rulesX01LegStarter;
+
+  /// Rules of Cricket: the numbers in play.
+  ///
+  /// In fr, this message translates to:
+  /// **'On ne joue que sur 7 numéros : 20, 19, 18, 17, 16, 15 et le centre de la cible (bull).'**
+  String get rulesCricketNumbers;
+
+  /// Rules of Cricket: marks per dart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une fléchette dans un de ces numéros lui donne des marques : 1 pour un simple, 2 pour un double, 3 pour un triple. Au centre : 1 pour l’anneau, 2 pour le plein centre.'**
+  String get rulesCricketMarks;
+
+  /// Rules of Cricket: what closed means.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un numéro est fermé quand un joueur y a 3 marques.'**
+  String get rulesCricketClosed;
+
+  /// Rules of standard Cricket: scoring.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand vous avez fermé un numéro, chaque marque en plus dessus vous rapporte sa valeur en points (25 pour le centre), tant qu’au moins un adversaire ne l’a pas fermé.'**
+  String get rulesCricketStdScoring;
+
+  /// Rules of standard Cricket: example.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple : vous avez fermé le 20, pas votre adversaire. Un triple 20 vous rapporte 60 points.'**
+  String get rulesCricketStdExample;
+
+  /// Rules of standard Cricket: a number closed by all.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un numéro fermé par tout le monde ne rapporte plus rien.'**
+  String get rulesCricketStdDead;
+
+  /// Rules of standard Cricket: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour gagner, il faut avoir fermé les 7 numéros et avoir au moins autant de points que chaque adversaire. Si vous avez tout fermé en étant derrière aux points, il faut continuer à marquer.'**
+  String get rulesCricketStdWin;
+
+  /// Rules of cut-throat Cricket: scoring.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand vous avez fermé un numéro, chaque marque en plus dessus donne sa valeur en points (25 pour le centre) à chaque adversaire qui ne l’a pas fermé. Les points sont une pénalité.'**
+  String get rulesCricketCutScoring;
+
+  /// Rules of cut-throat Cricket: example.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple : vous avez fermé le 20, pas votre adversaire. Un triple 20 lui donne 60 points.'**
+  String get rulesCricketCutExample;
+
+  /// Rules of cut-throat Cricket: a number closed by all.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un numéro fermé par tout le monde ne donne plus rien.'**
+  String get rulesCricketCutDead;
+
+  /// Rules of cut-throat Cricket: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour gagner, il faut avoir fermé les 7 numéros et avoir au plus autant de points que chaque adversaire. Si vous avez tout fermé en ayant plus de points qu’un autre, il faut continuer à lui en donner.'**
+  String get rulesCricketCutWin;
+
+  /// Rules of Shanghai: number of rounds and the numbers.
+  ///
+  /// In fr, this message translates to:
+  /// **'La partie se joue en {count} manches, une par numéro, du {first} au {last} dans l’ordre.'**
+  String rulesShanghaiRounds(int count, int first, int last);
+
+  /// Rules of Shanghai: what a dart is worth.
+  ///
+  /// In fr, this message translates to:
+  /// **'À chaque manche, chacun lance 3 fléchettes. Seules celles dans le numéro de la manche comptent : un simple vaut le numéro, un double 2 fois le numéro, un triple 3 fois.'**
+  String get rulesShanghaiDarts;
+
+  /// Rules of Shanghai: example.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple : à la manche du 5, un simple vaut 5 points, un double 10, un triple 15. Une fléchette ailleurs vaut 0.'**
+  String get rulesShanghaiExample;
+
+  /// Rules of Shanghai with the instant win.
+  ///
+  /// In fr, this message translates to:
+  /// **'Shanghai : un joueur qui met un simple, un double et un triple du numéro dans le même tour gagne la partie immédiatement.'**
+  String get rulesShanghaiInstant;
+
+  /// Rules of Shanghai: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après la dernière manche, le plus de points gagne.'**
+  String get rulesShanghaiEnd;
+
+  /// Rules of Killer: players, numbers and lives.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il faut au moins {min} joueurs. Chacun choisit un numéro de 1 à 20 et part avec {lives} vies.'**
+  String rulesKillerSetup(int min, int lives);
+
+  /// Rules of Killer: only doubles count.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuls les doubles comptent : l’anneau extérieur de la cible.'**
+  String get rulesKillerDoubles;
+
+  /// Rules of Killer: becoming a Killer with one double.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour devenir Killer, il faut toucher le double de son propre numéro.'**
+  String get rulesKillerBecomeOne;
+
+  /// Rules of Killer: becoming a Killer with several doubles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour devenir Killer, il faut toucher {count} fois le double de son propre numéro.'**
+  String rulesKillerBecomeMany(int count);
+
+  /// Rules of Killer: what a Killer does.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un Killer enlève une vie à un adversaire chaque fois qu’il touche le double du numéro de cet adversaire.'**
+  String get rulesKillerTakes;
+
+  /// Rules of Killer: before becoming a Killer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tant qu’on n’est pas Killer, on ne peut enlever de vie à personne.'**
+  String get rulesKillerNotYet;
+
+  /// Rules of Killer: the penalty for hitting one’s own double.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attention : un Killer qui touche le double de son propre numéro perd lui-même une vie.'**
+  String get rulesKillerSelf;
+
+  /// Rules of Killer: elimination and winning.
+  ///
+  /// In fr, this message translates to:
+  /// **'À 0 vie, un joueur est éliminé. Le dernier en vie gagne.'**
+  String get rulesKillerEnd;
+
+  /// Rules of Halve-It: starting score.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le monde part de {score}.'**
+  String rulesHalveItStart(int score);
+
+  /// Rules of Halve-It: the rounds and their targets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a {count} manches, chacune avec sa cible, dans cet ordre : 20, 16, double 7, 14, triple 10, 17, puis le centre.'**
+  String rulesHalveItRounds(int count);
+
+  /// Rules of Halve-It: what a round is.
+  ///
+  /// In fr, this message translates to:
+  /// **'À chaque manche, chacun lance 3 fléchettes sur la cible. Chaque fléchette dedans ajoute sa valeur au score.'**
+  String get rulesHalveItDarts;
+
+  /// Rules of Halve-It: what a dart is worth on each target.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur 20, 16, 14 et 17, tout le numéro compte : un double 20 vaut 40. Sur « double 7 », seul le double compte (14 points) ; sur « triple 10 », seul le triple (30 points). Au centre : 25 pour l’anneau, 50 pour le plein centre.'**
+  String get rulesHalveItValues;
+
+  /// Rules of Halve-It: the halving.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si aucune des 3 fléchettes ne touche la cible, le score du joueur est divisé par 2, arrondi au-dessus : 45 devient 23.'**
+  String get rulesHalveItHalve;
+
+  /// Rules of Halve-It: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après le centre, le plus de points gagne.'**
+  String get rulesHalveItEnd;
+
+  /// Rules of Golf: holes and their numbers.
+  ///
+  /// In fr, this message translates to:
+  /// **'On joue {holes} trous. Le trou 1 se joue sur le numéro 1, le trou 2 sur le 2, et ainsi de suite.'**
+  String rulesGolfHoles(int holes);
+
+  /// Rules of Golf: darts per hole.
+  ///
+  /// In fr, this message translates to:
+  /// **'À chaque trou, un joueur a jusqu’à 3 fléchettes. Il peut s’arrêter après n’importe laquelle : seule la dernière lancée compte, même si elle est moins bonne que les précédentes.'**
+  String get rulesGolfDarts;
+
+  /// Rules of Golf: strokes per dart.
+  ///
+  /// In fr, this message translates to:
+  /// **'La dernière fléchette donne le nombre de coups : dans le double du numéro, 1 coup ; dans le triple, 3 coups ; dans un simple, 4 coups ; à côté du numéro, {miss} coups.'**
+  String rulesGolfStrokes(int miss);
+
+  /// Rules of Golf: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après le dernier trou, le moins de coups gagne.'**
+  String get rulesGolfEnd;
+
+  /// Rules of Around the Clock: the order of the numbers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il faut toucher les numéros 1, 2, 3… jusqu’à 20, dans l’ordre.'**
+  String get rulesClockOrder;
+
+  /// Rules of Around the Clock finishing on the bull: the order of the numbers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il faut toucher les numéros 1, 2, 3… jusqu’à 20, dans l’ordre, puis le centre de la cible.'**
+  String get rulesClockOrderBull;
+
+  /// Rules of Around the Clock: aiming.
+  ///
+  /// In fr, this message translates to:
+  /// **'On vise le même numéro tant qu’on ne l’a pas touché. Simple, double ou triple, peu importe : une fléchette dedans valide le numéro.'**
+  String get rulesClockAim;
+
+  /// Rules of Around the Clock: moving on to the next number.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dès qu’un numéro est touché, on vise le suivant, même au milieu de son tour de 3 fléchettes.'**
+  String get rulesClockNext;
+
+  /// Rules of Around the Clock: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le premier arrivé au bout gagne tout de suite.'**
+  String get rulesClockWin;
+
+  /// Rules of Bob’s 27: starting score.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le monde part de {score} points.'**
+  String rulesBobsStart(int score);
+
+  /// Rules of Bob’s 27: the rounds.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a {count} manches : double 1, double 2… jusqu’au double 20, puis le plein centre. À chaque manche, chacun lance 3 fléchettes sur le double de la manche.'**
+  String rulesBobsRounds(int count);
+
+  /// Rules of Bob’s 27: darts that hit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque fléchette dans le double ajoute sa valeur. Exemple au double 6 : une fléchette dedans donne 12 points, deux en donnent 24.'**
+  String get rulesBobsHit;
+
+  /// Rules of Bob’s 27: a round with no hit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si aucune des 3 fléchettes n’est dedans, on retire la valeur du double une seule fois : 12 points en moins au double 6.'**
+  String get rulesBobsMiss;
+
+  /// Rules of Bob’s 27: the bullseye round.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au plein centre, chaque fléchette dedans donne 50 points ; aucune, 50 points en moins.'**
+  String get rulesBobsBull;
+
+  /// Rules of Bob’s 27: elimination.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un joueur qui tombe à 0 ou moins est éliminé.'**
+  String get rulesBobsOut;
+
+  /// Rules of Bob’s 27: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après le centre, le plus haut score gagne. Si tout le monde est éliminé avant, le dernier éliminé gagne.'**
+  String get rulesBobsEnd;
+
+  /// Rules of Count Up: starting score.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le monde part de 0.'**
+  String get rulesCountUpStart;
+
+  /// Rules of Count Up: the rounds.
+  ///
+  /// In fr, this message translates to:
+  /// **'On joue {rounds} manches. À chaque manche, chacun lance 3 fléchettes et ajoute leur total à son score.'**
+  String rulesCountUpRounds(int rounds);
+
+  /// Rules of Count Up: what a dart is worth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque fléchette vaut ce qu’elle touche : un triple 20 vaut 60, l’anneau du centre 25, le plein centre 50.'**
+  String get rulesCountUpValue;
+
+  /// Rules of Count Up: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après la dernière manche, le plus gros total gagne.'**
+  String get rulesCountUpEnd;
+
+  /// Rules of Baseball: the innings.
+  ///
+  /// In fr, this message translates to:
+  /// **'On joue {count} manches. La manche 1 se joue sur le numéro 1, la manche 2 sur le 2, et ainsi de suite.'**
+  String rulesBaseballInnings(int count);
+
+  /// Rules of Baseball: runs per dart.
+  ///
+  /// In fr, this message translates to:
+  /// **'À chaque manche, chacun lance 3 fléchettes. Dans le numéro de la manche, un simple donne 1 point (un « run »), un double 2, un triple 3. Une fléchette ailleurs ne donne rien.'**
+  String get rulesBaseballRuns;
+
+  /// Rules of Baseball: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après la manche {count}, le plus de runs gagne.'**
+  String rulesBaseballEnd(int count);
+
+  /// Rules of Baseball: extra innings.
+  ///
+  /// In fr, this message translates to:
+  /// **'S’il y a égalité en tête, on joue une manche de plus sur le numéro suivant (10, puis 11…) jusqu’à ce que quelqu’un soit devant, au plus tard au {last}.'**
+  String rulesBaseballTie(int last);
+
+  /// Rules of Hit and Beat: players and lives.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il faut au moins 2 joueurs. Chacun commence avec {lives} vies.'**
+  String rulesHitBeatLives(int lives);
+
+  /// Rules of Hit and Beat: the first target.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le premier joueur lance 3 fléchettes : son total devient la cible.'**
+  String get rulesHitBeatFirst;
+
+  /// Rules of Hit and Beat: beating the target.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le suivant doit faire au moins autant. S’il y arrive, son total devient la nouvelle cible pour le joueur d’après.'**
+  String get rulesHitBeatNext;
+
+  /// Rules of Hit and Beat: failing to beat the target.
+  ///
+  /// In fr, this message translates to:
+  /// **'S’il fait moins, il perd une vie, et le joueur suivant fixe une nouvelle cible avec son propre total.'**
+  String get rulesHitBeatFail;
+
+  /// Rules of Hit and Beat: example.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple : Ana fait 45, Bob doit faire 45 ou plus. Il fait 60 : Carla doit faire 60 ou plus.'**
+  String get rulesHitBeatExample;
+
+  /// Rules of Hit and Beat: elimination and winning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un joueur sans vie est éliminé. Le dernier joueur qui a encore des vies gagne.'**
+  String get rulesHitBeatEnd;
+
+  /// Rules of Powers of Two: starting score.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque joueur part de {start} et doit descendre exactement à 0.'**
+  String rulesPowersStart(int start);
+
+  /// Rules of Powers of Two: which totals count.
+  ///
+  /// In fr, this message translates to:
+  /// **'À son tour, il lance 3 fléchettes. Leur total n’est retiré que si c’est une puissance de deux : 1, 2, 4, 8, 16, 32, 64 ou 128.'**
+  String get rulesPowersTotal;
+
+  /// Rules of Powers of Two: example.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple : 32 est retiré, 30 ne compte pas.'**
+  String get rulesPowersExample;
+
+  /// Rules of Powers of Two: a total that is too big.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un total plus grand que ce qui reste ne compte pas non plus.'**
+  String get rulesPowersTooBig;
+
+  /// Rules of Powers of Two: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le premier à arriver exactement à 0 gagne.'**
+  String get rulesPowersWin;
+
+  /// Rules of Beer Tap: pouring.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque fléchette verse son score en millilitres dans un verre de {glass} ml : un triple 20 verse 60 ml, le plein centre 50 ml.'**
+  String rulesBeerPour(int glass);
+
+  /// Rules of Beer Tap: a full glass.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand le verre atteint {glass} ml, c’est une bière, et on commence un verre vide.'**
+  String rulesBeerFull(int glass);
+
+  /// Rules of Beer Tap: spilling.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui dépasse le bord est renversé : il ne passe pas dans le verre suivant. Exemple : à 480 ml, un triple 20 donne une bière et renverse 40 ml.'**
+  String get rulesBeerSpill;
+
+  /// Rules of Beer Tap: the rounds.
+  ///
+  /// In fr, this message translates to:
+  /// **'On joue {rounds} manches de 3 fléchettes.'**
+  String rulesBeerRounds(int rounds);
+
+  /// Rules of Beer Tap: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après la dernière manche, le plus de bières gagne. À égalité, le verre le plus plein l’emporte.'**
+  String get rulesBeerEnd;
+
+  /// Rules of Combat: players, numbers and lives.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il faut au moins 2 joueurs. Chacun choisit un numéro de 1 à 20, différent des autres, et commence avec {lives} vies.'**
+  String rulesCombatSetup(int lives);
+
+  /// Rules of Combat: hitting an opponent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toucher le numéro d’un adversaire lui enlève des vies : 1 pour un simple, 2 pour un double, 3 pour un triple.'**
+  String get rulesCombatHit;
+
+  /// Rules of Combat: hitting one’s own number.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toucher son propre numéro redonne autant de vies, sans dépasser {lives}. Un numéro que personne n’a choisi ne fait rien.'**
+  String rulesCombatHeal(int lives);
+
+  /// Rules of Combat: example.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple : Ana a le 20, Bob le 19. Ana touche un double 19 : Bob perd 2 vies. Bob touche un simple 19 : il en regagne 1.'**
+  String get rulesCombatExample;
+
+  /// Rules of Combat: elimination and winning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un joueur sans vie est éliminé et son numéro ne compte plus. Le dernier debout gagne, dès la fléchette qui élimine l’avant-dernier.'**
+  String get rulesCombatEnd;
+
+  /// Rules of Radar: the targets.
+  ///
+  /// In fr, this message translates to:
+  /// **'À chaque manche, le radar désigne trois cibles, les mêmes pour tous : un simple, un double et un triple, sur trois numéros différents.'**
+  String get rulesRadarTargets;
+
+  /// Rules of Radar: damage and example.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque fléchette dans une cible fait des dégâts : 1 pour le simple, 2 pour le double, 3 pour le triple. Ailleurs, rien. Exemple : si le radar montre 7, D12 et T3, un triple 3 fait 3 dégâts, un simple 12 aucun.'**
+  String get rulesRadarDamage;
+
+  /// Rules of Radar: hitting a target again.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une même cible peut être touchée plusieurs fois dans la manche.'**
+  String get rulesRadarRepeat;
+
+  /// Rules of Radar: the rounds.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les cibles changent à chaque manche, tirées au hasard au lancement de la partie. On joue {rounds} manches de 3 fléchettes.'**
+  String rulesRadarRandom(int rounds);
+
+  /// Rules of Radar: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après la dernière manche, le plus de dégâts gagne. À égalité, le premier dans l’ordre de jeu l’emporte.'**
+  String get rulesRadarEnd;
+
+  /// Rules of Minigolf: the course.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le parcours compte {holes} trous. Chaque balle part du départ ; l’écran dit à quelle distance est le trou et quel numéro viser.'**
+  String rulesMinigolfCourse(int holes);
+
+  /// Rules of Minigolf: direction of a stroke.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque fléchette est un coup. Le numéro touché donne la direction, comme une boussole : le 20 vers le haut, le 6 à droite, le 3 vers le bas, le 11 à gauche.'**
+  String get rulesMinigolfDirection;
+
+  /// Rules of Minigolf: length of a stroke.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’anneau donne la longueur : triple 1 m, simple 2 m, double 3 m. Une balle qui s’arrête à 50 cm du trou ou moins tombe dedans.'**
+  String get rulesMinigolfLength;
+
+  /// Rules of Minigolf: example.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple : le trou est 4 m plus haut. Un double 20 (3 m) puis un triple 20 (1 m) rentrent la balle ; un double 20 puis un simple 20 la font passer 1 m trop loin.'**
+  String get rulesMinigolfExample;
+
+  /// Rules of Minigolf: the putt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le centre (25 ou 50) est un putt : il rentre la balle si elle est à 2 m du trou ou moins, sinon elle ne bouge pas. Une fléchette ratée compte un coup.'**
+  String get rulesMinigolfPutt;
+
+  /// Rules of Minigolf: playing order.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chacun joue le trou à son tour, une volée à la fois, jusqu’à ce que tout le monde ait fini. Une volée arrêtée avant 3 fléchettes compte quand même 3 coups, sauf si la balle est rentrée.'**
+  String get rulesMinigolfTurns;
+
+  /// Rules of Minigolf: the stroke cap per hole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après {visits} volées sur un trou, une balle pas rentrée compte {max} coups.'**
+  String rulesMinigolfMax(int visits, int max);
+
+  /// Rules of Minigolf: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après le dernier trou, le moins de coups gagne. À égalité, le premier dans l’ordre de jeu l’emporte.'**
+  String get rulesMinigolfEnd;
+
+  /// Rules of Football: the pitch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Deux joueurs ou deux équipes. Le ballon part du centre du terrain, à {goal} cases de chaque but.'**
+  String rulesFootballPitch(int goal);
+
+  /// Rules of Football: attacking directions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le premier camp attaque vers le haut de la cible (le 20), le second vers le bas (le 3).'**
+  String get rulesFootballDirection;
+
+  /// Rules of Football: which numbers push the ball which way.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une fléchette dans la moitié haute (14, 9, 12, 5, 20, 1, 18, 4, 13) pousse le ballon vers le haut ; dans la moitié basse (10, 15, 2, 17, 3, 19, 7, 16, 8), vers le bas. Le 6 et le 11 ne le bougent pas.'**
+  String get rulesFootballZones;
+
+  /// Rules of Football: how far a dart pushes the ball.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un simple le pousse d’une case, un double de deux, un triple de trois. Le centre le pousse vers le but que vous attaquez : 1 case pour le 25, 2 pour le 50.'**
+  String get rulesFootballPush;
+
+  /// Rules of Football: goals.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un ballon qui atteint un but marque pour le camp qui attaque ce but, même poussé par l’adversaire (but contre son camp). Il revient alors au centre.'**
+  String get rulesFootballGoal;
+
+  /// Rules of Football: example.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple : le premier camp fait triple 20 puis triple 5 : le ballon avance de 6 cases, c’est but.'**
+  String get rulesFootballExample;
+
+  /// Rules of Football: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après {rounds} manches, le plus de buts gagne. À égalité, on continue : le prochain but gagne.'**
+  String rulesFootballEnd(int rounds);
+
+  /// Rules of Warlord: players and starting territory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il faut au moins 2 joueurs. Chacun choisit d’abord un numéro de départ, son premier territoire.'**
+  String get rulesWarlordStart;
+
+  /// Rules of Warlord: neighbouring numbers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les voisins d’un numéro sont les deux numéros à côté sur la cible : le 20 est entre le 5 et le 1.'**
+  String get rulesWarlordNeighbours;
+
+  /// Rules of Warlord: taking a free territory.
+  ///
+  /// In fr, this message translates to:
+  /// **'N’importe quelle fléchette sur un numéro libre, voisin d’un de vos territoires, le prend.'**
+  String get rulesWarlordClaim;
+
+  /// Rules of Warlord: fortifying.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un double sur un de vos territoires le fortifie.'**
+  String get rulesWarlordFortify;
+
+  /// Rules of Warlord: attacking an opponent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un triple sur le territoire d’un adversaire, voisin d’un des vôtres, le prend. S’il est fortifié, un premier triple casse la fortification, un second le prend.'**
+  String get rulesWarlordAttack;
+
+  /// Rules of Warlord: throws that do nothing, with an example.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout autre coup ne fait rien, le centre compris. Exemple : Ana tient le 20. Un simple 1 lui donne le 1, puis un simple 18 le 18. Un 6 ne fait rien : il n’est voisin d’aucun de ses territoires.'**
+  String get rulesWarlordNothing;
+
+  /// Rules of Warlord: elimination.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un joueur sans territoire est éliminé.'**
+  String get rulesWarlordOut;
+
+  /// Rules of Warlord: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'On gagne tout de suite avec {majority} territoires, ou en restant seul. Sinon, après {rounds} manches, le plus de territoires gagne, puis le plus de fortifications, puis le premier dans l’ordre de jeu.'**
+  String rulesWarlordEnd(int majority, int rounds);
+
+  /// Rules of Ludo: players and pieces.
+  ///
+  /// In fr, this message translates to:
+  /// **'De 2 à 4 joueurs, avec {pieces} pions chacun, tous à l’écurie au départ.'**
+  String rulesHorsesSetup(int pieces);
+
+  /// Rules of Ludo: the track.
+  ///
+  /// In fr, this message translates to:
+  /// **'La piste fait le tour de la cible en {track} cases ; chaque joueur part d’un endroit différent.'**
+  String rulesHorsesTrack(int track);
+
+  /// Rules of Ludo: the dice.
+  ///
+  /// In fr, this message translates to:
+  /// **'À chaque volée, l’écran lance deux dés. Une fléchette sur un numéro égal à un dé joue ce dé ; simple, double ou triple, c’est pareil. Chaque dé ne se joue qu’une fois.'**
+  String get rulesHorsesDice;
+
+  /// Rules of Ludo: sixes and moving pieces.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un 6 sort un pion de l’écurie s’il en reste. Sinon, le dé fait avancer votre pion le plus avancé d’autant de cases. Sans pion sur la piste, un autre dé ne fait rien.'**
+  String get rulesHorsesSix;
+
+  /// Rules of Ludo: reaching home.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un pion qui dépasse la dernière case est rentré.'**
+  String get rulesHorsesHome;
+
+  /// Rules of Ludo: capturing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un pion qui s’arrête sur la case d’un pion adverse le renvoie à son écurie.'**
+  String get rulesHorsesCapture;
+
+  /// Rules of Ludo: example.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple : les dés font 6 et 3. Un simple 6 sort un pion, puis un triple 3 le fait avancer de 3 cases. Un 5 ne fait rien.'**
+  String get rulesHorsesExample;
+
+  /// Rules of Ludo: how the game is won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le premier à rentrer ses {pieces} pions gagne.'**
+  String rulesHorsesEnd(int pieces);
+
+  /// History: screen title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique'**
+  String get historyTitle;
+
+  /// History: shown when no session has ended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune session pour l’instant'**
+  String get historyEmpty;
+
+  /// History: error when the list cannot be loaded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger l’historique.'**
+  String get historyLoadError;
+
+  /// History: menu item and confirm button erasing every session.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout effacer'**
+  String get historyClearAll;
+
+  /// History: accessibility label of the icon on a session with team games.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec des parties en équipe'**
+  String get historyTeamGames;
+
+  /// History: number of games in a session.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} partie} other{{count} parties}}'**
+  String historyGamesCount(int count);
+
+  /// History: title of the dialog deleting a session.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer cette session ?'**
+  String get historyDeleteTitle;
+
+  /// History: body of the dialog deleting a session, with its date and number of games.
+  ///
+  /// In fr, this message translates to:
+  /// **'{when} · {games}. Ses parties seront effacées pour de bon.'**
+  String historyDeleteBody(String when, String games);
+
+  /// History: title of the dialog erasing every session.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout effacer ?'**
+  String get historyClearTitle;
+
+  /// History: body of the dialog erasing every session.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{La session} other{Les {count} sessions}} de l’historique et leurs statistiques seront effacées pour de bon. Les joueurs et la session en cours restent.'**
+  String historyClearBody(int count);
+
+  /// History: error shown when deleting from the list fails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de supprimer.'**
+  String get historyDeleteFailed;
+
+  /// Date and time pattern of a session (intl DateFormat syntax); do not translate the letters, only choose the order and separators of the language.
+  ///
+  /// In fr, this message translates to:
+  /// **'EEE dd/MM/yyyy · HH:mm'**
+  String get historyDatePattern;
+
+  /// Session detail: tooltip of the delete button.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la session'**
+  String get historyDetailDeleteTooltip;
+
+  /// Session detail: body of the dialog deleting the session.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ses parties seront effacées pour de bon.'**
+  String get historyDetailDeleteBody;
+
+  /// Session detail: error shown when deleting fails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de supprimer cette session.'**
+  String get historyDetailDeleteFailed;
+
+  /// Session detail: heading of the stats spanning all games.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stats de la session'**
+  String get historySessionStats;
+
+  /// Session detail: heading of a game, with its number and its rules.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partie {number} · {config}'**
+  String historyGameTitle(int number, String config);
+
+  /// Session detail: accessibility label of the icon on a team game.
+  ///
+  /// In fr, this message translates to:
+  /// **'En équipe'**
+  String get historyTeamGame;
+
+  /// Session detail: the winner of a game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vainqueur : {name}'**
+  String historyWinner(String name);
+
+  /// Session detail: the winning team of a game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vainqueurs : {name}'**
+  String historyWinners(String name);
+
+  /// Session detail: a game that did not end.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non terminée'**
+  String get historyUnfinished;
+
+  /// Statistics: screen title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statistiques'**
+  String get statsTitle;
+
+  /// Statistics: tooltip of the button choosing which players are shown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir les joueurs'**
+  String get statsChoosePlayers;
+
+  /// Statistics: error when the games cannot be loaded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les statistiques.'**
+  String get statsLoadError;
+
+  /// Statistics: shown when no game was played.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune partie jouée pour l’instant'**
+  String get statsEmpty;
+
+  /// Statistics: period covering everything ever played.
+  ///
+  /// In fr, this message translates to:
+  /// **'Global'**
+  String get statsPeriodAll;
+
+  /// Statistics: period of the last 24 hours.
+  ///
+  /// In fr, this message translates to:
+  /// **'24 h'**
+  String get statsPeriodDay;
+
+  /// Statistics: period of the last 7 days.
+  ///
+  /// In fr, this message translates to:
+  /// **'7 j'**
+  String get statsPeriodWeek;
+
+  /// Statistics: period of the last 30 days.
+  ///
+  /// In fr, this message translates to:
+  /// **'30 j'**
+  String get statsPeriodMonth;
+
+  /// Statistics: filter showing solo and team games.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get statsParticipationAll;
+
+  /// Statistics: filter showing games played alone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solo'**
+  String get statsParticipationSolo;
+
+  /// Statistics: filter showing team games.
+  ///
+  /// In fr, this message translates to:
+  /// **'En équipe'**
+  String get statsParticipationTeam;
+
+  /// Statistics: filter showing every X01 start score.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get statsStartScoreAll;
+
+  /// Statistics: shown when the filters match no game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune partie pour ce choix'**
+  String get statsNoGames;
+
+  /// Statistics: title of the dialog choosing which players are shown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joueurs affichés'**
+  String get statsPlayersTitle;
+
+  /// Statistics: players dialog, hides every player.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout décocher'**
+  String get statsUncheckAll;
+
+  /// Statistics: players dialog, shows every player.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout cocher'**
+  String get statsCheckAll;
+
+  /// Statistics: players dialog, confirm button.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get statsConfirm;
+
+  /// A percentage; French puts a space before the sign.
+  ///
+  /// In fr, this message translates to:
+  /// **'{value} %'**
+  String statsPercent(int value);
+
+  /// Statistics row: games played to the end.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parties terminées'**
+  String get statsGamesPlayed;
+
+  /// Statistics row: games won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Victoires'**
+  String get statsWins;
+
+  /// Statistics row (X01): three-dart average.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyenne'**
+  String get statsAverage;
+
+  /// Statistics row (X01): average of the first 9 darts of a leg.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyenne des 9 premières'**
+  String get statsFirstNine;
+
+  /// Statistics row (X01): highest visit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Meilleure volée'**
+  String get statsBestVisit;
+
+  /// Statistics row (X01): checkout rate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Checkout'**
+  String get statsCheckout;
+
+  /// Statistics row (X01): highest checkout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Meilleure finition'**
+  String get statsBestCheckout;
+
+  /// Statistics row (X01): fewest darts to win a leg.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manche la plus courte'**
+  String get statsShortestLeg;
+
+  /// Statistics value: a number of darts, short.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} fl.'**
+  String statsDartsValue(int count);
+
+  /// Statistics row (X01): darts per leg won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fléchettes par manche gagnée'**
+  String get statsDartsPerLeg;
+
+  /// Statistics row (X01): darts thrown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fléchettes lancées'**
+  String get statsDartsThrown;
+
+  /// Statistics row (X01): matches played.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matchs joués'**
+  String get statsMatchesPlayed;
+
+  /// Statistics row (X01): matches won.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matchs gagnés'**
+  String get statsMatchesWon;
+
+  /// Statistics row (Cricket): most marks in a round.
+  ///
+  /// In fr, this message translates to:
+  /// **'Meilleur round'**
+  String get statsBestRound;
+
+  /// Statistics value (Cricket): a number of marks.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} marque} other{{count} marques}}'**
+  String statsMarksValue(int count);
+
+  /// Statistics row (Cricket): rounds with 5 marks or more.
+  ///
+  /// In fr, this message translates to:
+  /// **'5 marques et +'**
+  String get statsFiveMarks;
+
+  /// Statistics row (Cricket): rounds with 7 marks or more.
+  ///
+  /// In fr, this message translates to:
+  /// **'7 marques et +'**
+  String get statsSevenMarks;
+
+  /// Statistics row (Cricket): rounds with 9 marks.
+  ///
+  /// In fr, this message translates to:
+  /// **'9 marques'**
+  String get statsNineMarks;
+
+  /// Statistics row (Cricket): rounds per game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rounds par partie'**
+  String get statsRoundsPerGame;
+
+  /// Statistics row (Cricket): fewest rounds to win.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partie la plus courte'**
+  String get statsShortestGame;
+
+  /// Statistics row (Cricket): points per game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Points par partie'**
+  String get statsPointsPerGame;
+
+  /// Statistics row (Cricket): bulls hit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bulls'**
+  String get statsBulls;
+
+  /// Statistics row (Cricket): rounds played.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rounds joués'**
+  String get statsRoundsPlayed;
+
+  /// Statistics row (score games): average score.
+  ///
+  /// In fr, this message translates to:
+  /// **'Score moyen'**
+  String get statsAverageScore;
+
+  /// Statistics row (score games): best score.
+  ///
+  /// In fr, this message translates to:
+  /// **'Meilleur score'**
+  String get statsBestScore;
+
+  /// Sharing: the server cannot be reached.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion impossible. Vérifiez le réseau.'**
+  String get shareUnreachable;
+
+  /// Sharing: the phones run incompatible versions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un des téléphones utilise une autre version de l’application : mettez-la à jour sur les deux.'**
+  String get shareIncompatible;
+
+  /// Sharing: dialog title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Session partagée'**
+  String get shareTitle;
+
+  /// Sharing: how to join, when only this phone enters scores.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur l’autre téléphone : « Rejoindre une session » à l’accueil, puis ce code. Il affiche la partie.'**
+  String get shareHintLocked;
+
+  /// Sharing: how to join, when every phone can enter scores.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur l’autre téléphone : « Rejoindre une session » à l’accueil, puis ce code. Il affiche la partie, et peut saisir lui aussi.'**
+  String get shareHintOpen;
+
+  /// Sharing: the connection dropped.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion perdue : elle reprend dès que le réseau revient.'**
+  String get shareLost;
+
+  /// Sharing: switch keeping score entry on this phone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisie sur ce téléphone seulement'**
+  String get shareLockInput;
+
+  /// Sharing: explains the input switch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les autres téléphones ne font qu’afficher.'**
+  String get shareLockInputNote;
+
+  /// Sharing: how many devices have joined.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{1 appareil a rejoint} other{{count} appareils ont rejoint}}'**
+  String shareJoined(int count);
+
+  /// Sharing: retry button.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get shareRetry;
+
+  /// Sharing: button taking the session off the line.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter le partage'**
+  String get shareStop;
+
+  /// Sharing: closes the dialog.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get shareClose;
+
+  /// Join dialog: title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre une session'**
+  String get shareJoinTitle;
+
+  /// Join dialog: where to find the code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code s’affiche sur le téléphone qui partage la session : l’icône de partage, en haut de la partie.'**
+  String get shareJoinHint;
+
+  /// Join dialog: label of the code field.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code'**
+  String get shareCodeLabel;
+
+  /// Join dialog: no session has this code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune session partagée sous ce code.'**
+  String get shareNotFound;
+
+  /// Join dialog: confirm button.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre'**
+  String get shareJoinButton;
+
+  /// Keep dialog: title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder cette session ?'**
+  String get shareKeepTitle;
+
+  /// Keep dialog: explains what keeping does and asks who the people are.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle s’ajoute à l’historique et aux statistiques de ce téléphone. Qui est qui ?'**
+  String get shareKeepBody;
+
+  /// Keep dialog: the person is not a known player.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau joueur'**
+  String get shareKeepNewPlayer;
+
+  /// Keep dialog: two people were matched to one player.
+  ///
+  /// In fr, this message translates to:
+  /// **'Deux personnes ne peuvent pas être le même joueur.'**
+  String get shareKeepClash;
+
+  /// Keep dialog: keeping ends the open session.
+  ///
+  /// In fr, this message translates to:
+  /// **'La session en cours sur ce téléphone sera terminée : elle passe dans l’historique.'**
+  String get shareKeepEndsOpen;
+
+  /// Keep dialog: dismiss button.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne pas garder'**
+  String get shareKeepNo;
+
+  /// Keep dialog: confirm button.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder'**
+  String get shareKeepYes;
 }
 
 class _AppLocalizationsDelegate

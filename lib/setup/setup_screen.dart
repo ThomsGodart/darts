@@ -829,7 +829,7 @@ Future<void> _showRules(BuildContext context, GameConfig config) {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final rule in gameRules(config))
+            for (final rule in gameRules(config, context.l10n))
               Padding(
                 padding: const EdgeInsets.only(bottom: DartsSpace.sm),
                 child: Row(
