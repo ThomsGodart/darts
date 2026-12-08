@@ -84,7 +84,8 @@ Source : `lib/share/supabase_share_transport.dart`.
 | `players` | `avatar_color` | texte, nul | Id de couleur (`red`, `teal`…) ; nul : tirée de l'id |
 | `players` | `friend_account` | texte, nul | Id du compte de l'ami (Supabase Auth) : ce joueur est un ami ; posé par la liste d'amis du serveur, jamais saisi |
 | `players` | `linked_to` | texte, nul | « Lier à un ami » : les anciennes parties de ce joueur (archivé) s'affichent sous l'ami dont c'est l'id |
-| `sessions` | `owner_account` | texte, nul | Nul : session de l'appareil ou du compte connecté. Sinon : id du compte de l'ami qui l'a enregistrée ; lecture seule |
+| `sessions` | `from_friend` | booléen, défaut `false` | Session enregistrée par un ami : lecture seule, jamais envoyée d'ici
+| `sessions` | `owner_account` | texte, nul | Id du compte de l'ami qui l'a enregistrée ; nul pour mes sessions, et une fois le compte de l'ami supprimé
 | `sessions` | `hidden` | booléen, défaut `false` | Session d'un ami masquée par moi (historique et stats) |
 
 Réglages (`settings`, une ligne par clé ; clés stockées, jamais renommées) : existants `portraitLock`, `playsOffline`, `statsHiddenPlayers`, `sync.cursor.<compte>`, `sync.since.<compte>` ; nouveaux :
@@ -92,7 +93,7 @@ Réglages (`settings`, une ligne par clé ; clés stockées, jamais renommées) 
 | Clé | Valeurs stockées | Défaut (clé absente) |
 |---|---|---|
 | `locale` | `system`, `fr`, `en` | `system` |
-| `themeMode` | `system`, `light`, `dark` | `system` |
+| `themeMode` | `dark`, `light`, `system` | `dark` (le thème actuel est sombre ; « Clair » est à créer) |
 | `x01Entry` | `total`, `darts` | `total` |
 | `cricketEntry` | `CricketInput.name` : `board`, `keypad` | `board` |
 | `hiddenGames` | JSON : liste triée de noms de `GameKind` (ADR 0002) cachés | `[]` (tous affichés) |
@@ -110,10 +111,12 @@ Les jeux affichés sont stockés comme ceux qu'on cache (comme `statsHiddenPlaye
 
 `players`, colonnes ajoutées : `avatar_icon text`, `avatar_color text` (format `^[a-z_]{1,32}$`), `linked_to uuid`. **Clé primaire : `(owner_id, id)`** au lieu de `id` : un ami est une ligne dans le catalogue de chaque compte qui l'a, sous le même id.
 
+`sessions` : `owner_id` devient **nullable**, clé étrangère `on delete set null` (au lieu de `cascade`) : une session partagée avec des amis survit à la suppression du compte de son propriétaire, sans propriétaire, en lecture seule pour tous. `touch_row()` ne remet plus l'ancien propriétaire quand une mise à jour le vide.
+
 | Table | Clé | Colonnes | Rôle |
 |---|---|---|---|
 | `profiles` | `user_id` | `player_id uuid` unique, `created_at` ; clé étrangère `(user_id, player_id)` → `players (owner_id, id)` | Joueur propre du compte, lié côté serveur, une fois pour toutes |
-| `friend_codes` | `user_id` | `code text` unique (8 caractères base32 de Crockford), `expires_at`, `created_at` | Code d'ami en cours du compte |
+| `friend_codes` | `user_id` | `code text` unique (8 caractères base32 de Crockford), `created_at` | Code d'ami du compte, permanent ; remplacé par « Changer de code »
 | `friend_requests` | `(from_user, to_user)` | `created_at` | Demande d'amitié en attente |
 | `friendships` | `(user_low, user_high)` | `created_at` ; `user_low < user_high` | Une amitié, une ligne par paire |
 | `friend_code_attempts` | — | `user_id`, `at` | Codes faux saisis, pour freiner les essais |
@@ -123,4 +126,4 @@ Toutes les clés `user_id`, `from_user`, `to_user`, `user_low`, `user_high` réf
 
 Index : `friend_requests (to_user)`, `friendships (user_high)`, `friend_code_attempts (user_id, at)`, `session_shares (user_id)`.
 
-Fonctions : `session_player_ids(jsonb)` (ids des personnes d'un journal), trigger `share_session()` (`after insert or update of events, deleted_at` sur `sessions`), `new_friend_code()`, et l'API : `claim_own_player`, `my_friend_code`, `rotate_friend_code`, `request_friend`, `my_friend_requests`, `answer_friend_request`, `remove_friend`, `my_friends`.
+Fonctions : `session_player_ids(jsonb)` (ids des personnes d'un journal), trigger `share_session()` (`after insert or update of events, deleted_at` sur `sessions`), trigger `drop_orphan_session()` (`after delete` sur `session_shares` : supprime une session sans propriétaire que plus personne ne lit), `touch_row()` et `delete_my_account()` remplacées, `new_friend_code()`, et l'API : `claim_own_player`, `my_friend_code`, `rotate_friend_code`, `request_friend`, `my_friend_requests`, `answer_friend_request`, `remove_friend`, `my_friends`.

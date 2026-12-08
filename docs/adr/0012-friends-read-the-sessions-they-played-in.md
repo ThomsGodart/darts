@@ -18,10 +18,11 @@ Who may read a session is decided from the player ids in its journal, so the ser
 
 ## Friend codes
 
-- One live code per account: 8 Crockford base32 characters (40 bits), shown `DART-XXXX-XXXX`, in a QR code and a link. Entry is forgiving (case, dashes, the prefix, O for 0, I and L for 1).
-- It expires after 7 days; "Nouveau code" draws another and kills the old one. A code is drawn server-side (`gen_random_uuid()` bytes), unique by constraint, retried on collision.
-- `request_friend(code)` answers `sent`, `friends`, `already_friends`, `own`, `unknown` or `rate_limited`. Wrong and expired codes give the same `unknown`. **It never returns who owns a code**: the requester learns the friend's name only once accepted. The owner sees the requester's name and avatar (the requester chose to show them by asking).
-- Ten wrong codes in an hour block requests for the hour. With 2^40 codes and a few thousand live ones, guessing is out of reach.
+- One code per account, **permanent**: 8 Crockford base32 characters (40 bits), shown `DART-XXXX-XXXX`, with a QR code (drawn with `qr_flutter`, display only, approved 2026-12-08) and a link. Entry is forgiving (case, dashes, the prefix, O for 0, I and L for 1).
+- It does not expire. "Changer de code", tucked in the Amis screen's menu, draws another for a code that leaked; the old one stops working at once. A code is drawn server-side (`gen_random_uuid()` bytes), unique by constraint, retried on collision.
+- **No in-app scanner and no app links in v1.6.** The QR code and the link carry `https://thomsgodart.github.io/darts/?ami=XXXXXXXX`: scanned with the phone's camera or opened, they open the **web app**, which handles the code like the app. In the app, the friend types the code (ADR 0014). Direct App Links / universal links come later, with the custom domain (`.scratch/infra-migration/spec.md`).
+- `request_friend(code)` answers `sent`, `friends`, `already_friends`, `own`, `unknown` or `rate_limited`. A wrong code and a replaced one give the same `unknown`. **It never returns who owns a code**: the requester learns the friend's name only once accepted. The owner sees the requester's name and avatar (the requester chose to show them by asking).
+- Ten wrong codes in an hour block requests for the hour. With 2^40 codes and a few thousand in use, guessing is out of reach, permanent codes included. Each request still needs the owner's acceptance.
 
 ## Which sessions a friend gets
 
@@ -30,15 +31,16 @@ Who may read a session is decided from the player ids in its journal, so the ser
 - **Read, never write.** A policy lets B select the sessions shared with him; insert, update and delete stay owner-only (`RLS-POLICIES.md`). B may set `hidden` on his own share row and nothing else (column grant).
 - **A's changes reach B.** A's corrections rewrite the row, B pulls it like his own. A's deletion is a tombstone (`deleted_at`): the share rows stay so that B pulls it. A correction that removes B from every game removes B's share row; B's device drops the session (below).
 - **Unfriending (Q14).** Share rows stay: B keeps reading what was shared, including A's later corrections. New sessions are not shared. The friend's catalog row becomes a local player again (`friend_account` cleared), keeping its id; befriending again links it back with no rewrite.
-- **Account deleted.** A's deletion cascades to A's sessions and their shares; B's devices drop those sessions at their next sync. B's deletion removes his shares; A's sessions are untouched.
+- **A's account deleted (owner's decision, 2026-12-08).** A's sessions shared with friends **stay readable by those friends, on the server**: the foreign key sets `sessions.owner_id` to null instead of cascading, so the session has no owner, matches no write policy, and is read-only for everyone; it stays readable through its existing `session_shares` rows, and B gets it again on a new device. `delete_my_account()` first deletes A's sessions that no friend reads and A's tombstones; A's players, profile, code, requests and friendships go by cascade. The journal still holds A's name as typed and A's scores: the privacy page says so, and the delete-account confirmation should too. An ownerless session whose last reader deletes their account is deleted (trigger `drop_orphan_session`). `touch_row` no longer restores `owner_id` when an update clears it, else the foreign key's `set null` would be undone and the deletion would fail.
+- **B's account deleted.** B's shares go by cascade; A's sessions are untouched.
 
 ## How B's devices hold them
 
-- Drift `sessions` gets `owner_account` (null: this device's or this account's own session; otherwise the friend's auth user id) and `hidden`. A session with an owner is **read-only**: never pushed, never resumed, never deleted (the history offers "Masquer" instead), and `dirty` on it only means "hidden flag not pushed yet".
-- **Pull.** A's rows come through the same `changesSince` query (RLS adds them); a row whose `owner_id` is not the signed-in account is stored as a friend's session. Its events are always replaced from the server, dirty or not, since only its `hidden` flag is local.
-- **Shares.** Each sync also reads the caller's whole `session_shares` list (`session_id, hidden`; a few hundred rows at most). Local friend sessions missing from it are deleted (removal from the journal, A's account deleted); `hidden` is taken when the local one is not dirty. This list, not a cursor, carries hiding: no cursor on a third table, and the cascade cases need it anyway.
-- **History and stats** include friend sessions, minus hidden ones (spec-stats.md). They show "Enregistrée par {nom}" from the friend list. Players named in them who are not in B's catalog are not added to it.
-- **Signing out** removes them with the account's sessions (they are `in_account`). **Deleting B's account** deletes them, unlike B's own sessions, which stay local (ADR 0008): they are A's data and their share is gone.
+- Drift `sessions` gets `from_friend` (a friend recorded it: **read-only**), `owner_account` (that friend's auth user id; null once their account is deleted, or for my own sessions) and `hidden`. A friend's session is never pushed, never resumed, never deleted (the history offers "Masquer" instead), and `dirty` on it only means "hidden flag not pushed yet".
+- **Pull.** A's rows come through the same `changesSince` query (RLS adds them); a row whose `owner_id` is not the signed-in account, **null included**, is stored as a friend's session. Its events are always replaced from the server, dirty or not, since only its `hidden` flag is local. An ownerless row clears `owner_account` and keeps `from_friend`.
+- **Shares.** Each sync also reads the caller's whole `session_shares` list (`session_id, hidden`; a few hundred rows at most). Local friend sessions missing from it are deleted (removal from the journal, the session deleted). A session whose owner deleted their account keeps its share row, so it is **not** dropped. `hidden` is taken when the local one is not dirty. This list, not a cursor, carries hiding: no cursor on a third table, and the cascade cases need it anyway.
+- **History and stats** include friend sessions, minus hidden ones (spec-stats.md). They show "Enregistrée par {nom}" from the friend list, or the recording player's name from the journal once the friend is gone. Players named in them who are not in B's catalog are not added to it.
+- **Signing out** removes them with the account's sessions (they are `in_account`). **Deleting B's account** deletes them from B's device, unlike B's own sessions, which stay local (ADR 0008): they are A's data and B's share is gone.
 
 ## A friend in the catalog
 
@@ -51,22 +53,23 @@ Who may read a session is decided from the player ids in its journal, so the ser
 Only the games played after the link go to the friend; past journals are not rewritten.
 
 - The local player P (id p) is archived and gets `linked_to` = the friend's id. The friend row (id = B's own id) takes its place in pickers. New sessions name B's id, so they are shared; old ones still name p, so the server never shares them. `linked_to` syncs to A's other devices (`players.linked_to`).
-- On A's devices, history and stats show P's past games under the friend (ids resolved through `linked_to` for display only). Nothing leaves the device for them.
+- On A's devices, history and stats show P's past games together with the friend's new ones, under the friend (ids resolved through `linked_to` for display only; confirmed 2026-12-08). Nothing leaves the device for them.
 - **Why not rewrite p into B's id in past journals**, as a merge does (ADR 0008's one exception)? Pushed again, every rewritten session would match the rule above and reach B: exactly what Q12 refuses. Filtering by "session created after the friendship" would need the device's clock to be trusted against the server's. The alias costs one column and a lookup at display time.
 
 ## Considered options
 
 - **A `participants uuid[]` column on `sessions`, filled by the device.** No trigger, but the device would decide who reads its rows, and unfriending could not keep old shares apart from new ones. The trigger derives it from the journal and the friendships, server side.
 - **Copying the session into B's account.** B's sync would need nothing new, but A's corrections and deletion would need a fan-out job, and copies drift.
+- **Deleting a shared session with its owner's account** (cascade). Simplest and the strictest erasure, but B would lose games he played. The owner chose to keep them for the friends.
 - **Friends' names and avatars in a `profiles` table filled by the device.** A second copy of the own player's name. `my_friends()` reads the own player row itself.
 - **Friend rows kept out of `players` on the server** (key unchanged). Then archiving a friend would not reach A's other devices, and a friend becoming local again would collide with the friend's own row anyway.
 - **One-step friendship (entering a code makes friends).** Simpler, but a guessed or leaked code would show the owner's name and add a stranger without asking. DESIGN.md has the owner accept.
 
 ## Consequences
 
-- A friend sees, in a session played together, everyone in it as A typed them (names, scores), but never A's other sessions, players, email or avatar beyond A's own. `docs/release/play-data-safety.md` and `web/privacy.html` must say so (planned section in the former).
+- A friend sees, in a session played together, everyone in it as A typed them (names, scores), but never A's other sessions, players, email or avatar beyond A's own. After A deletes the account, the friend keeps those sessions, A's name as typed included. `docs/release/play-data-safety.md` and `web/privacy.html` must say so (planned section in the former).
 - RLS gets one read policy on `sessions` with a subquery on `session_shares` (indexed by its key). A friend's pull is as cheap as before.
-- The pull cursor is a server timestamp (ADR 0008). A long transaction can commit a row stamped before a cursor another device already moved past; with friends writing to the same view this becomes likelier. The client should pull from the cursor minus one minute (rows are idempotent).
-- `CloudStore` grows: `friends()`, `sharedSessions()`, `setHidden()`, `claimOwnPlayer()`; `CloudSession` gets `ownerId`, `CloudPlayer` its avatar and `linkedTo`. Code, requests and removal go through a separate `FriendsGateway` (`lib/friends/`), with an in-memory version for tests. `InMemoryCloudStore` becomes one server shared by several accounts, so that tests can play Ana and Bob.
+- The pull cursor is a server timestamp (ADR 0008). A long transaction can commit a row stamped before a cursor another device already moved past; with friends writing to the same view this becomes likelier. **Decided:** the client pulls from the cursor minus one minute (rows are idempotent).
+- `CloudStore` grows: `friends()`, `sharedSessions()`, `setHidden()`, `claimOwnPlayer()`; `CloudSession` gets `ownerId` (nullable), `CloudPlayer` its avatar and `linkedTo`. Code, requests and removal go through a separate `FriendsGateway` (`lib/friends/`), with an in-memory version for tests. `InMemoryCloudStore` becomes one server shared by several accounts, so that tests can play Ana and Bob.
 - A kept copy of a broadcast share (ADR 0006) and the friend's synced session are two entries in B's history. Accepted for v1.6.
-- Friend codes and links need the network; adding a friend offline is not possible (DESIGN.md says so).
+- Friend codes need the network; adding a friend offline is not possible (DESIGN.md says so).

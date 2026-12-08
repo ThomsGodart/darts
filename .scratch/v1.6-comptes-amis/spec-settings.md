@@ -11,7 +11,7 @@ Régler l'app une fois pour toutes (Q7).
 | Réglage | Valeurs | Défaut |
 |---|---|---|
 | Langue | Système, Français, English | Système |
-| Thème | Système, Clair, Sombre | Système |
+| Thème | Sombre, Clair, Système | Sombre (le thème actuel ; « Clair » est à créer, contrastes testés) |
 | Saisie des scores (X01) | Total de la volée, Fléchette par fléchette | Total |
 | Saisie au Cricket | Cible, Clavier | Cible |
 | Jeux affichés | cases à cocher, au moins un | tous |

@@ -8,8 +8,8 @@ in French.
 | **Account** | Optional sign-in (email and password, or Google) that keeps the device's players and sessions, synced to its other devices. An account owns its players; a friend's games stay in the account of the phone they played on. | compte |
 | **Own player** | The player who is the person signed in to an account. Its id is bound to the account on the server once and never changes (planned v1.6, ADR 0012). | vous |
 | **Friend** | Another account linked to mine after one entered the other's **friend code** and the other accepted. On my devices a friend is a catalog player whose id is the friend's own player; a session I record with them is shared with them (planned v1.6, ADR 0012). | ami |
-| **Friend code** | The code an account gives to be added as a friend (`DART-XXXX-XXXX`), also as a QR code and a link. Expires after 7 days. Not the six-digit share **code**. | code d'ami |
-| **Shared session** (account) | A session recorded by a friend in which my own player appears: in my history and stats, read-only; I may only **hide** it, for me alone. Not a live **share**. | session d'un ami, masquer |
+| **Friend code** | The code an account gives to be added as a friend (`DART-XXXX-XXXX`), also as a QR code and a link. Permanent; "Changer de code" replaces it if it leaked, and the old one stops working. Not the six-digit share **code**. | code d'ami |
+| **Shared session** (account) | A session recorded by a friend in which my own player appears: in my history and stats, read-only; I may only **hide** it, for me alone. It stays if the friend deletes their account. Not a live **share**. | session d'un ami, masquer |
 | **Session** | A group of players chaining games in one sitting, whatever the time of day. Ends explicitly, then goes to the history. Never "night" or "soirée". | session |
 | **Game** | One game inside a session, of one **game kind** (X01, Cricket, Shanghai, Killer, Halve-It, Golf, Around the Clock, Bob's 27, Count-Up or Baseball), with its own config and winner. | partie |
 | **Game kind** | Which game is played; a game's config says its kind. Stored by name with every game started. | — |

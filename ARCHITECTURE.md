@@ -53,7 +53,7 @@ flowchart TB
 | `lib/storage/` | SQLite par Drift : sessions, journal, joueurs, réglages, côté appareil de la synchro | `DriftSessionRepository`, `DriftPlayerCatalog`, `DriftSettingsStore`, `DriftSyncStore implements SyncLocal` | `session/`, `sync/cloud.dart` |
 | `lib/sync/` | Synchro compte ↔ appareil : pousser les lignes sales, tirer les changements (ADR 0008) | `SyncEngine.run(accountId)`, `CloudStore` (Supabase ou mémoire) | `supabase_flutter` |
 | `lib/account/` | Connexion, joueur propre, état de la synchro, écrans de compte | `AccountGateway`, `AccountController` | `sync/`, `session/` |
-| `lib/friends/` **prévu (v1.6)** | Code d'ami, demandes, liste d'amis, « Lier à un ami » | `FriendsGateway` (Supabase ou mémoire), `FriendsController` | `account/`, `sync/` |
+| `lib/friends/` **prévu (v1.6)** | Code d'ami, demandes, liste d'amis, « Lier à un ami » | `FriendsGateway` (Supabase ou mémoire), `FriendsController` | `account/`, `sync/`, `qr_flutter` (affichage du QR, approuvé) |
 | `lib/share/` | Session en direct sur un canal de diffusion (ADR 0006) | `ShareTransport`, `SessionShare` | Realtime |
 | `lib/settings/` | Réglages de l'appareil | `AppSettings` (ChangeNotifier) sur `SettingsStore` | `storage/` |
 | `lib/l10n/` **prévu (v1.6)** | Textes fr et en, générés par `flutter gen-l10n` (ADR 0011) | `context.l10n` | `flutter_localizations`, `intl` |
@@ -75,13 +75,13 @@ sequenceDiagram
   S-->>S: session_shares (session, Bob)
   B->>S: my_friends(), puis sessions changées depuis le curseur
   S-->>B: la session d'Ana (RLS : partagée avec Bob)
-  B->>B: stockée avec owner_account = Ana, lecture seule
+  B->>B: stockée avec from_friend, owner_account = Ana, lecture seule
   B->>S: update session_shares set hidden = true (s'il la masque)
 ```
 
 ## Navigation (prévu, ADR 0014)
 
-`Navigator` gardé ; `MainShell` = `NavigationBar` + `IndexedStack` (Jouer, Historique, Stats). Nouvelle session en trois routes poussées. Lien d'ami `…/darts/?ami=CODE` lu au démarrage et à chaque lien entrant.
+`Navigator` gardé ; `MainShell` = `NavigationBar` + `IndexedStack` (Jouer, Historique, Stats). Nouvelle session en trois routes poussées. Lien d'ami `…/darts/?ami=CODE` (aussi dans le QR) : en v1.6 il ouvre l'**app web**, qui lit le code au démarrage ; dans l'app mobile on tape le code. Pas de scanner dans l'app.
 
 ## Réglages
 
@@ -99,12 +99,13 @@ Textes dans `lib/l10n/app_fr.arb` (modèle) et `app_en.arb`. Le domaine ne produ
 | Ids clients OAuth Google | `--dart-define=GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID` | Au build ; pas des secrets |
 | Secret client Google, clé `service_role` | Console Supabase uniquement | Jamais dans le dépôt ni l'app |
 | Firebase | `lib/firebase_options.dart` (identifiants publics) | — |
-| Fichiers de liens d'app (`assetlinks.json`, `apple-app-site-association`) **prévu** | Racine du domaine de l'app web | Empreinte SHA-256 de la clé de signature Play |
+| Fichiers de liens d'app (`assetlinks.json`, `apple-app-site-association`) **plus tard** | Racine du domaine personnalisé (`.scratch/infra-migration/spec.md`), pas en v1.6 | Empreinte SHA-256 de la clé de signature Play |
 
 Aucun secret serveur n'est nécessaire à la v1.6 : toute la logique d'amis est en SQL (fonctions `security definer`), sans Edge Function.
 
 ## Risques connus
 
-- Curseur de synchro par horodatage : une transaction longue peut écrire une ligne datée avant un curseur déjà avancé. Prévu : tirer depuis le curseur moins une minute (ADR 0012).
+- Curseur de synchro par horodatage : une transaction longue peut écrire une ligne datée avant un curseur déjà avancé. Décidé : tirer depuis le curseur moins une minute (ADR 0012).
+- Une session partagée survit à la suppression du compte de celui qui l'a enregistrée (sans propriétaire, lecture seule) : son nom tel que tapé reste chez ses amis (ADR 0012, DATA-MODEL.md).
 - Le partage en direct reste public pour qui connaît le code (ADR 0006).
 - La copie gardée d'une session en direct et la même session reçue d'un ami font deux entrées.

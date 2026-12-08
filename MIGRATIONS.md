@@ -47,27 +47,30 @@ Le renommage « soirée » → « session » (v3) est le seul changement de nom 
 
 | Version | Changement | Détail |
 |---|---|---|
-| 7 | Avatars, amis, sessions d'amis | `players` : `avatar_icon`, `avatar_color`, `friend_account`, `linked_to` (textes nuls) ; `sessions` : `owner_account` (texte nul), `hidden` (booléen, défaut faux). Aucune donnée transformée : tout est nul ou faux |
+| 7 | Avatars, amis, sessions d'amis | `players` : `avatar_icon`, `avatar_color`, `friend_account`, `linked_to` (textes nuls) ; `sessions` : `from_friend` (booléen, défaut faux), `owner_account` (texte nul), `hidden` (booléen, défaut faux). Aucune donnée transformée : tout est nul ou faux |
 
 Plan de `onUpgrade` (même piège que le bloc 5, qui lit toutes les colonnes du schéma courant avec `select(sessions)` et `select(players)`) :
 
-1. Dans le bloc `from < 5`, après les colonnes de la v5 : ajouter `sessions.ownerAccount`, `sessions.hidden`, et, si `from >= 2`, `players.avatarIcon`, `avatarColor`, `friendAccount`, `linkedTo`. Une base d'avant la v2 les a déjà par `createTable(players)`.
-2. Nouveau bloc `if (from < 7) { if (from >= 5) { ... les mêmes six colonnes ... } }`.
+1. Dans le bloc `from < 5`, après les colonnes de la v5 : ajouter `sessions.fromFriend`, `sessions.ownerAccount`, `sessions.hidden`, et, si `from >= 2`, `players.avatarIcon`, `avatarColor`, `friendAccount`, `linkedTo`. Une base d'avant la v2 les a déjà par `createTable(players)`.
+2. Nouveau bloc `if (from < 7) { if (from >= 5) { ... les mêmes sept colonnes ... } }`.
 3. `schemaVersion` à 7 ; `dart run build_runner build --delete-conflicting-outputs`.
 4. Tests (`test/storage/migration_test.dart`) : ouvrir une base v6 avec sessions et joueurs, une base v4, une base vide ; vérifier les colonnes et que rien d'autre ne change.
 
 Variante à considérer (hors périmètre) : faire lire au bloc 5 des colonnes nommées (`customSelect`) pour ne plus avoir à y ajouter les colonnes des versions suivantes.
 
-### Supabase : `20261215000000_friends.sql`
+### Supabase : `20261215000000_friends.sql` (seconde migration, décidé le 2026-12-08)
 
 Brouillon : `.scratch/v1.6-comptes-amis/draft-supabase-friends.sql`. Contenu :
 
 1. `players` : colonnes `avatar_icon`, `avatar_color`, `linked_to` ; clé primaire `id` remplacée par `(owner_id, id)`.
-2. Tables `profiles`, `friend_codes`, `friend_requests`, `friendships`, `friend_code_attempts`, `session_shares`, avec RLS.
-3. Fonction `session_player_ids`, trigger `share_session` sur `sessions`.
-4. Politique de lecture des sessions partagées ; droits (voir [RLS-POLICIES.md](RLS-POLICIES.md)).
-5. Fonctions de l'API des amis.
+2. `sessions` : `owner_id` nullable, clé étrangère `on delete set null` ; `touch_row()` remplacée (ne remet plus un propriétaire vidé) ; `delete_my_account()` remplacée (supprime d'abord les sessions que personne d'autre ne lit et les pierres tombales).
+3. Tables `profiles`, `friend_codes`, `friend_requests`, `friendships`, `friend_code_attempts`, `session_shares`, avec RLS.
+4. Fonction `session_player_ids`, trigger `share_session` sur `sessions`, trigger `drop_orphan_session` sur `session_shares`.
+5. Politique de lecture des sessions partagées ; droits (voir [RLS-POLICIES.md](RLS-POLICIES.md)).
+6. Fonctions de l'API des amis (code d'ami permanent, sans expiration).
 
 Ordre de déploiement : la migration des comptes (`20261207000000_accounts.sql`) n'est pas appliquée et aucune version avec comptes n'est publiée. Changer la clé de `players` ne casse donc aucun client. Si une version avec comptes sortait avant la 1.6, son `upsert` `onConflict: 'id'` échouerait après cette migration (plus de contrainte unique sur `id` seul) : publier la 1.6 avec la migration, ou garder un index unique temporaire. Le client 1.6 envoie `owner_id` et utilise `onConflict: 'owner_id,id'`.
 
 Retour arrière : la migration n'efface rien d'existant. Pour l'annuler avant toute donnée d'ami : supprimer les tables nouvelles, le trigger et les fonctions, rétablir la clé `id` (possible tant qu'aucun id n'existe chez deux comptes).
+
+Si des sessions sans propriétaire existent déjà, `owner_id` ne peut plus redevenir `not null` : les supprimer d'abord (décision du propriétaire), ou garder la colonne nullable.

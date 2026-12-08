@@ -52,6 +52,6 @@ Not live yet. When friends ship, update the form and `web/privacy.html` (both la
 | Security: wrong friend codes entered | Account id and time, kept 1 day, to slow down guessing. Not shown to anyone |
 
 - **Sharing.** Still none with third parties. Data goes from one user to another only between accounts that both agreed to be friends (one sent a request with the other's code, the other accepted).
-- **Deletion.** Deleting the account removes its friendships, its code, and the sessions it recorded, including from its friends' devices at their next sync. Sessions recorded by a friend stay in the friend's account.
+- **Deletion.** Deleting the account removes its players, profile, friend code, requests, friendships, and the sessions it recorded that no friend reads. **A session played with a friend stays in that friend's history** (on the server, without an owner, read-only), including the deleted user's name as they typed it and their scores; it is erased once no friend reads it any more. Sessions recorded by a friend stay in the friend's account. The privacy page (both languages) and the delete-account confirmation must say so.
 - **Unfriending** keeps already shared sessions readable by the former friend; the privacy page must say so.
 - The email address is never shown to friends.

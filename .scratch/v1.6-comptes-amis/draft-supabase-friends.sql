@@ -14,7 +14,9 @@
 --   * session_shares: a user reads, and may flip `hidden` on, their own
 --     rows; nobody inserts or deletes them but the trigger;
 --   * sessions: one more SELECT policy for the friends a session is shared
---     with. Write policies are unchanged: only the owner writes.
+--     with. Write policies are unchanged: only the owner writes, and a
+--     session whose owner deleted their account (owner_id null) is written
+--     by nobody.
 
 -- 1. Players ---------------------------------------------------------------
 
@@ -52,12 +54,12 @@ create table public.profiles (
 
 -- 3. Friends ----------------------------------------------------------------
 
--- One live code per account. 8 Crockford base32 characters (40 bits),
--- shown as DART-XXXX-XXXX. Expires; the owner may draw a new one.
+-- One code per account, permanent. 8 Crockford base32 characters
+-- (40 bits), shown as DART-XXXX-XXXX. "Changer de code" draws a new one
+-- (a code that leaked); the old one stops working at once.
 create table public.friend_codes (
   user_id uuid primary key references auth.users (id) on delete cascade,
   code text not null unique check (code ~ '^[0-9A-HJKMNP-TV-Z]{8}$'),
-  expires_at timestamptz not null,
   created_at timestamptz not null default now()
 );
 
@@ -91,9 +93,37 @@ create index friend_code_attempts_user_at
 
 -- 4. Sessions shared with friends -----------------------------------------
 
+-- A session shared with friends outlives its owner's account (owner's
+-- decision, 2026-12-08): deleting the user sets owner_id to null instead
+-- of deleting the row. delete_my_account() deletes the owner's other
+-- sessions first. An ownerless session matches no write policy
+-- (owner_id = auth.uid() is never true for null): read-only for everyone.
+alter table public.sessions alter column owner_id drop not null;
+alter table public.sessions drop constraint sessions_owner_id_fkey;
+alter table public.sessions add constraint sessions_owner_id_fkey
+  foreign key (owner_id) references auth.users (id) on delete set null;
+
+-- touch_row kept the owner on every update, which would undo the
+-- foreign key's "set null" and make deleting the user fail. It now keeps
+-- the owner unless the update clears it; a client cannot clear it, since
+-- every write policy checks owner_id = auth.uid().
+create or replace function public.touch_row() returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at := clock_timestamp();
+  if tg_op = 'UPDATE' and new.owner_id is not null then
+    new.owner_id := old.owner_id;
+  end if;
+  return new;
+end;
+$$;
+
 -- Session S of owner A is shared with B when B's own player is in S's
 -- journal and A and B were friends when S was written. Rows survive an
--- unfriending; they go when B is no longer in the journal, or by cascade.
+-- unfriending and A's account deletion; they go when B is no longer in
+-- the journal, when S is deleted, or with B's account.
 create table public.session_shares (
   session_id uuid not null references public.sessions (id) on delete cascade,
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -164,6 +194,27 @@ $$;
 create trigger sessions_share
   after insert or update of events, deleted_at on public.sessions
   for each row execute function public.share_session();
+
+-- An ownerless session nobody can read any more (its last friend deleted
+-- their account) is deleted: nobody could ever reach it.
+create function public.drop_orphan_session() returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.sessions s
+  where s.id = old.session_id
+    and s.owner_id is null
+    and not exists (
+      select 1 from public.session_shares x where x.session_id = old.session_id);
+  return null;
+end;
+$$;
+
+create trigger session_shares_drop_orphan
+  after delete on public.session_shares
+  for each row execute function public.drop_orphan_session();
 
 -- 5. Row-level security -----------------------------------------------------
 
@@ -253,16 +304,16 @@ begin
 end;
 $$;
 
--- Draws a new code for the caller; the old one stops working.
-create function public.rotate_friend_code()
-returns table (code text, expires_at timestamptz)
+-- "Changer de code": draws a new code for the caller; the old one stops
+-- working at once. Codes do not expire otherwise.
+create function public.rotate_friend_code() returns text
 language plpgsql
 security definer
 set search_path = ''
 as $$
-#variable_conflict use_column
 declare
   me uuid := auth.uid();
+  drawn text;
 begin
   if me is null then
     raise exception 'not signed in';
@@ -271,50 +322,41 @@ begin
     raise exception 'no own player' using errcode = 'P0001';
   end if;
   loop
+    drawn := public.new_friend_code();
     begin
-      insert into public.friend_codes as c (user_id, code, expires_at)
-      values (me, public.new_friend_code(), now() + interval '7 days')
+      insert into public.friend_codes (user_id, code)
+      values (me, drawn)
       on conflict (user_id) do update
-        set code = excluded.code,
-            expires_at = excluded.expires_at,
-            created_at = now();
-      exit;
+        set code = excluded.code, created_at = now();
+      return drawn;
     exception when unique_violation then
       -- The code is someone else's: draw again.
     end;
   end loop;
-  return query
-    select c.code, c.expires_at from public.friend_codes c
-    where c.user_id = me;
 end;
 $$;
 
--- The caller's live code, drawn when there is none or it expired.
-create function public.my_friend_code()
-returns table (code text, expires_at timestamptz)
+-- The caller's code, drawn the first time.
+create function public.my_friend_code() returns text
 language plpgsql
 security definer
 set search_path = ''
 as $$
-#variable_conflict use_column
 declare
   me uuid := auth.uid();
+  existing text;
 begin
   if me is null then
     raise exception 'not signed in';
   end if;
-  return query
-    select c.code, c.expires_at from public.friend_codes c
-    where c.user_id = me and c.expires_at > now();
-  if not found then
-    return query select * from public.rotate_friend_code();
-  end if;
+  select c.code into existing from public.friend_codes c where c.user_id = me;
+  return coalesce(existing, public.rotate_friend_code());
 end;
 $$;
 
 -- Asks the owner of [p_code] to be friends. Never says who owns a code.
 -- Returns one of: 'sent', 'friends' (they had asked me: now friends),
--- 'already_friends', 'own', 'unknown' (wrong or expired),
+-- 'already_friends', 'own', 'unknown' (wrong, or replaced by a new one),
 -- 'rate_limited', 'no_own_player'.
 create function public.request_friend(p_code text) returns text
 language plpgsql
@@ -346,7 +388,7 @@ begin
   end if;
   wanted := translate(wanted, 'OIL', '011');
   select c.user_id into target from public.friend_codes c
-  where c.code = wanted and c.expires_at > now();
+  where c.code = wanted;
   if target is null then
     insert into public.friend_code_attempts (user_id) values (me);
     return 'unknown';
@@ -454,11 +496,38 @@ as $$
   where (select auth.uid()) in (f.user_low, f.user_high)
 $$;
 
+-- Replaces the accounts migration's version. Before the user goes, their
+-- sessions that no friend reads, and their tombstones, are deleted; the
+-- ones shared with friends stay, ownerless (owner_id set null by the
+-- foreign key), still readable through their session_shares. Players,
+-- profile, code, requests, friendships and the user's own shares go by
+-- cascade.
+create or replace function public.delete_my_account() returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then
+    raise exception 'not signed in';
+  end if;
+  delete from public.sessions s
+  where s.owner_id = me
+    and (s.deleted_at is not null
+         or not exists (
+           select 1 from public.session_shares x where x.session_id = s.id));
+  delete from auth.users where id = me;
+end;
+$$;
+
 -- Supabase grants execute on new functions to anon and authenticated by
 -- default: helpers to nobody, the API to signed-in users only.
 revoke execute on function
   public.session_player_ids(jsonb),
   public.share_session(),
+  public.drop_orphan_session(),
   public.new_friend_code()
   from public, anon, authenticated;
 revoke execute on function

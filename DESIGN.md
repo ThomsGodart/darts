@@ -7,6 +7,7 @@ Source of truth in code: `lib/theme/app_themes.dart` (`ColorScheme.fromSeed`, li
 ## Tokens
 
 - **Colour:** `ColorScheme` roles (primary, surface, onSurface, error…) plus `DartsTokens` (activePlayer, bust, checkout, cricket*). Text contrast at least 4.5:1, icons and borders at least 3:1, in both themes (`lib/theme/contrast.dart` tests it).
+- **Themes:** two, from the same seed. **Sombre** (dark) is the current one (`lib/theme/app_themes.dart:17`, `Brightness.dark`) and stays the default. **Clair** (light) is new: `ColorScheme.fromSeed(..., brightness: Brightness.light)` with its own `DartsTokens` set, retuned for light backgrounds (activePlayer, bust, checkout, cricket colours), to be defined in the settings work and held to the same contrast tests. Setting: Sombre (default) / Clair / Système.
 - **Spacing:** `DartsSpace` xxs 2, xs 4, sm 8, md 12, lg 16, xl 24, xxl 32. Screen padding `lg`; between groups `xl`.
 - **Touch:** every tappable at least `DartsSpace.tap` (48 × 48).
 - **Type:** Material 3 text theme; scoreboard sizes from `DartsTokens`. No size under 12 sp. Layout must hold at 200 % text scale.
@@ -147,14 +148,14 @@ The current rules form of the chosen game, prefilled with the last choice, with 
 
 ```
 │ ←  Amis                      │
-│ Votre code : DART-7K3Q  ⧉    │  copy; [QR] [Partager le lien]
-│ [ Ajouter un ami ]           │  dialog: code field, or scan QR (mobile)
+│ Votre code : DART-7K3Q-M2XA ⧉│  copy; [QR] [Partager le lien]; app bar ⋮: Changer de code
+│ [ Ajouter un ami ]           │  dialog: code field (no in-app scanner; the QR opens the web app)
 │ Demandes (1)                 │
 │ (E) Emma   [Refuser][Accepter]│
 │ Vos amis                     │
 │ (B) Bob                    ⋮ │  ⋮: Retirer
 ```
-States: no friend ("Partagez votre code pour jouer avec vos amis"); offline ("Connexion nécessaire pour ajouter un ami", actions disabled); wrong code ("Code inconnu ou expiré").
+States: no friend ("Partagez votre code pour jouer avec vos amis"); offline ("Connexion nécessaire pour ajouter un ami", actions disabled); wrong or replaced code ("Code inconnu"). Codes never expire; "Changer de code" asks for confirmation ("L'ancien code ne marchera plus").
 
 ### Réglages
 
