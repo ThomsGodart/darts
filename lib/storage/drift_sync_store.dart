@@ -46,52 +46,73 @@ class DriftSyncStore implements SyncLocal {
       s.inAccount.equals(true) | s.createdAt.isBiggerOrEqualValue(since);
 
   @override
-  Future<LocalChanges> takeChanges(String accountId) =>
-      _db.transaction(() async {
-        final since = await _since(accountId);
-        final players = await (_db.select(
-          _db.players,
-        )..where((p) => p.dirty.equals(true))).get();
-        final sessions = await (_db.select(
-          _db.sessions,
-        )..where((s) => s.dirty.equals(true) & _ofAccount(s, since))).get();
-        final deletions = await _db.select(_db.syncDeletions).get();
-        await _db
-            .update(_db.players)
-            .write(const PlayersCompanion(dirty: Value(false)));
-        await (_db.update(
-          _db.sessions,
-        )..where((s) => s.id.isIn([for (final s in sessions) s.id]))).write(
-          const SessionsCompanion(dirty: Value(false), inAccount: Value(true)),
-        );
-        return LocalChanges(
-          players: [for (final p in players) _cloudPlayer(p)],
-          sessions: [
-            for (final s in sessions)
-              CloudSession(
-                id: s.uid!,
-                createdAt: s.createdAt,
-                events: await _eventsOf(s.id),
-              ),
-          ],
-          deletedPlayers: [
-            for (final d in deletions)
-              if (d.kind == 'player') d.uid,
-          ],
-          deletedSessions: [
-            for (final d in deletions)
-              if (d.kind == 'session') d.uid,
-          ],
-        );
-      });
+  Future<LocalChanges> takeChanges(
+    String accountId,
+  ) => _db.transaction(() async {
+    final since = await _since(accountId);
+    final players = await (_db.select(
+      _db.players,
+    )..where((p) => p.dirty.equals(true))).get();
+    // A friend's session is never pushed: its dirty flag only says
+    // that its hidden flag was not.
+    final sessions =
+        await (_db.select(_db.sessions)..where(
+              (s) =>
+                  s.dirty.equals(true) &
+                  s.fromFriend.equals(false) &
+                  _ofAccount(s, since),
+            ))
+            .get();
+    final hidden = await (_db.select(
+      _db.sessions,
+    )..where((s) => s.dirty.equals(true) & s.fromFriend.equals(true))).get();
+    final deletions = await _db.select(_db.syncDeletions).get();
+    await _db
+        .update(_db.players)
+        .write(const PlayersCompanion(dirty: Value(false)));
+    await (_db.update(
+      _db.sessions,
+    )..where((s) => s.id.isIn([for (final s in sessions) s.id]))).write(
+      const SessionsCompanion(dirty: Value(false), inAccount: Value(true)),
+    );
+    await (_db.update(_db.sessions)
+          ..where((s) => s.id.isIn([for (final s in hidden) s.id])))
+        .write(const SessionsCompanion(dirty: Value(false)));
+    return LocalChanges(
+      players: [for (final p in players) _cloudPlayer(p)],
+      sessions: [
+        for (final s in sessions)
+          CloudSession(
+            id: s.uid!,
+            createdAt: s.createdAt,
+            events: await _eventsOf(s.id),
+          ),
+      ],
+      deletedPlayers: [
+        for (final d in deletions)
+          if (d.kind == 'player') d.uid,
+      ],
+      deletedSessions: [
+        for (final d in deletions)
+          if (d.kind == 'session') d.uid,
+      ],
+      hidden: [
+        for (final s in hidden) CloudShare(sessionId: s.uid!, hidden: s.hidden),
+      ],
+    );
+  });
 
   @override
   Future<void> restoreChanges(LocalChanges changes) async {
     await (_db.update(_db.players)
           ..where((p) => p.uid.isIn([for (final p in changes.players) p.id])))
         .write(const PlayersCompanion(dirty: Value(true)));
-    await (_db.update(_db.sessions)
-          ..where((s) => s.uid.isIn([for (final s in changes.sessions) s.id])))
+    await (_db.update(_db.sessions)..where(
+          (s) => s.uid.isIn([
+            for (final s in changes.sessions) s.id,
+            for (final s in changes.hidden) s.sessionId,
+          ]),
+        ))
         .write(const SessionsCompanion(dirty: Value(true)));
   }
 
@@ -175,7 +196,8 @@ class DriftSyncStore implements SyncLocal {
       if (keepTwin) return;
       if (twin != null) {
         final changed = await _db.rewritePlayerIds({twin.uid!: remote.id});
-        await (_db.update(_db.sessions)..where((s) => s.id.isIn(changed)))
+        await (_db.update(_db.sessions)
+              ..where((s) => s.id.isIn(changed) & s.fromFriend.equals(false)))
             .write(const SessionsCompanion(dirty: Value(true)));
         await (_db.delete(
           _db.players,
@@ -224,14 +246,25 @@ class DriftSyncStore implements SyncLocal {
   // (starting a session) must not wait behind it. A pull cut short is
   // taken again: the cursor only moves once it is through.
   @override
-  Future<void> applySessions(List<CloudSession> sessions) async {
+  Future<void> applySessions(
+    List<CloudSession> sessions, {
+    required String accountId,
+  }) async {
     final open = await _openSessionId();
     for (final remote in sessions) {
-      await _db.transaction(() => _applySession(remote, open));
+      await _db.transaction(() => _applySession(remote, open, accountId));
     }
   }
 
-  Future<void> _applySession(CloudSession remote, int? open) async {
+  Future<void> _applySession(
+    CloudSession remote,
+    int? open,
+    String accountId,
+  ) async {
+    // Whoever recorded it, not where it came from, decides: a session
+    // that is not this account's (null: its owner is gone) is read-only.
+    final friend = remote.ownerId != accountId;
+    final owner = friend ? remote.ownerId : null;
     final local = await (_db.select(
       _db.sessions,
     )..where((s) => s.uid.equals(remote.id))).getSingleOrNull();
@@ -245,9 +278,34 @@ class DriftSyncStore implements SyncLocal {
               createdAt: Value(remote.createdAt),
               dirty: const Value(false),
               inAccount: const Value(true),
+              fromFriend: Value(friend),
+              ownerAccount: Value(owner),
             ),
           );
       await _writeEvents(id, remote.events);
+      return;
+    }
+    // A row never changes side: an own session is not overwritten by a
+    // friend's, nor the reverse.
+    if (local.fromFriend != friend) return;
+    if (friend) {
+      // Only its hidden flag is local: the journal is the server's, dirty
+      // or not. An owner who deleted the account leaves it ownerless.
+      await (_db.update(
+        _db.sessions,
+      )..where((s) => s.id.equals(local.id))).write(
+        SessionsCompanion(
+          ownerAccount: Value(owner),
+          inAccount: const Value(true),
+        ),
+      );
+      if (remote.deleted) {
+        await _dropSession(local.id);
+      } else if (_canonical(await _eventsOf(local.id)) !=
+          _canonical(remote.events)) {
+        await _deleteEvents(local.id);
+        await _writeEvents(local.id, remote.events);
+      }
       return;
     }
     if (!local.inAccount) {
@@ -281,10 +339,11 @@ class DriftSyncStore implements SyncLocal {
     _ => value,
   };
 
-  /// The session the app resumes: the latest, when not ended.
+  /// The session the app resumes: the latest of mine, when not ended.
   Future<int?> _openSessionId() async {
     final latest =
         await (_db.select(_db.sessions)
+              ..where((s) => s.fromFriend.equals(false))
               ..orderBy([
                 (s) => OrderingTerm.desc(s.createdAt),
                 (s) => OrderingTerm.desc(s.id),
@@ -300,6 +359,35 @@ class DriftSyncStore implements SyncLocal {
             ))
             .get();
     return ended.isEmpty ? latest.id : null;
+  }
+
+  /// Takes the share list: a friend's session no longer in it goes (the
+  /// owner took us out of the game, or it was deleted for good); one still
+  /// there takes its hidden flag, unless that was changed here meanwhile.
+  @override
+  Future<void> applyShares(List<CloudShare> shares) =>
+      _db.transaction(() async {
+        final hidden = {for (final s in shares) s.sessionId: s.hidden};
+        final friends = await (_db.select(
+          _db.sessions,
+        )..where((s) => s.fromFriend.equals(true))).get();
+        for (final local in friends) {
+          final flag = hidden[local.uid];
+          if (flag == null) {
+            await _dropSession(local.id);
+          } else if (!local.dirty && local.hidden != flag) {
+            await (_db.update(_db.sessions)
+                  ..where((s) => s.id.equals(local.id)))
+                .write(SessionsCompanion(hidden: Value(flag)));
+          }
+        }
+      });
+
+  /// Removes a session without telling the account: only for a friend's,
+  /// which is not ours to delete on the server.
+  Future<void> _dropSession(int id) async {
+    await _deleteEvents(id);
+    await (_db.delete(_db.sessions)..where((s) => s.id.equals(id))).go();
   }
 
   Future<List<Map<String, Object?>>> _eventsOf(int sessionId) async => [
@@ -399,6 +487,14 @@ class DriftSyncStore implements SyncLocal {
 
   @override
   Future<void> markAllUnsynced() => _db.transaction(() async {
+    // A friend's sessions are the friend's data and our share of it is
+    // gone with the account (docs/adr/0012).
+    final friends = await (_db.select(
+      _db.sessions,
+    )..where((s) => s.fromFriend.equals(true))).get();
+    for (final friend in friends) {
+      await _dropSession(friend.id);
+    }
     await _db
         .update(_db.players)
         .write(const PlayersCompanion(dirty: Value(true)));

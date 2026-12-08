@@ -7,7 +7,11 @@ import '../session/session.dart';
 import '../session_launcher.dart';
 import '../settings/app_settings.dart';
 import 'formatting.dart';
+import 'hide_session.dart';
 import 'session_detail_screen.dart';
+
+/// What the history lists, and what it keeps out of sight.
+typedef _Sessions = ({List<SessionRecord> shown, List<SessionRecord> hidden});
 
 /// Ended sessions, newest first.
 class HistoryScreen extends StatefulWidget {
@@ -33,7 +37,13 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
-  late Future<List<SessionRecord>> _history = widget.launcher.history();
+  late Future<_Sessions> _history = _read();
+
+  /// What the list shows, and the friends' sessions hidden from it.
+  Future<_Sessions> _read() async => (
+    shown: await widget.launcher.history(),
+    hidden: await widget.launcher.hiddenSessions(),
+  );
 
   @override
   void initState() {
@@ -53,6 +63,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         builder: (_) => SessionDetailScreen(
           record: record,
           onDelete: () => widget.launcher.deleteSession(record),
+          onHide: () => _hide(record),
         ),
       ),
     );
@@ -61,10 +72,53 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   void _reload() {
-    final history = widget.launcher.history();
+    if (!mounted) return;
+    final history = _read();
     setState(() {
       _history = history;
     });
+  }
+
+  Future<bool> _hide(SessionRecord record) =>
+      hideWithUndo(context, widget.launcher, record, _reload);
+
+  /// The hidden sessions, each with Afficher.
+  Future<void> _showHidden(List<SessionRecord> hidden) async {
+    final l10n = context.l10n;
+    final record = await showDialog<SessionRecord>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.historyHiddenSessions(hidden.length)),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final record in hidden)
+                ListTile(
+                  key: Key('history-hidden-${record.id}'),
+                  title: Text(sessionDate(record.createdAt, l10n)),
+                  subtitle: Text(sessionSubtitle(record, l10n)),
+                  trailing: TextButton(
+                    onPressed: () => Navigator.of(context).pop(record),
+                    child: Text(l10n.historyShow),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (record == null || !mounted) return;
+    try {
+      await widget.launcher.setSessionHidden(record, false);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.historyHideFailed)));
+      }
+    }
+    _reload();
   }
 
   /// A long press on a session: deletes it, once the players confirm.
@@ -125,7 +179,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
+    return FutureBuilder<_Sessions>(
       future: _history,
       builder: (context, snapshot) => Scaffold(
         appBar: AppBar(
@@ -137,12 +191,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 settings: widget.settings!,
                 catalog: widget.launcher.catalog,
               ),
-            if (snapshot.data case final history? when history.isNotEmpty)
+            // Only my own sessions can be erased: a friend's is hidden.
+            if (snapshot.data case final data?
+                when data.shown.any((r) => !r.fromFriend))
               PopupMenuButton<void>(
                 key: const Key('history-menu'),
                 itemBuilder: (context) => [
                   PopupMenuItem(
-                    onTap: () => _deleteAll(history.length),
+                    onTap: () => _deleteAll(
+                      data.shown.where((r) => !r.fromFriend).length,
+                    ),
                     child: Text(context.l10n.historyClearAll),
                   ),
                 ],
@@ -160,36 +218,50 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
               );
             }
-            final history = snapshot.data;
-            if (history == null) {
+            final data = snapshot.data;
+            if (data == null) {
               return const Center(child: CircularProgressIndicator());
             }
-            if (history.isEmpty) {
+            final history = data.shown;
+            if (history.isEmpty && data.hidden.isEmpty) {
               return Center(child: Text(context.l10n.historyEmpty));
             }
             return ListView(
               children: [
                 for (final record in history)
                   ListTile(
-                    // A session with a team game says so.
-                    leading: record.state.games.any(hasTeam)
+                    key: Key('history-${record.id}'),
+                    // A friend's session, or one with a team game, says so.
+                    leading: record.fromFriend
+                        ? Icon(
+                            Icons.people_outline,
+                            semanticLabel: friendOwnerLabel(
+                              record,
+                              context.l10n,
+                            ),
+                          )
+                        : record.state.games.any(hasTeam)
                         ? Icon(
                             Icons.groups_outlined,
                             semanticLabel: context.l10n.historyTeamGames,
                           )
                         : null,
                     title: Text(sessionDate(record.createdAt, context.l10n)),
-                    subtitle: Text(
-                      [
-                        record.state.players.map((p) => p.name).join(', '),
-                        context.l10n.historyGamesCount(
-                          record.state.games.length,
-                        ),
-                      ].join(' · '),
-                    ),
+                    subtitle: Text(sessionSubtitle(record, context.l10n)),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _open(record),
-                    onLongPress: () => _delete(record),
+                    // Read-only: a friend's session is hidden, never deleted.
+                    onLongPress: () =>
+                        record.fromFriend ? _hide(record) : _delete(record),
+                  ),
+                if (data.hidden.isNotEmpty)
+                  ListTile(
+                    key: const Key('history-hidden-entry'),
+                    leading: const Icon(Icons.visibility_off_outlined),
+                    title: Text(
+                      context.l10n.historyHiddenSessions(data.hidden.length),
+                    ),
+                    onTap: () => _showHidden(data.hidden),
                   ),
               ],
             );

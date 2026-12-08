@@ -73,7 +73,7 @@ void main() {
   late Device tablet;
 
   setUp(() async {
-    cloud = InMemoryCloudStore();
+    cloud = InMemoryCloudStore(InMemoryServer(), account);
     phone = Device(cloud);
     tablet = Device(cloud);
     addTearDown(phone.db.close);
@@ -445,6 +445,7 @@ class _JsonbCloud implements CloudStore {
             id: s.id,
             createdAt: s.createdAt,
             deleted: s.deleted,
+            ownerId: s.ownerId,
             events: [
               for (final e in s.events) _reordered(e)! as Map<String, Object?>,
             ],

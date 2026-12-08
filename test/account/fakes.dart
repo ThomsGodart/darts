@@ -38,7 +38,13 @@ class FakeSyncLocal implements SyncLocal {
   }
 
   @override
-  Future<void> applySessions(List<CloudSession> sessions) async {}
+  Future<void> applySessions(
+    List<CloudSession> sessions, {
+    required String accountId,
+  }) async {}
+
+  @override
+  Future<void> applyShares(List<CloudShare> shares) async {}
 
   @override
   Future<String?> readCursor(String accountId) async => null;

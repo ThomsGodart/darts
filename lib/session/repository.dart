@@ -10,6 +10,9 @@ class SessionRecord {
     required this.createdAt,
     required this.state,
     this.gameStartedAt = const [],
+    this.fromFriend = false,
+    this.ownerAccount,
+    this.ownerName,
   });
 
   final String id;
@@ -18,6 +21,17 @@ class SessionRecord {
 
   /// When each game of [state] was started, in order.
   final List<DateTime> gameStartedAt;
+
+  /// Recorded by a friend: read-only here, never deleted, only hidden.
+  final bool fromFriend;
+
+  /// The friend's account; null for my own sessions, and for a friend's
+  /// whose owner deleted the account.
+  final String? ownerAccount;
+
+  /// The friend's name, from the catalog; null when not known (the friend
+  /// is gone from it, or the account was deleted).
+  final String? ownerName;
 }
 
 /// Where sessions are kept between launches of the app.
@@ -33,8 +47,17 @@ abstract interface class SessionRepository {
   Future<List<SessionRecord>> played();
 
   /// Deletes a session and its journal for good; throws [ArgumentError] for
-  /// an id this repository never gave.
+  /// an id this repository never gave, and [StateError] for a friend's
+  /// session (it is read-only: hide it instead).
   Future<void> delete(String id);
+
+  /// The friends' sessions I hid, newest first: [played] leaves them out.
+  Future<List<SessionRecord>> hiddenSessions();
+
+  /// Hides a friend's session from my history and stats, or shows it
+  /// again, on every device of the account; throws [StateError] for a
+  /// session that is not a friend's.
+  Future<void> setHidden(String id, bool hidden);
 
   /// Completes once every change made so far is stored; throws if some
   /// could not be.
@@ -49,17 +72,18 @@ abstract interface class SessionRepository {
 
 extension History on SessionRepository {
   /// Ended sessions that had at least one game, newest first. The open
-  /// session is not history yet: it is resumed instead.
+  /// session is not history yet: it is resumed instead. A friend's
+  /// session is always there: it is never resumed here.
   Future<List<SessionRecord>> history() async => [
     for (final record in await played())
-      if (record.state.isEnded) record,
+      if (record.state.isEnded || record.fromFriend) record,
   ];
 
   /// Deletes every session of the [history] for good; the open session
   /// stays.
   Future<void> deleteHistory() async {
     for (final record in await history()) {
-      await delete(record.id);
+      if (!record.fromFriend) await delete(record.id);
     }
   }
 }
@@ -142,6 +166,15 @@ class InMemorySessionRepository implements SessionRepository {
       throw ArgumentError.value(id, 'id', 'no such session');
     }
   }
+
+  @override
+  Future<List<SessionRecord>> hiddenSessions() async => const [];
+
+  @override
+  Future<void> setHidden(String id, bool hidden) async => throw StateError(
+    'no friend'
+    's session in memory',
+  );
 
   @override
   Future<void> flush() async {

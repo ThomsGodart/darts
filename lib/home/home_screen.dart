@@ -4,6 +4,7 @@ import '../account/account_controller.dart';
 import '../account/account_menu.dart';
 import '../game/game_screen.dart';
 import '../history/formatting.dart';
+import '../history/hide_session.dart';
 import '../history/session_detail_screen.dart';
 import '../l10n/l10n.dart';
 import '../settings/app_settings.dart';
@@ -160,12 +161,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _openSettings() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            SettingsScreen(
-              settings: widget.settings,
-              account: widget.account,
-              catalog: widget.launcher.catalog,
-            ),
+        builder: (_) => SettingsScreen(
+          settings: widget.settings,
+          account: widget.account,
+          catalog: widget.launcher.catalog,
+        ),
       ),
     );
     _checkResume();
@@ -194,6 +194,8 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (_) => SessionDetailScreen(
           record: record,
           onDelete: () => widget.launcher.deleteSession(record),
+          onHide: () =>
+              hideWithUndo(context, widget.launcher, record, _checkResume),
         ),
       ),
     );
@@ -282,7 +284,8 @@ class _HomeScreenState extends State<HomeScreen> {
           settings: widget.settings,
           fullscreen: widget.fullscreen,
           onChangeSetup: () => _changeSetup(controller),
-          onCancelGame: (cancelled) => _changeSetup(controller, from: cancelled),
+          onCancelGame: (cancelled) =>
+              _changeSetup(controller, from: cancelled),
         ),
       ),
     );
@@ -497,12 +500,7 @@ class _LastSessions extends StatelessWidget {
                 key: Key('home-recent-${record.id}'),
                 contentPadding: EdgeInsets.zero,
                 title: Text(sessionDate(record.createdAt, l10n)),
-                subtitle: Text(
-                  [
-                    record.state.players.map((p) => p.name).join(', '),
-                    l10n.historyGamesCount(record.state.games.length),
-                  ].join(' · '),
-                ),
+                subtitle: Text(sessionSubtitle(record, l10n)),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => onOpen(record),
               ),

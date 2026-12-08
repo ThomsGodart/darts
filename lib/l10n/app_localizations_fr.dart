@@ -1992,6 +1992,34 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String historyFriendSession(String name) {
+    return 'Partie de $name';
+  }
+
+  @override
+  String get historyFriendSessionUnknown => 'Partie d’un ami';
+
+  @override
+  String get historyDeletedAccount => 'Compte supprimé';
+
+  @override
+  String get historyHide => 'Masquer';
+
+  @override
+  String get historyHideConfirm => 'Session masquée.';
+
+  @override
+  String get historyHideFailed => 'Impossible de masquer cette session.';
+
+  @override
+  String historyHiddenSessions(int count) {
+    return 'Sessions masquées ($count)';
+  }
+
+  @override
+  String get historyShow => 'Afficher';
+
+  @override
   String get historyUnfinished => 'Non terminée';
 
   @override

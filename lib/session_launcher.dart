@@ -258,6 +258,13 @@ class SessionLauncher extends ChangeNotifier {
   /// Deletes every ended session for good; the open one stays.
   Future<void> deleteHistory() => _repository.deleteHistory();
 
+  /// The friends' sessions I hid.
+  Future<List<SessionRecord>> hiddenSessions() => _repository.hiddenSessions();
+
+  /// Hides a friend's session from my history and stats, or shows it again.
+  Future<void> setSessionHidden(SessionRecord record, bool hidden) =>
+      _repository.setHidden(record.id, hidden);
+
   /// Stores everything played so far, e.g. before the app is backgrounded.
   Future<void> flush() => _repository.flush();
 }

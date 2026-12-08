@@ -48,8 +48,10 @@ class DriftSessionRepository implements SessionRepository {
   @override
   Future<Session?> latest() async {
     await _writes;
+    // A friend's session is never the one to resume or to add to.
     final session =
         await (_db.select(_db.sessions)
+              ..where((s) => s.fromFriend.equals(false))
               ..orderBy(_newestFirst)
               ..limit(1))
             .getSingleOrNull();
@@ -59,11 +61,24 @@ class DriftSessionRepository implements SessionRepository {
   }
 
   @override
-  Future<List<SessionRecord>> played() async {
+  Future<List<SessionRecord>> played() => _records(hidden: false);
+
+  @override
+  Future<List<SessionRecord>> hiddenSessions() => _records(hidden: true);
+
+  Future<List<SessionRecord>> _records({required bool hidden}) async {
     await _writes;
-    final sessions = await (_db.select(
-      _db.sessions,
-    )..orderBy(_newestFirst)).get();
+    final sessions =
+        await (_db.select(_db.sessions)
+              ..where((s) => s.hidden.equals(hidden))
+              ..orderBy(_newestFirst))
+            .get();
+    final friends = {
+      for (final p in await (_db.select(
+        _db.players,
+      )..where((p) => p.friendAccount.isNotNull())).get())
+        p.friendAccount!: p.name,
+    };
     // One query for every journal, grouped here, rather than one per session.
     final eventsBySession = <int, List<SessionEvent>>{};
     final gameStartsBySession = <int, List<DateTime>>{};
@@ -89,6 +104,9 @@ class DriftSessionRepository implements SessionRepository {
             createdAt: session.createdAt,
             state: state,
             gameStartedAt: gameStartsBySession[session.id] ?? const [],
+            fromFriend: session.fromFriend,
+            ownerAccount: session.ownerAccount,
+            ownerName: friends[session.ownerAccount],
           ),
     ];
   }
@@ -109,6 +127,14 @@ class DriftSessionRepository implements SessionRepository {
       if (session == null) {
         throw ArgumentError.value(id, 'id', 'no such session');
       }
+      // Read-only, and not ours to delete on the server: nothing was
+      // removed yet (the transaction rolls back).
+      if (session.fromFriend) {
+        throw StateError(
+          'session $id is a friend'
+          's: hide it instead',
+        );
+      }
       await (_db.delete(
         _db.sessions,
       )..where((s) => s.id.equals(sessionId))).go();
@@ -119,6 +145,24 @@ class DriftSessionRepository implements SessionRepository {
             SyncDeletionsCompanion.insert(uid: session.uid!, kind: 'session'),
           );
     });
+  }
+
+  @override
+  Future<void> setHidden(String id, bool hidden) async {
+    await _writes;
+    final changed =
+        await (_db.update(_db.sessions)..where(
+              (s) => s.id.equals(int.parse(id)) & s.fromFriend.equals(true),
+            ))
+            .write(
+              SessionsCompanion(
+                hidden: Value(hidden),
+                dirty: const Value(true),
+              ),
+            );
+    if (changed == 0) {
+      throw StateError("session $id is not a friend's");
+    }
   }
 
   Future<List<SessionEvent>> _eventsOf(int sessionId) async {

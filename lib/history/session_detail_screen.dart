@@ -16,10 +16,19 @@ class SessionDetailScreen extends StatelessWidget {
     super.key,
     required this.record,
     required this.onDelete,
+    this.onHide,
   });
 
   final SessionRecord record;
   final Future<void> Function() onDelete;
+
+  /// Hides a friend's session; says whether it did. A friend's session
+  /// cannot be deleted from here.
+  final Future<bool> Function()? onHide;
+
+  Future<void> _hide(BuildContext context) async {
+    if (await onHide!() && context.mounted) Navigator.of(context).pop(true);
+  }
 
   Future<void> _delete(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -62,16 +71,32 @@ class SessionDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(sessionDate(record.createdAt, l10n)),
         actions: [
-          IconButton(
-            tooltip: l10n.historyDetailDeleteTooltip,
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () => _delete(context),
-          ),
+          if (record.fromFriend)
+            IconButton(
+              key: const Key('session-hide'),
+              tooltip: l10n.historyHide,
+              icon: const Icon(Icons.visibility_off_outlined),
+              onPressed: onHide == null ? null : () => _hide(context),
+            )
+          else
+            IconButton(
+              tooltip: l10n.historyDetailDeleteTooltip,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => _delete(context),
+            ),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(DartsSpace.lg),
         children: [
+          if (record.fromFriend) ...[
+            Text(
+              friendOwnerLabel(record, l10n),
+              key: const Key('session-owner'),
+              style: textTheme.titleMedium,
+            ),
+            const SizedBox(height: DartsSpace.md),
+          ],
           // Only X01 and cricket have a stat that spans games.
           if (overall.headings.isNotEmpty) ...[
             Text(l10n.historySessionStats, style: textTheme.titleLarge),

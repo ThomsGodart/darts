@@ -25,7 +25,7 @@ Synchronisation entre l'appareil et le compte : [docs/adr/0008](docs/adr/0008-ac
 
 `sessions` et `players` portent aussi `dirty` : modifié depuis le dernier envoi au compte. `sessions.in_account` : session du compte connecté (envoyée ou reçue) ; une partie jouée avant la connexion reste sur l’appareil. Réglage `sync.since.<compte>` : instant de connexion de l’appareil au compte. Index uniques : `sessions_uid`, `players_uid`.
 
-Colonnes de la v7 (v1.6) : le code les pose et les migre ; seuls les avatars servent pour l'instant, les colonnes des amis attendent leurs tickets.
+Colonnes de la v7 (v1.6) : le code les pose et les migre ; les avatars, les amis (ticket 18) et les sessions d'amis (ticket 19) servent ; « Lier à un ami » attend son ticket.
 
 | Table | Colonne | Type | Rôle |
 |---|---|---|---|
@@ -33,9 +33,9 @@ Colonnes de la v7 (v1.6) : le code les pose et les migre ; seuls les avatars ser
 | `players` | `avatar_color` | texte, nul | Id de couleur (`red`, `teal`…) ; nul : tirée de l'id. Synchronisé avec le compte |
 | `players` | `friend_account` | texte, nul | Id du compte de l'ami (Supabase Auth) : ce joueur est un ami ; posé par la liste d'amis du serveur, jamais saisi |
 | `players` | `linked_to` | texte, nul | « Lier à un ami » : les anciennes parties de ce joueur (archivé) s'affichent sous l'ami dont c'est l'id |
-| `sessions` | `from_friend` | booléen, défaut `false` | Session enregistrée par un ami : lecture seule, jamais envoyée d'ici |
+| `sessions` | `from_friend` | booléen, défaut `false` | Session enregistrée par un ami (propriétaire différent du compte connecté, nul compris) : lecture seule, jamais envoyée, reprise ni supprimée d'ici ; `in_account` vrai, donc retirée à la déconnexion ; son journal est toujours celui du serveur ; retirée de l'appareil quand elle n'est plus dans la liste de partage |
 | `sessions` | `owner_account` | texte, nul | Id du compte de l'ami qui l'a enregistrée ; nul pour mes sessions, et une fois le compte de l'ami supprimé |
-| `sessions` | `hidden` | booléen, défaut `false` | Session d'un ami masquée par moi (historique et stats) |
+| `sessions` | `hidden` | booléen, défaut `false` | Session d'un ami masquée par moi (historique et stats), sur tous mes appareils (reprise de la liste de partage) ; pour une session d'ami, `dirty` vrai veut dire seulement « `hidden` pas encore envoyé » |
 
 L'avatar n'entre jamais dans un journal : le catalogue le porte (ADR 0013).
 

@@ -7,12 +7,17 @@ class LocalChanges {
     this.sessions = const [],
     this.deletedPlayers = const [],
     this.deletedSessions = const [],
+    this.hidden = const [],
   });
 
   final List<CloudPlayer> players;
   final List<CloudSession> sessions;
   final List<String> deletedPlayers;
   final List<String> deletedSessions;
+
+  /// The hidden flag of the friends' sessions changed here: the only
+  /// thing of a friend's session that is ever pushed.
+  final List<CloudShare> hidden;
 }
 
 /// The device's side of a sync.
@@ -41,9 +46,19 @@ abstract interface class SyncLocal {
   /// of the same name merges into it, whatever the order of the ids.
   Future<void> applyPlayers(List<CloudPlayer> players, {String? ownPlayerId});
 
-  /// Takes the sessions changed in the account, but neither a session
-  /// still changed here nor the open one.
-  Future<void> applySessions(List<CloudSession> sessions);
+  /// Takes the sessions changed in the account [accountId], but neither
+  /// a session still changed here nor the open one. A session whose
+  /// owner is not [accountId] (a friend's, or none) is stored read-only,
+  /// whatever way it came, and always as the server has it.
+  Future<void> applySessions(
+    List<CloudSession> sessions, {
+    required String accountId,
+  });
+
+  /// Takes the list of sessions shared with the account: a friend's
+  /// session missing from it is dropped, and the hidden flag follows it
+  /// unless it was changed here and not pushed yet.
+  Future<void> applyShares(List<CloudShare> shares);
 
   Future<String?> readCursor(String accountId);
 
@@ -77,9 +92,13 @@ class SyncEngine {
     await _push(accountId);
     final cursor = await _local.readCursor(accountId);
     final changes = await _cloud.changesSince(cursor);
-    await _local.applyFriends(await _cloud.friends());
+    final friends = await _cloud.friends();
+    // Read before anything is applied: a failure leaves the device as it was.
+    final shares = await _cloud.sharedSessions();
+    await _local.applyFriends(friends);
     await _local.applyPlayers(changes.players, ownPlayerId: ownPlayerId);
-    await _local.applySessions(changes.sessions);
+    await _local.applySessions(changes.sessions, accountId: accountId);
+    await _local.applyShares(shares);
     if (changes.cursor case final next?) {
       await _local.writeCursor(accountId, next);
     }
@@ -101,6 +120,9 @@ class SyncEngine {
       }
       if (changes.deletedSessions.isNotEmpty) {
         await _cloud.deleteSessions(changes.deletedSessions);
+      }
+      for (final share in changes.hidden) {
+        await _cloud.setHidden(share.sessionId, share.hidden);
       }
     } catch (_) {
       await _local.restoreChanges(changes);

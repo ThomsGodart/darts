@@ -3128,6 +3128,54 @@ abstract class AppLocalizations {
   /// **'Vainqueurs : {name}'**
   String historyWinners(String name);
 
+  /// History: label of a session a friend recorded, with the friend's name.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partie de {name}'**
+  String historyFriendSession(String name);
+
+  /// History: label of a friend's session whose friend is no longer in the catalog.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partie d’un ami'**
+  String get historyFriendSessionUnknown;
+
+  /// History: label of a friend's session whose owner deleted their account.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte supprimé'**
+  String get historyDeletedAccount;
+
+  /// History: hides a friend's session (button, tooltip and menu item).
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer'**
+  String get historyHide;
+
+  /// History: snackbar after hiding a friend's session; its action is Annuler.
+  ///
+  /// In fr, this message translates to:
+  /// **'Session masquée.'**
+  String get historyHideConfirm;
+
+  /// History: error shown when hiding or showing a friend's session fails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de masquer cette session.'**
+  String get historyHideFailed;
+
+  /// History: entry at the bottom listing the hidden sessions, with their number.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sessions masquées ({count})'**
+  String historyHiddenSessions(int count);
+
+  /// History: shows a hidden session again.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher'**
+  String get historyShow;
+
   /// Session detail: a game that did not end.
   ///
   /// In fr, this message translates to:

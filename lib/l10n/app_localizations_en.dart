@@ -1977,6 +1977,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String historyFriendSession(String name) {
+    return '$name’s session';
+  }
+
+  @override
+  String get historyFriendSessionUnknown => 'A friend’s session';
+
+  @override
+  String get historyDeletedAccount => 'Deleted account';
+
+  @override
+  String get historyHide => 'Hide';
+
+  @override
+  String get historyHideConfirm => 'Session hidden.';
+
+  @override
+  String get historyHideFailed => 'Could not hide this session.';
+
+  @override
+  String historyHiddenSessions(int count) {
+    return 'Hidden sessions ($count)';
+  }
+
+  @override
+  String get historyShow => 'Show';
+
+  @override
   String get historyUnfinished => 'Not finished';
 
   @override

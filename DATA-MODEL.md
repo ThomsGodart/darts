@@ -13,7 +13,7 @@
 | `uid` | texte (UUID) | unique ; même valeur sur tous les appareils d'un compte |
 | `dirty` | booléen | défaut `true` : modifiée depuis le dernier envoi au compte |
 | `inAccount` | booléen | défaut `false` : session du compte connecté (envoyée ou reçue) ; une partie jouée avant la connexion reste sur l'appareil |
-| `fromFriend`, `hidden` | booléens | défaut `false` : session d'un ami (lecture seule) ; masquée par moi. Posés plus tard (v1.6) |
+| `fromFriend`, `hidden` | booléens | défaut `false` : session d'un ami (lecture seule) ; masquée par moi. Posés par la synchronisation (ticket 19) : un ami ne la modifie ni ne la reprend, il la masque |
 | `ownerAccount` | texte, nul | compte de l'ami qui l'a enregistrée ; nul pour mes sessions |
 
 Une session est une coquille : son contenu est entièrement porté par son journal.
