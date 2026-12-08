@@ -28,8 +28,12 @@ class FakeSyncLocal implements SyncLocal {
   @override
   Future<void> forgetDeletions(LocalChanges changes) async {}
 
+  /// Told the friends of each pull; they do not reach any catalog here.
+  final friendsPulled = <List<CloudFriend>>[];
+
   @override
-  Future<void> applyFriends(List<CloudFriend> friends) async {}
+  Future<void> applyFriends(List<CloudFriend> friends) async =>
+      friendsPulled.add(friends);
 
   @override
   Future<void> applyPlayers(
@@ -75,7 +79,9 @@ class AccountRig {
     InMemoryPlayerStorage? playerStorage,
     InMemoryCloudStore? cloud,
     Duration? syncTimeout,
+    FakeSyncLocal? local,
   }) : cloud = cloud ?? InMemoryCloudStore(),
+       local = local ?? FakeSyncLocal(),
        gateway = InMemoryAccountGateway(
          confirmsEmail: confirmsEmail,
          offersGoogle: offersGoogle,
@@ -83,7 +89,7 @@ class AccountRig {
        players = InMemoryPlayerCatalog(playerStorage) {
     controller = AccountController(
       gateway,
-      SyncEngine(local, this.cloud),
+      SyncEngine(this.local, this.cloud),
       players: players,
       friends: InMemoryFriendsGateway(this.cloud),
       now: () => DateTime(2026, 12, 7, 18, 5),
@@ -93,7 +99,7 @@ class AccountRig {
 
   final InMemoryAccountGateway gateway;
   final InMemoryPlayerCatalog players;
-  final local = FakeSyncLocal();
+  final FakeSyncLocal local;
   final InMemoryCloudStore cloud;
   late final AccountController controller;
 }

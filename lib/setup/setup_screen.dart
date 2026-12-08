@@ -3,6 +3,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../account/account_controller.dart';
+import '../friends/friends_gateway.dart';
+import '../friends/friends_screen.dart' show showAddFriendDialog;
 import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../theme/darts_space.dart';
@@ -26,10 +29,14 @@ class SetupScreen extends StatefulWidget {
   const SetupScreen({
     super.key,
     required this.controller,
+    this.account,
     this.initialStep = SetupStep.players,
   });
 
   final SetupController controller;
+
+  /// The signed-in account: lets the pick add a friend, when it can.
+  final AccountController? account;
 
   /// The step the screen opens on: the game for a next game of the same
   /// players.
@@ -143,7 +150,11 @@ class _SetupScreenState extends State<SetupScreen> {
       onChanged: setup.canPick(player) ? (_) => setup.toggle(player) : null,
       title: Row(
         children: [
-          PlayerAvatar(player: player, size: 24),
+          _withAccountBadge(
+            l10n,
+            player,
+            PlayerAvatar(player: player, size: 24),
+          ),
           const SizedBox(width: DartsSpace.sm),
           Flexible(
             child: Text(
@@ -176,6 +187,68 @@ class _SetupScreenState extends State<SetupScreen> {
         ],
       ),
     );
+  }
+
+  /// [avatar] with a small badge when [player] has an account: a friend,
+  /// or the signed-in person's own player.
+  Widget _withAccountBadge(
+    AppLocalizations l10n,
+    Player player,
+    Widget avatar,
+  ) {
+    if (!player.isFriend && !setup.isOwn(player)) return avatar;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        avatar,
+        PositionedDirectional(
+          end: -DartsSpace.xs,
+          bottom: -DartsSpace.xs,
+          child: Semantics(
+            label: l10n.setupHasAccount,
+            child: Icon(
+              Icons.verified_user,
+              key: Key('account-badge-${player.id}'),
+              size: DartsSpace.md,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Whether a friend can be added from here: signed in, with friends
+  /// support, and the account reachable.
+  bool get _canAddFriend {
+    final account = widget.account;
+    return account != null &&
+        account.user != null &&
+        account.friends != null &&
+        account.status != SyncStatus.failed;
+  }
+
+  /// The same dialog as the Amis screen; once the request is made, a sync
+  /// brings in the friends and the list is read again.
+  Future<void> _addFriend() async {
+    final account = widget.account!;
+    final outcome = await showAddFriendDialog(
+      context,
+      send: account.friends!.request,
+    );
+    if (outcome == null || !mounted) return;
+    _say(
+      outcome == FriendRequestOutcome.friends
+          ? context.l10n.friendsNowFriends
+          : context.l10n.friendsRequestSent,
+    );
+    try {
+      await account.sync();
+    } catch (error) {
+      debugPrint('Setup: sync after a friend request failed: $error');
+      if (mounted) _say(context.l10n.friendsSyncFailed);
+    }
+    if (mounted) await setup.load();
   }
 
   /// A heading over a group of players.
@@ -289,7 +362,7 @@ class _SetupScreenState extends State<SetupScreen> {
           ],
         ),
         body: ListenableBuilder(
-          listenable: setup,
+          listenable: Listenable.merge([setup, ?widget.account]),
           builder: (context, _) => switch (_step) {
             SetupStep.players => _playersStep(context),
             SetupStep.game => _gameStep(context),
@@ -392,6 +465,13 @@ class _SetupScreenState extends State<SetupScreen> {
                 label: Text(bot.name),
                 deleteButtonTooltipMessage: l10n.setupRemoveBot(bot.name),
                 onDeleted: () => setup.toggle(bot),
+              ),
+            if (_canAddFriend)
+              ActionChip(
+                key: const Key('setup-add-friend'),
+                avatar: const Icon(Icons.person_add_alt_1),
+                label: Text(l10n.friendsAdd),
+                onPressed: _addFriend,
               ),
             ActionChip(
               key: const Key('add-bot'),

@@ -614,6 +614,12 @@ abstract class AppLocalizations {
   /// **'Ces règles ne peuvent pas être jouées'**
   String get setupProblemRefused;
 
+  /// Setup: label of the badge on a player who has an account (a friend, or the signed-in person).
+  ///
+  /// In fr, this message translates to:
+  /// **'A un compte'**
+  String get setupHasAccount;
+
   /// Setup: a player name is empty.
   ///
   /// In fr, this message translates to:

@@ -107,8 +107,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     final setup = await Navigator.of(context).push<GameSetup>(
       MaterialPageRoute(
-        builder: (_) =>
-            SetupScreen(controller: setupController, initialStep: step),
+        builder: (_) => SetupScreen(
+          controller: setupController,
+          initialStep: step,
+          account: widget.account,
+        ),
       ),
     );
     setupController.dispose();

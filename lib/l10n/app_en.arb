@@ -86,6 +86,7 @@
   "setupProblemTooManyPlayers": "{game}: at most {count} players",
   "setupProblemTooManyTeams": "{game}: at most {count} teams",
   "setupProblemRefused": "These rules cannot be played",
+  "setupHasAccount": "Has an account",
   "setupNameEmpty": "The name is empty",
   "setupRemoveTitle": "Delete {name}?",
   "setupRemoveBody": "If they have played, they are archived: their games stay readable.",

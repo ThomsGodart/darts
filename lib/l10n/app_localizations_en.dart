@@ -358,6 +358,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupProblemRefused => 'These rules cannot be played';
 
   @override
+  String get setupHasAccount => 'Has an account';
+
+  @override
   String get setupNameEmpty => 'The name is empty';
 
   @override

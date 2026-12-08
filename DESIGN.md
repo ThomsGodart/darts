@@ -81,12 +81,14 @@ States: first launch (no session: only the button and one line "Vos parties appa
 │ (D) Dan                  [ ] │
 │ ▸ Autres joueurs (24)        │  ExpansionTile; search field inside from 8
 │ [+ Ajouter un joueur]        │
-│ [+ Adversaire virtuel]       │
+│ [+ Ajouter un ami] [+ Adversaire virtuel]  │  "Ajouter un ami" only signed in and online
 │ Équipes : Aucune ▾           │
 │                              │
 │ [        Suivant (2)       ] │  disabled with reason under it when < sides
 └──────────────────────────────┘
 ```
+Account badge: a friend and the own player carry a small `verified_user` badge on their avatar (semantic label "A un compte" / "Has an account"); local players have none. Two players may share a name (v1.6.1): the avatar and the badge tell them apart. "Ajouter un ami" opens the same dialog as the Amis screen (`showAddFriendDialog`); once the request is made, the account syncs and the list is read again, so a friend who had asked first shows at once.
+
 States: no other player yet ("Ajoutez un joueur pour commencer"); catalog load error with Réessayer.
 
 ### Nouvelle session: 2. Jeu
@@ -162,7 +164,7 @@ States: no friend ("Partagez votre code pour jouer avec vos amis"); offline or s
 
 ### Réglages
 
-Grouped list: Général (Langue, Thème, Écran toujours allumé, Verrouiller en portrait); Partie (Saisie X01, Saisie Cricket, Règles X01 par défaut, Suggestions de sortie, Vibration, Confirmer avant de finir, Côté des boutons); Jeux affichés ▸; Joueurs ▸; À propos.
+Grouped list: Général (Langue, Thème, Écran toujours allumé, Verrouiller en portrait); Partie (Saisie X01, Saisie Cricket, Règles X01 par défaut, Suggestions de sortie, Vibration, Confirmer avant de finir, Saisie sur la cible (off par défaut : propose « Cible » dans le choix de saisie en partie), Côté des boutons); Jeux affichés ▸; Joueurs ▸; À propos.
 
 Côté des boutons (gaucher) : seul l'écran de jeu partagé en deux (paysage, ou tablette large) change. « Gauche » met le pavé de saisie à gauche et le score à droite, « Droite » (défaut) l'inverse ; en portrait le pavé reste sous le score et rien ne bascule. Les rangées de touches ne sont pas inversées (les chiffres gardent leur ordre) ; le pavé reste d'un seul bloc, déplacé d'un côté à l'autre. Le réglage s'applique à la partie suivante ouverte, sans redémarrer.
 

@@ -187,10 +187,10 @@ class _FriendsScreenState extends State<FriendsScreen> {
   );
 
   Future<void> _add([String? code]) async {
-    final outcome = await showDialog<FriendRequestOutcome>(
-      context: context,
-      builder: (_) =>
-          _AddFriendDialog(send: _gateway.request, initialCode: code),
+    final outcome = await showAddFriendDialog(
+      context,
+      send: _gateway.request,
+      initialCode: code,
     );
     if (outcome == null || !mounted) return;
     _say(
@@ -482,6 +482,19 @@ class _FriendsScreenState extends State<FriendsScreen> {
 
 /// Asks for a code and sends the request, the answer told under the field;
 /// pops the outcome once the owner was asked or the friendship made.
+/// Asks for a friend code and sends the request through [send], the answer
+/// told under the field; the outcome once the owner was asked or the
+/// friendship made, null when dismissed. Shared by the Amis screen and the
+/// player pick of a new session.
+Future<FriendRequestOutcome?> showAddFriendDialog(
+  BuildContext context, {
+  required Future<FriendRequestOutcome> Function(String code) send,
+  String? initialCode,
+}) => showDialog<FriendRequestOutcome>(
+  context: context,
+  builder: (_) => _AddFriendDialog(send: send, initialCode: initialCode),
+);
+
 class _AddFriendDialog extends StatefulWidget {
   const _AddFriendDialog({required this.send, this.initialCode});
 

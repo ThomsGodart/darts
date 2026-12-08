@@ -172,6 +172,8 @@
   "@setupProblemTooManyTeams": { "description": "Setup: the game takes fewer teams.", "placeholders": { "game": { "type": "String" }, "count": { "type": "int" } } },
   "setupProblemRefused": "Ces règles ne peuvent pas être jouées",
   "@setupProblemRefused": { "description": "Setup: the session refused the setup." },
+  "setupHasAccount": "A un compte",
+  "@setupHasAccount": { "description": "Setup: label of the badge on a player who has an account (a friend, or the signed-in person)." },
   "setupNameEmpty": "Le nom est vide",
   "@setupNameEmpty": { "description": "Setup: a player name is empty." },
   "setupRemoveTitle": "Supprimer {name} ?",
