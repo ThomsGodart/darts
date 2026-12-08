@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Settings has a "Thème" choice (Sombre, Clair, Système), applied at once; Sombre stays the default. The light theme has its own scoreboard colours, held to the same contrast tests as the dark one.
+
+- Local database v7 and avatars on players: players keep an avatar (icon and colour ids, none meaning the default) that syncs between an account's devices; the columns for friends and their sessions are added, unused yet. Until the server has the friends migration, pushing a chosen avatar reports "server not ready".
+
 - Back from Google on the web, the app waits for the sign-in to finish on a slow connection instead of opening without the account.
 - A sync no longer misses a change saved on the server just after a later one.
 - Deleting the account can no longer leave this device's games counted as an account's, should the app stop halfway.

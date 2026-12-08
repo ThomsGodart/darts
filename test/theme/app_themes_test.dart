@@ -32,33 +32,54 @@ void main() {
     expect(a.lerp(b, 0.5).remainingFontSize, a.remainingFontSize * 1.5);
   });
 
-  test('semantic text-on-color pairs meet WCAG AA 4.5:1', () {
-    final tokens = themeById(defaultThemeId).extension<DartsTokens>()!;
-    expect(
-      contrastRatio(tokens.onCheckout, tokens.checkout),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      contrastRatio(tokens.onBust, tokens.bust),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      contrastRatio(tokens.onActivePlayer, tokens.activePlayer),
-      greaterThanOrEqualTo(4.5),
-    );
+  test('the dark theme is dark, the light theme is light', () {
+    expect(themeById(defaultThemeId).brightness, Brightness.dark);
+    expect(lightAppTheme.brightness, Brightness.light);
+    expect(lightAppTheme.extension<DartsTokens>(), isNotNull);
   });
 
-  test('live cricket marks stay readable on the board surface', () {
-    final theme = themeById(defaultThemeId);
-    final tokens = theme.extension<DartsTokens>()!;
-    final surface = theme.colorScheme.surface;
-    final activeColumn = Color.alphaBlend(tokens.cricketActiveColumn, surface);
-    for (final background in [surface, activeColumn]) {
-      for (final mark in [tokens.cricketMark, tokens.cricketClosed]) {
-        expect(contrastRatio(mark, background), greaterThanOrEqualTo(4.5));
-      }
-    }
-  });
+  for (final (name, theme) in [
+    ('dark', themeById(defaultThemeId)),
+    ('light', lightAppTheme),
+  ]) {
+    group('$name theme contrast', () {
+      final tokens = theme.extension<DartsTokens>()!;
+      final scheme = theme.colorScheme;
+
+      test('semantic text-on-color pairs meet WCAG AA 4.5:1', () {
+        for (final (text, fill) in [
+          (tokens.onCheckout, tokens.checkout),
+          (tokens.onBust, tokens.bust),
+          (tokens.onActivePlayer, tokens.activePlayer),
+          (scheme.onSurface, scheme.surface),
+          (scheme.onPrimary, scheme.primary),
+          (scheme.onError, scheme.error),
+        ]) {
+          expect(contrastRatio(text, fill), greaterThanOrEqualTo(4.5));
+        }
+      });
+
+      test('live cricket marks stay readable on the board surface', () {
+        final surface = scheme.surface;
+        final activeColumn = Color.alphaBlend(
+          tokens.cricketActiveColumn,
+          surface,
+        );
+        for (final background in [surface, activeColumn]) {
+          for (final mark in [tokens.cricketMark, tokens.cricketClosed]) {
+            expect(contrastRatio(mark, background), greaterThanOrEqualTo(4.5));
+          }
+        }
+      });
+
+      test('a dead cricket row stays readable struck through', () {
+        expect(
+          contrastRatio(tokens.cricketDead, tokens.cricketDeadRow),
+          greaterThanOrEqualTo(4.5),
+        );
+      });
+    });
+  }
 
   test('spacing scale exposes a 48 dp tap target', () {
     expect(DartsSpace.tap, 48);

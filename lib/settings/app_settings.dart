@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 
 /// The language the person chose: the phone's, or one of the two. The names
 /// are stored: never rename one.
@@ -47,6 +48,7 @@ class AppSettings extends ChangeNotifier {
   static const _statsHiddenPlayersKey = 'statsHiddenPlayers';
   static const _playsOfflineKey = 'playsOffline';
   static const _localeKey = 'locale';
+  static const _themeModeKey = 'themeMode';
 
   final SettingsStore _store;
   bool _portraitLock = false;
@@ -71,6 +73,11 @@ class AppSettings extends ChangeNotifier {
   /// The language of the UI; the phone's by default.
   LocaleChoice get locale => _locale;
 
+  ThemeMode _themeMode = ThemeMode.dark;
+
+  /// The look of the UI: dark by default, light, or the phone's.
+  ThemeMode get themeMode => _themeMode;
+
   Set<String> _statsHiddenPlayers = const {};
 
   /// Ids of the players left out of the stats screen. Kept as who is
@@ -87,6 +94,11 @@ class AppSettings extends ChangeNotifier {
       _locale = LocaleChoice.values.firstWhere(
         (choice) => choice.name == stored,
         orElse: () => LocaleChoice.system,
+      );
+      final storedTheme = await _store.readString(_themeModeKey);
+      _themeMode = ThemeMode.values.firstWhere(
+        (mode) => mode.name == storedTheme,
+        orElse: () => ThemeMode.dark,
       );
       final hidden = await _store.readString(_statsHiddenPlayersKey);
       if (hidden != null) {
@@ -128,6 +140,17 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
     try {
       await _store.writeString(_localeKey, value.name);
+    } catch (_) {
+      // Nothing to undo: the choice still applies until the app closes.
+    }
+  }
+
+  /// Changes the look at once, then stores it.
+  Future<void> setThemeMode(ThemeMode value) async {
+    _themeMode = value;
+    notifyListeners();
+    try {
+      await _store.writeString(_themeModeKey, value.name);
     } catch (_) {
       // Nothing to undo: the choice still applies until the app closes.
     }

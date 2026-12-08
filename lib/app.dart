@@ -131,7 +131,9 @@ class _DartsAppState extends State<DartsApp> {
       supportedLocales: AppLocalizations.supportedLocales,
       localeResolutionCallback: (device, _) => resolveLocale(device),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      theme: themeById(widget.themeId),
+      theme: lightAppTheme,
+      darkTheme: themeById(widget.themeId),
+      themeMode: _settings.themeMode,
       home: ListenableBuilder(
         listenable: Listenable.merge([_settings, ?widget.account]),
         builder: (context, _) {

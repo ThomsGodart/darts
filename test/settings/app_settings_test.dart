@@ -2,6 +2,7 @@ import 'package:darts_points_counter/settings/app_settings.dart';
 import 'package:darts_points_counter/storage/app_database.dart';
 import 'package:darts_points_counter/storage/drift_settings_store.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_test/flutter_test.dart';
 
 class _BrokenStore implements SettingsStore {
@@ -61,5 +62,45 @@ void main() {
     expect(await store.readBool('portraitLock'), isTrue);
     await store.writeBool('portraitLock', value: false);
     expect(await store.readBool('portraitLock'), isFalse);
+  });
+
+  group('themeMode', () {
+    test('is dark until asked otherwise', () async {
+      final settings = AppSettings(InMemorySettingsStore());
+      await settings.load();
+      expect(settings.themeMode, ThemeMode.dark);
+    });
+
+    test('applies at once and is kept', () async {
+      final store = InMemorySettingsStore();
+      final settings = AppSettings(store);
+      var notified = 0;
+      settings.addListener(() => notified++);
+
+      await settings.setThemeMode(ThemeMode.light);
+      expect(settings.themeMode, ThemeMode.light);
+      expect(notified, 1);
+      expect(await store.readString('themeMode'), 'light');
+
+      final relaunched = AppSettings(store);
+      await relaunched.load();
+      expect(relaunched.themeMode, ThemeMode.light);
+      await relaunched.setThemeMode(ThemeMode.system);
+      expect(await store.readString('themeMode'), 'system');
+    });
+
+    test('an unknown stored value means dark', () async {
+      final store = InMemorySettingsStore();
+      await store.writeString('themeMode', 'sepia');
+      final settings = AppSettings(store);
+      await settings.load();
+      expect(settings.themeMode, ThemeMode.dark);
+    });
+
+    test('a store that cannot be written keeps the choice for now', () async {
+      final settings = AppSettings(_BrokenStore());
+      await settings.setThemeMode(ThemeMode.light);
+      expect(settings.themeMode, ThemeMode.light);
+    });
   });
 }

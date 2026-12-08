@@ -111,4 +111,66 @@ void main() {
       );
     });
   });
+
+  group('Thème', () {
+    Brightness brightness(WidgetTester tester) =>
+        Theme.of(tester.element(find.byType(Scaffold).first)).brightness;
+
+    Future<void> openSettings(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('settings-button')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('dark by default', (tester) async {
+      await pumpApp(tester, await AppStorage.withTwoPlayers());
+      expect(brightness(tester), Brightness.dark);
+    });
+
+    testWidgets('Clair switches the app to light at once, and is kept', (
+      tester,
+    ) async {
+      final store = InMemorySettingsStore();
+      final storage = await AppStorage.withTwoPlayers();
+      await pumpApp(tester, storage, settingsStore: store);
+      await openSettings(tester);
+      expect(find.text('Thème'), findsOneWidget);
+      expect(find.text('Sombre'), findsOneWidget);
+      expect(find.text('Système'), findsNWidgets(2));
+
+      await tester.tap(find.byKey(const Key('theme-light')));
+      await tester.pumpAndSettle();
+      expect(brightness(tester), Brightness.light);
+      expect(await store.readString('themeMode'), 'light');
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpApp(tester, storage, settingsStore: store);
+      expect(brightness(tester), Brightness.light);
+    });
+
+    testWidgets('Système follows the phone', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await pumpApp(tester, await AppStorage.withTwoPlayers());
+      await openSettings(tester);
+      await tester.tap(find.byKey(const Key('theme-system')));
+      await tester.pumpAndSettle();
+      expect(brightness(tester), Brightness.dark);
+
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      await tester.pumpAndSettle();
+      expect(brightness(tester), Brightness.light);
+
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      await tester.pumpAndSettle();
+      expect(brightness(tester), Brightness.dark);
+    });
+
+    testWidgets('English labels', (tester) async {
+      await pumpApp(tester, await AppStorage.withTwoPlayers(), locale: 'en');
+      await openSettings(tester);
+      expect(find.text('Theme'), findsOneWidget);
+      expect(find.text('Dark'), findsOneWidget);
+      expect(find.text('Light'), findsOneWidget);
+    });
+  });
 }

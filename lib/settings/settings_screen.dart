@@ -109,6 +109,32 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: DartsSpace.xl),
+          Text(context.l10n.settingsThemeTitle, style: textTheme.titleLarge),
+          ListenableBuilder(
+            listenable: settings,
+            builder: (context, _) => RadioGroup<ThemeMode>(
+              groupValue: settings.themeMode,
+              onChanged: (mode) {
+                if (mode != null) settings.setThemeMode(mode);
+              },
+              child: Column(
+                children: [
+                  for (final (mode, label) in [
+                    (ThemeMode.dark, context.l10n.settingsThemeDark),
+                    (ThemeMode.light, context.l10n.settingsThemeLight),
+                    (ThemeMode.system, context.l10n.settingsThemeSystem),
+                  ])
+                    RadioListTile<ThemeMode>(
+                      key: Key('theme-${mode.name}'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(label),
+                      value: mode,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: DartsSpace.xl),
           Text(context.l10n.settingsVersionTitle, style: textTheme.titleLarge),
           const SizedBox(height: DartsSpace.xs),
           Text(

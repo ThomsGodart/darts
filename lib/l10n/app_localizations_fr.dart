@@ -25,6 +25,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsLanguageEnglish => 'English';
 
   @override
+  String get settingsThemeTitle => 'Thème';
+
+  @override
+  String get settingsThemeDark => 'Sombre';
+
+  @override
+  String get settingsThemeLight => 'Clair';
+
+  @override
+  String get settingsThemeSystem => 'Système';
+
+  @override
   String get commonCancel => 'Annuler';
 
   @override
