@@ -17,7 +17,7 @@ Régler l'app une fois pour toutes (Q7).
 | Jeux affichés | cases à cocher, au moins un | tous |
 | Règles X01 par défaut | 301 / 501 / 701 ; sortie simple / double | 501, double |
 | Suggestions de sortie | oui / non | oui |
-| Vibration à chaque lancer | oui / non | oui (paquet `vibration` ou `HapticFeedback` intégré, sans dépendance) |
+| Vibration à chaque lancer | oui / non | oui |
 | Écran toujours allumé | oui / non | oui |
 | Confirmer avant de finir une partie | oui / non | oui |
 | Côté des boutons | Droite, Gauche | Droite |
