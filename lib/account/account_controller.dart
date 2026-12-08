@@ -213,8 +213,11 @@ class AccountController extends ChangeNotifier {
     _leaving = true;
     try {
       await _running?.catchError((Object _) {});
-      await _gateway.deleteAccount();
+      // First, so that a crash in between never leaves the sessions
+      // counted as an account's: the next account would receive them. If
+      // the deletion then fails, the next sync takes them back.
       await _sync.markAllUnsynced();
+      await _gateway.deleteAccount();
       status = SyncStatus.idle;
       lastSynced = null;
     } finally {

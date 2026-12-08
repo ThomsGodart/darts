@@ -30,6 +30,16 @@ const supabasePublishableKey = String.fromEnvironment(
 ///
 /// Making it does not touch the network: the app is local-first, and
 /// only connects once a session is shared or joined.
+/// How long startup waits for accounts before going on without them.
+/// Back from Google on the web, startup also trades the code in the
+/// address for a session over the network, which a slow connection takes
+/// longer than 3 seconds to do: without the wait, the app would open
+/// signed out of the account it was just signed in to.
+Duration accountsStartTimeout({required bool web, required Uri page}) =>
+    web && page.queryParameters.containsKey('code')
+    ? const Duration(seconds: 30)
+    : const Duration(seconds: 3);
+
 ShareTransport? shareTransport({
   String url = supabaseUrl,
   String publishableKey = supabasePublishableKey,
@@ -50,7 +60,7 @@ Future<AccountController?> accountController(
     final supabase = await Supabase.initialize(
       url: supabaseUrl,
       publishableKey: supabasePublishableKey,
-    ).timeout(const Duration(seconds: 3));
+    ).timeout(accountsStartTimeout(web: kIsWeb, page: Uri.base));
     final client = supabase.client;
     return AccountController(
       SupabaseAccountGateway(client),

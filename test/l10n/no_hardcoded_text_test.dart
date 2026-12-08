@@ -58,7 +58,9 @@ String stripComments(String source) {
     } else if (c == '/' && next == '*') {
       i += 2;
       while (i < source.length &&
-          !(source[i] == '*' && i + 1 < source.length && source[i + 1] == '/')) {
+          !(source[i] == '*' &&
+              i + 1 < source.length &&
+              source[i + 1] == '/')) {
         if (source[i] == '\n') out.write('\n');
         i++;
       }

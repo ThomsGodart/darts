@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Back from Google on the web, the app waits for the sign-in to finish on a slow connection instead of opening without the account.
+- A sync no longer misses a change saved on the server just after a later one.
+- Deleting the account can no longer leave this device's games counted as an account's, should the app stop halfway.
+
 - The app is available in French and English. A guard test (`test/l10n/no_hardcoded_text_test.dart`) fails on any user-visible text left in `lib/` outside the ARB files; the privacy policy shown in Settings follows the language (`assets/privacy_en.txt`).
 - Rules, history, stats and sharing are translated: the full rules of every game with their examples, the session list and detail, the stats tables and the share, join and keep dialogs, in French and English (ADR 0011). Dates and averages follow the language (comma in French, dot in English).
 

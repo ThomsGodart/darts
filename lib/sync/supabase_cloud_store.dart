@@ -73,8 +73,9 @@ class SupabaseCloudStore implements CloudStore {
 
   @override
   Future<CloudChanges> changesSince(String? cursor) async {
-    final players = await _rowsSince('players', cursor);
-    final sessions = await _rowsSince('sessions', cursor);
+    final from = pullFrom(cursor);
+    final players = await _rowsSince('players', from);
+    final sessions = await _rowsSince('sessions', from);
     final latest = [
       for (final row in [...players, ...sessions]) row['updated_at']! as String,
     ]..sort((a, b) => DateTime.parse(a).compareTo(DateTime.parse(b)));
@@ -106,6 +107,17 @@ class SupabaseCloudStore implements CloudStore {
       cursor: latest.lastOrNull ?? cursor,
     );
   }
+
+  /// Where a pull starts: a minute before [cursor]. The server stamps a
+  /// row when it writes it, and a write saved after rows already pulled
+  /// can carry an earlier stamp than theirs; pulling a minute back takes
+  /// it. Rows already held come back unchanged and are skipped.
+  static String? pullFrom(String? cursor) => cursor == null
+      ? null
+      : DateTime.parse(cursor)
+            .toUtc()
+            .subtract(const Duration(minutes: 1))
+            .toIso8601String();
 
   /// Every row of [table] changed from [cursor] on, oldest first.
   Future<List<Map<String, dynamic>>> _rowsSince(

@@ -1,3 +1,4 @@
+import 'package:darts_points_counter/account/account.dart';
 import 'package:darts_points_counter/account/account_controller.dart';
 import 'package:darts_points_counter/session/session.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,6 +63,19 @@ void main() {
     expect(rig.local.unsynced, isTrue);
     expect(rig.local.cleared, isFalse);
     expect(rig.controller.user, isNull);
+  });
+
+  test('the device stops counting its sessions as the account\'s before '
+      'the account is deleted', () async {
+    final rig = AccountRig();
+    rig.gateway.register('ana@example.com', 'secret-123');
+    await rig.controller.signIn('ana@example.com', 'secret-123');
+    await pumpEventQueue();
+
+    rig.gateway.failNext(AccountProblem.network);
+    await expectLater(rig.controller.deleteAccount(), throwsA(anything));
+    expect(rig.local.unsynced, isTrue);
+    expect(rig.gateway.exists('ana@example.com'), isTrue);
   });
 
   test('signed out, there is nothing to sync', () async {
