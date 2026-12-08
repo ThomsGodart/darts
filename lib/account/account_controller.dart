@@ -66,6 +66,10 @@ class AccountController extends ChangeNotifier {
 
   Player? _ownPlayer;
 
+  /// The own player this account has had bound on the server, in this run:
+  /// the claim is made once.
+  String? _claimedPlayerId;
+
   /// The player who is the person signed in: listed first and picked by
   /// default. Null when signed out, and until this device has it.
   Player? get ownPlayer => _ownPlayer;
@@ -81,7 +85,10 @@ class AccountController extends ChangeNotifier {
   void _userChanged(AccountUser? user) {
     final signedIn = _user == null && user != null;
     _user = user;
-    if (user == null) _ownPlayer = null;
+    if (user == null) {
+      _ownPlayer = null;
+      _claimedPlayerId = null;
+    }
     notifyListeners();
     // The first sync of a device uploads what it played without account.
     if (signedIn && !_leaving) _syncInBackground();
@@ -105,7 +112,9 @@ class AccountController extends ChangeNotifier {
     notifyListeners();
     var reached = false;
     try {
-      await _sync.run(accountId).timeout(syncTimeout);
+      await _sync
+          .run(accountId, ownPlayerId: _user?.playerId)
+          .timeout(syncTimeout);
       reached = true;
       status = SyncStatus.idle;
       serverNotReady = false;
@@ -123,9 +132,10 @@ class AccountController extends ChangeNotifier {
   }
 
   /// Finds the account's own player on this device, or makes it: a
-  /// player already named as the account becomes it. While the account
-  /// is out of reach, a player it names that this device lacks is waited
-  /// for rather than made twice.
+  /// player already named as the account becomes it, a friend never. While
+  /// the account is out of reach, a player it names that this device lacks
+  /// is waited for rather than made twice. Once the own player is known
+  /// and its row can have reached the server, binds it there.
   Future<void> _ensureOwnPlayer({required bool reached}) async {
     final players = _players;
     final user = _user;
@@ -136,13 +146,17 @@ class AccountController extends ChangeNotifier {
         final found = active.where((p) => p.id == id).firstOrNull;
         if (found != null || !reached) {
           _ownPlayer = found;
+          if (found != null && reached) await _claimOwnPlayer(user, found);
           return;
         }
       }
       final name = user.suggestedName ?? ownNameFallback;
       final own =
           active
-              .where((p) => p.name.toLowerCase() == name.toLowerCase())
+              .where(
+                (p) =>
+                    !p.isFriend && p.name.toLowerCase() == name.toLowerCase(),
+              )
               .firstOrNull ??
           await players.add(await _freeName(players, name));
       _ownPlayer = own;
@@ -150,6 +164,20 @@ class AccountController extends ChangeNotifier {
     } catch (error) {
       // Tried again at the next sync.
       debugPrint('Own player not set: $error');
+    }
+  }
+
+  /// Binds [own] as the account's own player on the server (docs/adr/
+  /// 0012), once. Its row went up with this sync's push, unless the player
+  /// is new; a refusal, or a server without the function, is tried again
+  /// at the next sync.
+  Future<void> _claimOwnPlayer(AccountUser user, Player own) async {
+    if (_claimedPlayerId == own.id) return;
+    try {
+      await _sync.claimOwnPlayer(own.id);
+      _claimedPlayerId = own.id;
+    } catch (error) {
+      debugPrint('Own player not claimed: $error');
     }
   }
 

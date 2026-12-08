@@ -2,11 +2,15 @@ import 'package:darts_points_counter/account/account.dart';
 import 'package:darts_points_counter/account/account_controller.dart';
 import 'package:darts_points_counter/session/session.dart';
 import 'package:darts_points_counter/sync/cloud.dart';
+import 'package:darts_points_counter/sync/in_memory_server.dart';
 import 'package:darts_points_counter/sync/sync_engine.dart';
 
 /// A device side of the sync that only counts what it is asked.
 class FakeSyncLocal implements SyncLocal {
   int pulls = 0;
+
+  /// The own player id each pull was told, in order.
+  final ownPlayerIds = <String?>[];
   bool cleared = false;
   bool unsynced = false;
 
@@ -21,7 +25,13 @@ class FakeSyncLocal implements SyncLocal {
   Future<void> forgetDeletions(LocalChanges changes) async {}
 
   @override
-  Future<void> applyPlayers(List<CloudPlayer> players) async => pulls++;
+  Future<void> applyPlayers(
+    List<CloudPlayer> players, {
+    String? ownPlayerId,
+  }) async {
+    pulls++;
+    ownPlayerIds.add(ownPlayerId);
+  }
 
   @override
   Future<void> applySessions(List<CloudSession> sessions) async {}

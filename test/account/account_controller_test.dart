@@ -1,6 +1,7 @@
 import 'package:darts_points_counter/account/account.dart';
 import 'package:darts_points_counter/account/account_controller.dart';
 import 'package:darts_points_counter/session/session.dart';
+import 'package:darts_points_counter/sync/cloud.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -160,6 +161,82 @@ void main() {
       await pumpEventQueue();
       expect(rig.controller.ownPlayer, isNotNull);
       expect(rig.controller.user!.playerId, rig.controller.ownPlayer!.id);
+    });
+  });
+
+  group('own player on the server', () {
+    Future<AccountRig> signedIn() async {
+      final rig = AccountRig();
+      rig.gateway.register('ana@example.com', 'secret-123');
+      await rig.controller.signIn('ana@example.com', 'secret-123');
+      await pumpEventQueue();
+      return rig;
+    }
+
+    /// What the device's push does: the own player's row reaches the
+    /// account.
+    Future<void> push(AccountRig rig) => rig.cloud.pushPlayers([
+      CloudPlayer(
+        id: rig.controller.ownPlayer!.id,
+        name: rig.controller.ownPlayer!.name,
+      ),
+    ]);
+
+    test('a player made by this sync is not claimed before its row '
+        'reached the server', () async {
+      final rig = await signedIn();
+      expect(rig.cloud.claimCalls, 0);
+      expect(rig.cloud.boundPlayerId, isNull);
+    });
+
+    test(
+      'the sync that follows claims it, and no later one claims again',
+      () async {
+        final rig = await signedIn();
+        await push(rig);
+        await rig.controller.sync();
+        expect(rig.cloud.claimCalls, 1);
+        expect(rig.cloud.boundPlayerId, rig.controller.ownPlayer!.id);
+
+        await rig.controller.sync();
+        await rig.controller.sync();
+        expect(rig.cloud.claimCalls, 1);
+      },
+    );
+
+    test(
+      'a refused claim does not fail the sync, and is tried again',
+      () async {
+        final rig = await signedIn();
+        await rig.controller.sync();
+        expect(rig.controller.status, SyncStatus.idle);
+        expect(rig.cloud.claimCalls, 1);
+        expect(rig.cloud.boundPlayerId, isNull);
+
+        await push(rig);
+        await rig.controller.sync();
+        expect(rig.cloud.claimCalls, 2);
+        expect(rig.cloud.boundPlayerId, rig.controller.ownPlayer!.id);
+      },
+    );
+
+    test('tells each pull which player is its own', () async {
+      final rig = await signedIn();
+      await rig.controller.sync();
+      expect(rig.local.ownPlayerIds.last, rig.controller.ownPlayer!.id);
+    });
+
+    test('a friend called like the account is not adopted as its own '
+        'player', () async {
+      final rig = AccountRig();
+      final friend = await rig.players.add('ana');
+      rig.players.setFriend(friend, friend: true);
+      rig.gateway.register('ana@example.com', 'secret-123');
+      await rig.controller.signIn('ana@example.com', 'secret-123');
+      await pumpEventQueue();
+
+      expect(rig.controller.ownPlayer!.id, isNot(friend.id));
+      expect(await rig.players.active(), hasLength(2));
     });
   });
 

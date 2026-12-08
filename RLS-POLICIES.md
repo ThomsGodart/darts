@@ -1,6 +1,6 @@
 # Politiques RLS : darts
 
-> État au 2026-12-07. Source : `supabase/migrations/20261207000000_accounts.sql`.
+> État au 2026-12-08. Sources : `supabase/migrations/20261207000000_accounts.sql` (comptes) et `supabase/migrations/20261215000000_friends.sql` (amis, v1.6). **La migration des amis est écrite et relue, pas encore appliquée au projet distant** (ticket 17, à la main du propriétaire) : tant qu'elle ne l'est pas, seules les règles de la première partie sont en vigueur sur le serveur.
 
 ## Résumé
 
@@ -35,9 +35,9 @@ La clé publiée dans le client est prévue pour être publique. Elle ne protèg
 2. Sans jeton, `select` sur `players` et `sessions` renvoie une erreur ou zéro ligne.
 3. `delete_my_account()` sans jeton échoue.
 
-## Prévu (v1.6) : amis et sessions partagées
+## Amis et sessions partagées (v1.6) : migration écrite, pas encore appliquée
 
-> **Planned.** Source : `.scratch/v1.6-comptes-amis/draft-supabase-friends.sql`. Décision : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md). Principe : refus par défaut ; les tables d'amis ne sont atteintes que par des fonctions `security definer` relues ligne à ligne.
+> Source : `supabase/migrations/20261215000000_friends.sql`. Décision : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md). Principe : refus par défaut ; les tables d'amis ne sont atteintes que par des fonctions `security definer` relues ligne à ligne. Relue contre ce document le 2026-12-08, et rejouée dans un Postgres en mémoire (PGlite) : `.scratch/v1.6-comptes-amis/friends-sql-check.mjs` applique les deux migrations et joue 103 vérifications (les 11 ci-dessous et les refus : `anon`, tables d'amis, colonnes de `session_shares`, clé `(owner_id, id)`). Ce n'est pas un test du projet distant : le ticket 17 refait les vérifications sur lui.
 
 ### Par table
 
@@ -54,11 +54,11 @@ La clé publiée dans le client est prévue pour être publique. Elle ne protèg
 
 `anon` n'a aucun droit sur aucune de ces tables ni fonctions. Les droits par défaut de Supabase sur les nouvelles tables et fonctions sont retirés explicitement (`revoke ... from anon, authenticated` ; `revoke execute ... from public, anon`).
 
-### Fonctions (toutes `set search_path = ''`, refusent `auth.uid()` nul)
+### Fonctions (toutes `set search_path = ''` ; celles qui écrivent refusent `auth.uid()` nul, `my_friend_requests()` et `my_friends()` ne rendent alors aucune ligne)
 
 | Fonction | Mode | Exécutable par | Ce qu'elle garantit |
 |---|---|---|---|
-| `claim_own_player(p_player)` | definer | `authenticated` | Lie une seule fois ; la ligne `players (auth.uid(), p_player)` doit exister et ne pas être supprimée ; un id déjà lié à un compte est refusé (`unique`) |
+| `claim_own_player(p_player)` | definer | `authenticated` | Lie une seule fois ; la ligne `players (auth.uid(), p_player)` doit exister et ne pas être supprimée ; un id déjà lié à un compte est refusé (`unique`) avec le même message « not your player » que pour une ligne qui n'est pas à l'appelant : on n'apprend pas qu'un id est lié |
 | `my_friend_code()` / `rotate_friend_code()` | definer | `authenticated` | Ne lit et n'écrit que le code de l'appelant ; exige un profil ; code permanent, `rotate` rend l'ancien inutilisable aussitôt |
 | `request_friend(p_code)` | definer | `authenticated` | Ne renvoie qu'un statut (`sent`, `friends`, `already_friends`, `own`, `unknown`, `rate_limited`, `no_own_player`), jamais le propriétaire du code ; code faux ou remplacé : même `unknown` ; 10 codes faux par heure au plus |
 | `my_friend_requests()` | definer | `authenticated` | Seulement les demandes adressées à l'appelant ; nom et avatar du demandeur, ni email ni id de joueur |
@@ -77,6 +77,8 @@ La clé publiée dans le client est prévue pour être publique. Elle ne protèg
 - Un ami qui enverrait une session d'un autre (bogue) voit son `upsert` refusé par la RLS (`update` hors propriétaire) : l'appareil ne pousse jamais une session dont `owner_account` est posé.
 
 ### À vérifier après `supabase db push` (tests de la spec friends)
+
+Le client 1.6 envoie `owner_id` et fait ses `upsert` de joueurs avec `onConflict: 'owner_id,id'` : avant cette migration, le serveur répond `42P10`, montré comme « serveur pas prêt ». Un client sans cela (`onConflict: 'id'`) échoue après elle.
 
 Avec trois comptes A, B, C ; A et B amis ; C ami de personne ; jeton de chacun sur l'API REST :
 

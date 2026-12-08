@@ -30,8 +30,10 @@ abstract interface class SyncLocal {
   Future<void> forgetDeletions(LocalChanges changes);
 
   /// Takes the players changed in the account. A player still changed
-  /// here is kept as it is: it is pushed next.
-  Future<void> applyPlayers(List<CloudPlayer> players);
+  /// here is kept as it is: it is pushed next. [ownPlayerId] is the
+  /// account's own player, when known: its id never changes, so a player
+  /// of the same name merges into it, whatever the order of the ids.
+  Future<void> applyPlayers(List<CloudPlayer> players, {String? ownPlayerId});
 
   /// Takes the sessions changed in the account, but neither a session
   /// still changed here nor the open one.
@@ -63,12 +65,13 @@ class SyncEngine {
   final Future<void> Function()? beforeSync;
 
   /// Throws when the account could not be reached; nothing is lost.
-  Future<void> run(String accountId) async {
+  /// [ownPlayerId] is the account's own player, when this device knows it.
+  Future<void> run(String accountId, {String? ownPlayerId}) async {
     await beforeSync?.call();
     await _push(accountId);
     final cursor = await _local.readCursor(accountId);
     final changes = await _cloud.changesSince(cursor);
-    await _local.applyPlayers(changes.players);
+    await _local.applyPlayers(changes.players, ownPlayerId: ownPlayerId);
     await _local.applySessions(changes.sessions);
     if (changes.cursor case final next?) {
       await _local.writeCursor(accountId, next);
@@ -101,6 +104,11 @@ class SyncEngine {
 
   /// Sessions per request: a journal is a few kilobytes.
   static const _batch = 50;
+
+  /// Binds [playerId] as the account's own player on the server, once its
+  /// row reached it (docs/adr/0012).
+  Future<void> claimOwnPlayer(String playerId) =>
+      _cloud.claimOwnPlayer(playerId);
 
   Future<void> clear() => _local.clear();
 

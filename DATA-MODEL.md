@@ -85,9 +85,9 @@ auth.users 1 ──── n public.sessions   (owner_id)
 - Le domaine s'appelait « soirée » avant la migration 3 : les noms `soirees` et `soiree_events` ont disparu, voir [MIGRATIONS.md](MIGRATIONS.md).
 - Un événement de fin de session s'appelle `session_ended` (anciennement `soiree_ended`).
 
-## Prévu (v1.6) : amis et sessions partagées
+## Amis et sessions partagées (v1.6)
 
-> **Planned**, sauf les colonnes locales des avatars et des amis, déjà dans la base v7 (aucun comportement d'ami encore). Décisions : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md) (amis), [ADR 0013](docs/adr/0013-avatars-are-ids-on-players.md) (avatars). Colonnes : [SCHEMA.md](SCHEMA.md), section « Prévu (v1.6) ».
+> Le **serveur** est écrit (`supabase/migrations/20261215000000_friends.sql`, relu, **pas encore appliqué au projet distant**) et le serveur en mémoire des tests l'imite (`lib/sync/in_memory_server.dart`). Le joueur propre lié au serveur (`claim_own_player`, id jamais changé par une fusion) est dans l'appli. **Planned** : les écrans, la synchro des sessions d'amis, « Lier à un ami » et le retrait d'un ami (tickets 18 à 20). Les colonnes locales des avatars et des amis sont dans la base v7. Décisions : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md) (amis), [ADR 0013](docs/adr/0013-avatars-are-ids-on-players.md) (avatars). Colonnes : [SCHEMA.md](SCHEMA.md), section « Prévu (v1.6) ».
 
 ### Entités nouvelles ou changées
 

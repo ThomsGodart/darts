@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Friends, server side (not applied to the hosted project yet, ticket 17): migration `20261215000000_friends.sql` (friend codes with "change code", requests, friendships, sessions shared with the friends who played them, read-only for them, kept ownerless for them when the owner deletes the account, avatars and `linked_to` on players keyed `(owner_id, id)`). The account's own player is bound on the server once (`claim_own_player`, called by the sync that follows its creation) and a same-name merge never replaces its id; adopting a player by name skips friends. Until the migration is applied, player pushes report "server not ready". Tests get a multi-account in-memory server (`InMemoryServer`).
+
 - Setup, players: yourself first, then "Amis" (account friends), then "Récents" (played in the last 30 days, latest first); everyone else is folded under "Autres joueurs (n)", with a search (case and accents ignored) from 8 players. A player picked among the others stays in sight when the section is folded. Empty sections show no heading. Friends need the device catalog to carry the friend account (ticket 18); until then "Amis" stays empty.
 
 - Settings > Partie > "Jeux affichés": a box per game, all ticked by default, at least one (the last ticked box is disabled). The setup offers only the ticked games and "Aléatoire" draws only among them, among those the picked players can play; a rematch or next game keeps its own game even if hidden. Stored as the hidden set (`hiddenGames`), so a game added later shows up. Pressing Back during a game now always asks before cancelling it; "Confirmer avant de terminer la session" (renamed) only governs ending the session.

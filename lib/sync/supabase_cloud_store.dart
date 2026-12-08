@@ -8,8 +8,9 @@ class SupabaseCloudStore implements CloudStore {
   SupabaseCloudStore(this._client);
 
   /// PostgREST's answers for a table or function it does not know, and
-  /// Postgres's own: the migration is missing.
-  static const _missing = {'PGRST205', 'PGRST202', '42P01', '42883'};
+  /// Postgres's own: the migration is missing. 42P10: no unique key on
+  /// (owner_id, id) for the players' upsert, the friends migration's.
+  static const _missing = {'PGRST205', 'PGRST202', '42P01', '42883', '42P10'};
 
   /// PostgREST's answer for a column it does not know: the friends
   /// migration (avatars) is missing.
@@ -38,6 +39,7 @@ class SupabaseCloudStore implements CloudStore {
       for (final p in players)
         {
           'id': p.id,
+          'owner_id': ?_client.auth.currentUser?.id,
           'name': p.name,
           'archived': p.archived,
           'has_played': p.hasPlayed,
@@ -47,8 +49,9 @@ class SupabaseCloudStore implements CloudStore {
           // as CloudNotReady.
           if (_anyAvatar(players)) 'avatar_icon': p.avatarIcon,
           if (_anyAvatar(players)) 'avatar_color': p.avatarColor,
+          if (players.any((p) => p.linkedTo != null)) 'linked_to': p.linkedTo,
         },
-    ], onConflict: 'id'),
+    ], onConflict: 'owner_id,id'),
   );
 
   static bool _anyAvatar(List<CloudPlayer> players) =>
@@ -83,6 +86,57 @@ class SupabaseCloudStore implements CloudStore {
         .inFilter('id', ids),
   );
 
+  @override
+  Future<void> claimOwnPlayer(String playerId) => _call(
+    () => _client.rpc<void>('claim_own_player', params: {'p_player': playerId}),
+  );
+
+  @override
+  Future<List<CloudFriend>> friends() async {
+    final rows = await _call(() => _client.rpc<List<dynamic>>('my_friends'));
+    return [
+      for (final row in rows.cast<Map<String, dynamic>>())
+        CloudFriend(
+          userId: row['user_id']! as String,
+          playerId: row['player_id']! as String,
+          name: row['name']! as String,
+          avatarIcon: row['avatar_icon'] as String?,
+          avatarColor: row['avatar_color'] as String?,
+          since: DateTime.tryParse(row['since'] as String? ?? ''),
+        ),
+    ];
+  }
+
+  @override
+  Future<List<CloudShare>> sharedSessions() async {
+    final shares = <CloudShare>[];
+    while (true) {
+      final page = await _call(
+        () => _client
+            .from('session_shares')
+            .select('session_id, hidden')
+            .order('session_id')
+            .range(shares.length, shares.length + _page - 1),
+      );
+      shares.addAll([
+        for (final row in page)
+          CloudShare(
+            sessionId: row['session_id']! as String,
+            hidden: row['hidden']! as bool,
+          ),
+      ]);
+      if (page.length < _page) return shares;
+    }
+  }
+
+  @override
+  Future<void> setHidden(String sessionId, bool hidden) => _call(
+    () => _client
+        .from('session_shares')
+        .update({'hidden': hidden})
+        .eq('session_id', sessionId),
+  );
+
   static String _now() => DateTime.now().toUtc().toIso8601String();
 
   @override
@@ -103,6 +157,7 @@ class SupabaseCloudStore implements CloudStore {
             hasPlayed: row['has_played']! as bool,
             avatarIcon: row['avatar_icon'] as String?,
             avatarColor: row['avatar_color'] as String?,
+            linkedTo: row['linked_to'] as String?,
             deleted: row['deleted_at'] != null,
           ),
       ],
@@ -116,6 +171,7 @@ class SupabaseCloudStore implements CloudStore {
                 (e as Map).cast<String, Object?>(),
             ],
             deleted: row['deleted_at'] != null,
+            ownerId: row['owner_id'] as String?,
           ),
       ],
       // From the latest change seen on: a row changed in the same instant

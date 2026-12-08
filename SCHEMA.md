@@ -103,11 +103,11 @@ Source : `lib/share/supabase_share_transport.dart`.
 ## Points d'attention
 
 - Migrations : [MIGRATIONS.md](MIGRATIONS.md). Modèle : [DATA-MODEL.md](DATA-MODEL.md). Accès : [RLS-POLICIES.md](RLS-POLICIES.md).
-- La migration Supabase n'a pas encore été appliquée au projet distant : `supabase db push` (ticket `.scratch/accounts/issues/05-console-setup.md`).
+- La migration des comptes est appliquée au projet distant (confirmé par le propriétaire, 2026-12-08). Celle des amis (`20261215000000_friends.sql`) ne l'est pas : ticket `.scratch/v1.6-comptes-amis/issues/17-human-apply-migration.md`.
 
-## Prévu (v1.6) : avatars, amis, sessions partagées
+## Avatars, amis, sessions partagées (v1.6) : migration écrite, pas encore appliquée
 
-> **Planned, pas encore dans le code.** Décisions : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md), [ADR 0013](docs/adr/0013-avatars-are-ids-on-players.md). SQL complet en brouillon : `.scratch/v1.6-comptes-amis/draft-supabase-friends.sql` (futur `supabase/migrations/20261215000000_friends.sql`).
+> **Écrite et relue (ticket 16), pas encore appliquée au projet distant** (ticket 17) : `supabase/migrations/20261215000000_friends.sql`. Côté appareil, seuls les avatars et la clé `(owner_id, id)` sont utilisés ; les écrans et la synchro des amis suivent (tickets 18 à 20). Décisions : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md), [ADR 0013](docs/adr/0013-avatars-are-ids-on-players.md).
 
 ### Base locale
 

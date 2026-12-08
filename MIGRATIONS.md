@@ -1,6 +1,6 @@
 # Migrations : darts
 
-> État au 2026-12-07.
+> État au 2026-12-08.
 
 ## Base locale (Drift, fichier `darts`)
 
@@ -32,7 +32,8 @@ Migrations horodatées dans `supabase/migrations/`, appliquées par `supabase db
 
 | Fichier | Changement |
 |---|---|
-| `20261207000000_accounts.sql` | Tables `players` et `sessions`, RLS, trigger `touch_row`, fonction `delete_my_account()` |
+| `20261207000000_accounts.sql` | Tables `players` et `sessions`, RLS, trigger `touch_row`, fonction `delete_my_account()`. Appliquée |
+| `20261215000000_friends.sql` | Avatars, amis, sessions partagées (ci-dessous). **Écrite et relue, pas encore appliquée au projet distant** (ticket 17) |
 
 Une migration Supabase ne modifie jamais une migration déjà appliquée : on en ajoute une nouvelle. Le format de `sessions.events` suit celui du journal local : renommer un type d'événement casse les journaux stockés dans les comptes comme sur les appareils.
 
@@ -40,9 +41,9 @@ Une migration Supabase ne modifie jamais une migration déjà appliquée : on en
 
 Le renommage « soirée » → « session » (v3) est le seul changement de nom d'entité. Les anciennes données restent lisibles grâce à `UPDATE session_events SET type = 'session_ended' WHERE type = 'soiree_ended'`.
 
-## Prévu (v1.6)
+## Amis (v1.6)
 
-> **Planned, rien d'appliqué.** Ne pas lancer `supabase db push` sans l'accord du propriétaire.
+> **Écrite, relue, rien d'appliqué au projet distant.** Ne pas lancer `supabase db push` sans l'accord du propriétaire. Commande du ticket 17 : `npx --yes supabase@latest db push --linked`, puis les vérifications de [RLS-POLICIES.md](RLS-POLICIES.md).
 
 ### Drift
 
@@ -50,7 +51,7 @@ La version 7 est faite (voir le tableau plus haut). Variante à considérer (hor
 
 ### Supabase : `20261215000000_friends.sql` (seconde migration, décidé le 2026-12-08)
 
-Brouillon : `.scratch/v1.6-comptes-amis/draft-supabase-friends.sql`. Contenu :
+Partie du brouillon `.scratch/v1.6-comptes-amis/draft-supabase-friends.sql`, relue ligne à ligne ; seul changement : `claim_own_player` répond « not your player » aussi pour un id déjà lié à un autre compte (la violation d'unicité ne fuit plus). Rejouée avec les deux migrations dans PGlite (`.scratch/v1.6-comptes-amis/friends-sql-check.mjs`). Contenu :
 
 1. `players` : colonnes `avatar_icon`, `avatar_color`, `linked_to` ; clé primaire `id` remplacée par `(owner_id, id)`.
 2. `sessions` : `owner_id` nullable, clé étrangère `on delete set null` ; `touch_row()` remplacée (ne remet plus un propriétaire vidé) ; `delete_my_account()` remplacée (supprime d'abord les sessions que personne d'autre ne lit et les pierres tombales).
@@ -59,7 +60,7 @@ Brouillon : `.scratch/v1.6-comptes-amis/draft-supabase-friends.sql`. Contenu :
 5. Politique de lecture des sessions partagées ; droits (voir [RLS-POLICIES.md](RLS-POLICIES.md)).
 6. Fonctions de l'API des amis (code d'ami permanent, sans expiration).
 
-Ordre de déploiement : la migration des comptes (`20261207000000_accounts.sql`) n'est pas appliquée et aucune version avec comptes n'est publiée. Changer la clé de `players` ne casse donc aucun client. Si une version avec comptes sortait avant la 1.6, son `upsert` `onConflict: 'id'` échouerait après cette migration (plus de contrainte unique sur `id` seul) : publier la 1.6 avec la migration, ou garder un index unique temporaire. Le client 1.6 envoie `owner_id` et utilise `onConflict: 'owner_id,id'`. Avant cette migration, le client n'envoie `avatar_icon` et `avatar_color` que si un joueur en a un ; le serveur répond alors « colonne inconnue » (`PGRST204`), que l'appli montre comme « serveur pas prêt » (`CloudNotReady`) ; les autres envois ne changent pas.
+Ordre de déploiement : la migration des comptes est appliquée, mais aucune version avec comptes n'est publiée. Changer la clé de `players` ne casse donc aucun client publié. Une version avec comptes sortie avant la 1.6 verrait son `upsert` `onConflict: 'id'` échouer après cette migration (plus de contrainte unique sur `id` seul) : publier la 1.6 avec la migration, ou garder un index unique temporaire. Le client 1.6 envoie `owner_id` et utilise `onConflict: 'owner_id,id'` pour **tous** ses envois de joueurs : tant que cette migration n'est pas appliquée, le serveur répond `42P10` (aucune contrainte unique ne correspond), que l'appli montre comme « serveur pas prêt » (`CloudNotReady`), comme `PGRST204` (colonne d'avatar inconnue) et `PGRST202` (fonction `claim_own_player` inconnue ; ce dernier n'échoue jamais la synchro : le lien du joueur propre est retenté à la suivante). Appliquer la migration **avant** de lancer ou publier le client 1.6 contre ce projet.
 
 Retour arrière : la migration n'efface rien d'existant. Pour l'annuler avant toute donnée d'ami : supprimer les tables nouvelles, le trigger et les fonctions, rétablir la clé `id` (possible tant qu'aucun id n'existe chez deux comptes).
 

@@ -4,6 +4,7 @@ import 'package:darts_points_counter/storage/drift_player_catalog.dart';
 import 'package:darts_points_counter/storage/drift_session_repository.dart';
 import 'package:darts_points_counter/storage/drift_sync_store.dart';
 import 'package:darts_points_counter/sync/cloud.dart';
+import 'package:darts_points_counter/sync/in_memory_server.dart';
 import 'package:darts_points_counter/sync/sync_engine.dart';
 import 'package:drift/drift.dart' show TableUpdateQuery, Value;
 import 'package:drift/native.dart';
@@ -31,7 +32,8 @@ class Device {
   late final DriftPlayerCatalog catalog;
   late final SyncEngine sync;
 
-  Future<void> run() => sync.run(account);
+  /// [own] is the account's own player, when this device knows it.
+  Future<void> run({String? own}) => sync.run(account, ownPlayerId: own);
 
   /// Plays and ends a session where [players] each score [score] once.
   Future<void> play(List<Player> players, {int score = 60}) async {
@@ -309,6 +311,70 @@ void main() {
     expect(changes.sessions, isEmpty);
   });
 
+  group('the own player keeps its id', () {
+    // Smaller and larger than any random id.
+    const smallest = '00000000-0000-4000-8000-000000000000';
+    const largest = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+
+    Future<List<String>> ids(Device device) async => [
+      for (final p in await device.catalog.active()) p.id,
+    ];
+
+    test('a player of the same name with a smaller id does not replace '
+        'it', () async {
+      final device = Device(cloud);
+      addTearDown(device.db.close);
+      await device.run();
+      final own = await device.catalog.add('Ana');
+      await cloud.pushPlayers([const CloudPlayer(id: smallest, name: 'ana')]);
+
+      await device.run(own: own.id);
+      expect(await ids(device), [own.id]);
+    });
+
+    test('the other one, whatever its id, merges into it, and its games '
+        'follow', () async {
+      final device = Device(cloud);
+      addTearDown(device.db.close);
+      await device.run();
+      final other = await device.catalog.add('Ana');
+      await device.play([other]);
+      await cloud.pushPlayers([const CloudPlayer(id: largest, name: 'Ana')]);
+
+      await device.run(own: largest);
+      expect(await ids(device), [largest]);
+      expect(await device.history(), [
+        [largest],
+      ]);
+    });
+
+    test('without an own player, the smaller id is still kept', () async {
+      final device = Device(cloud);
+      addTearDown(device.db.close);
+      await device.run();
+      final mine = await device.catalog.add('Ana');
+      await cloud.pushPlayers([const CloudPlayer(id: smallest, name: 'Ana')]);
+
+      await device.run();
+      expect(await ids(device), [smallest]);
+      expect(mine.id, isNot(smallest));
+    });
+
+    test('a friend row is never merged, into or away', () async {
+      final device = Device(cloud);
+      addTearDown(device.db.close);
+      await device.run();
+      final friend = await device.catalog.add('Bob');
+      await (device.db.update(device.db.players)
+            ..where((p) => p.uid.equals(friend.id)))
+          .write(const PlayersCompanion(friendAccount: Value('user-bob')));
+      await cloud.pushPlayers([const CloudPlayer(id: smallest, name: 'Bob')]);
+
+      await device.run();
+      expect(await ids(device), containsAll([friend.id, smallest]));
+    });
+  });
+
   test('a journal the server sends back with its keys reordered, as '
       'Postgres JSONB does, is not rewritten', () async {
     final jsonb = _JsonbCloud(cloud);
@@ -379,4 +445,18 @@ class _JsonbCloud implements CloudStore {
 
   @override
   Future<void> deleteSessions(List<String> ids) => _inner.deleteSessions(ids);
+
+  @override
+  Future<void> claimOwnPlayer(String playerId) =>
+      _inner.claimOwnPlayer(playerId);
+
+  @override
+  Future<List<CloudFriend>> friends() => _inner.friends();
+
+  @override
+  Future<List<CloudShare>> sharedSessions() => _inner.sharedSessions();
+
+  @override
+  Future<void> setHidden(String sessionId, bool hidden) =>
+      _inner.setHidden(sessionId, hidden);
 }

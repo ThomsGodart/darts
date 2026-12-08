@@ -106,14 +106,14 @@ class DriftSyncStore implements SyncLocal {
           .go();
 
   @override
-  Future<void> applyPlayers(List<CloudPlayer> players) =>
+  Future<void> applyPlayers(List<CloudPlayer> players, {String? ownPlayerId}) =>
       _db.transaction(() async {
         for (final remote in players) {
-          await _applyPlayer(remote);
+          await _applyPlayer(remote, ownPlayerId);
         }
       });
 
-  Future<void> _applyPlayer(CloudPlayer remote) async {
+  Future<void> _applyPlayer(CloudPlayer remote, String? ownPlayerId) async {
     final local = await (_db.select(
       _db.players,
     )..where((p) => p.uid.equals(remote.id))).getSingleOrNull();
@@ -137,8 +137,14 @@ class DriftSyncStore implements SyncLocal {
       // The same person added on two devices before they synced becomes
       // one player. Every device keeps the smaller id, so they agree; the
       // device holding the other one merges it when it pulls this one.
+      // The account's own player keeps its id whatever the order (docs/adr/
+      // 0012): the other one merges into it, on every device alike.
       final twin = await _activeNamed(remote.name);
-      if (twin != null && twin.uid!.compareTo(remote.id) < 0) return;
+      final keepTwin =
+          twin != null &&
+          (twin.uid == ownPlayerId ||
+              (remote.id != ownPlayerId && twin.uid!.compareTo(remote.id) < 0));
+      if (keepTwin) return;
       if (twin != null) {
         final changed = await _db.rewritePlayerIds({twin.uid!: remote.id});
         await (_db.update(_db.sessions)..where((s) => s.id.isIn(changed)))
@@ -166,11 +172,13 @@ class DriftSyncStore implements SyncLocal {
         );
   }
 
+  /// The active local player called [name]; a friend's row is never one:
+  /// it is not ours to merge.
   Future<StoredPlayer?> _activeNamed(String name) async {
     final wanted = name.trim().toLowerCase();
     final active = await (_db.select(
       _db.players,
-    )..where((p) => p.archived.equals(false))).get();
+    )..where((p) => p.archived.equals(false) & p.friendAccount.isNull())).get();
     return active.where((p) => p.name.toLowerCase() == wanted).firstOrNull;
   }
 

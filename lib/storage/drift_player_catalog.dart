@@ -19,6 +19,7 @@ class DriftPlayerCatalog implements PlayerCatalog {
           name: row.name,
           avatarIcon: row.avatarIcon,
           avatarColor: row.avatarColor,
+          isFriend: row.friendAccount != null,
         ),
         archived: row.archived,
         hasPlayed: row.hasPlayed,
