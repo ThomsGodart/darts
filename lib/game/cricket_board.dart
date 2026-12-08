@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/darts_space.dart';
 import '../session/session.dart';
 import '../theme/darts_tokens.dart';
@@ -91,7 +92,7 @@ class CricketBoard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Round ${game.round}',
+                      context.l10n.boardCricketRound(game.round),
                       key: const Key('cricket-round'),
                       textAlign: TextAlign.center,
                       style: textTheme.titleMedium,
@@ -153,6 +154,7 @@ class CricketBoard extends StatelessWidget {
                     for (final number in cricketNumbers)
                       Expanded(
                         child: _numberRow(
+                          context,
                           number,
                           tokens,
                           textTheme,
@@ -171,12 +173,14 @@ class CricketBoard extends StatelessWidget {
   }
 
   Widget _numberRow(
+    BuildContext context,
     int number,
     DartsTokens tokens,
     TextTheme textTheme,
     double? marksWidth,
     Color grid,
   ) {
+    final l10n = context.l10n;
     final isDead = game.isDead(number);
     return _row(
       tokens: tokens,
@@ -193,7 +197,7 @@ class CricketBoard extends StatelessWidget {
               onDart: isDead ? null : onDart,
             )
           : Text(
-              number == Dart.bullSector ? 'Bull' : '$number',
+              number == Dart.bullSector ? l10n.boardBull : '$number',
               textAlign: TextAlign.center,
               style: textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w800,
@@ -300,16 +304,17 @@ class CricketNumberKeys extends StatelessWidget {
   Widget build(BuildContext context) {
     final onDart = this.onDart;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final isBull = number == Dart.bullSector;
     final keys = isBull
         ? [
-            ('50', 'Bull, 50', Dart.bull),
-            ('25', 'Bull extérieur, 25', Dart.outerBull),
+            ('50', l10n.boardBullInner, Dart.bull),
+            ('25', l10n.boardBullOuter, Dart.outerBull),
           ]
         : [
-            ('D', 'Double $number', Dart.double(number)),
-            ('$number', 'Simple $number', Dart.single(number)),
-            ('T', 'Triple $number', Dart.treble(number)),
+            ('D', l10n.boardDoubleOf(number), Dart.double(number)),
+            ('$number', l10n.boardSingleOf(number), Dart.single(number)),
+            ('T', l10n.boardTripleOf(number), Dart.treble(number)),
           ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -433,7 +438,10 @@ class _Mark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (marks == 0) {
-      return Semantics(label: 'aucune marque', child: const SizedBox.shrink());
+      return Semantics(
+        label: context.l10n.boardNoMark,
+        child: const SizedBox.shrink(),
+      );
     }
     final closed = marks >= marksToClose;
     final fontSize = tokens.cricketMarkFontSize * scale;
@@ -450,9 +458,8 @@ class _Mark extends StatelessWidget {
       child: Text(
         closed ? 'X' : markSymbol(marks),
         semanticsLabel: switch (marks) {
-          1 => '1 marque',
-          _ when closed => 'fermé',
-          _ => '$marks marques',
+          _ when closed => context.l10n.boardClosed,
+          _ => context.l10n.boardMarks(marks),
         },
         style: TextStyle(
           fontSize: fontSize,

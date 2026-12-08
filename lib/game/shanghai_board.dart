@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/darts_space.dart';
 import 'input_pane.dart';
 import '../session/session.dart';
@@ -21,7 +22,7 @@ class ShanghaiBoard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Chiffre ${game.currentNumber}',
+            context.l10n.boardShanghaiNumber(game.currentNumber),
             key: const Key('shanghai-number'),
             textAlign: TextAlign.center,
             style: textTheme.displaySmall,
@@ -85,7 +86,9 @@ class ShanghaiInput extends StatelessWidget {
         ],
       ),
       Row(
-        children: [PadKey(label: 'Raté', onTap: () => onDart(Dart.miss))],
+        children: [
+          PadKey(label: context.l10n.boardMiss, onTap: () => onDart(Dart.miss)),
+        ],
       ),
     ],
   );

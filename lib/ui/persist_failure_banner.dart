@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/darts_space.dart';
 
 /// Warns that local storage stopped accepting writes.
 class PersistFailureBanner extends StatelessWidget {
   const PersistFailureBanner({super.key});
-
-  static const message =
-      'Sauvegarde interrompue — la reprise peut perdre les coups suivants.';
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +24,7 @@ class PersistFailureBanner extends StatelessWidget {
             const SizedBox(width: DartsSpace.md),
             Expanded(
               child: Text(
-                message,
+                context.l10n.gamePersistFailure,
                 style: Theme.of(context).textTheme.bodyMedium
                     ?.copyWith(color: scheme.onErrorContainer),
               ),

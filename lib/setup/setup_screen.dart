@@ -314,7 +314,7 @@ class _SetupScreenState extends State<SetupScreen> {
               children: [
                 for (final kind in GameKind.values)
                   ChoiceChip(
-                    label: Text(kindLabel(kind)),
+                    label: Text(kindLabel(kind, l10n)),
                     selected: setup.kind == kind,
                     onSelected: (_) => setup.kind = kind,
                   ),
@@ -370,7 +370,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     for (final rule in OutRule.values)
                       ButtonSegment(
                         value: rule,
-                        label: Text(outRuleLabel(rule)),
+                        label: Text(outRuleLabel(rule, l10n)),
                       ),
                   ],
                   selected: {x01.outRule},
@@ -706,7 +706,7 @@ class _SetupScreenState extends State<SetupScreen> {
 /// What to tell the players about a setup that cannot start; null when it
 /// can, or when the reason needs no words: nobody picked yet.
 String? _problemText(AppLocalizations l10n, SetupController setup) {
-  final game = kindLabel(setup.kind);
+  final game = kindLabel(setup.kind, l10n);
   final inTeams = setup.teamCount > 0;
   return switch (setup.problem) {
     null => null,
@@ -822,7 +822,9 @@ Future<void> _showRules(BuildContext context, GameConfig config) {
     context: context,
     builder: (context) => AlertDialog(
       key: const Key('rules-dialog'),
-      title: Text(context.l10n.setupRulesTitle(configLabel(config))),
+      title: Text(
+        context.l10n.setupRulesTitle(configLabel(config, context.l10n)),
+      ),
       content: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

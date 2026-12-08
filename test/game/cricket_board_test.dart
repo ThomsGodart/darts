@@ -1,3 +1,4 @@
+import 'package:darts_points_counter/l10n/l10n.dart';
 import 'package:darts_points_counter/game/cricket_board.dart';
 import 'package:darts_points_counter/session/session.dart';
 import 'package:darts_points_counter/theme/app_themes.dart';
@@ -29,6 +30,9 @@ Future<void> pumpBoard(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      locale: const Locale('fr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: themeById(defaultThemeId),
       home: Scaffold(
         body: CricketBoard(game: game, onDart: onDart),

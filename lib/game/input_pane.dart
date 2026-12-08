@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../theme/darts_space.dart';
 
@@ -55,7 +56,7 @@ class InputPane extends StatelessWidget {
         key: const Key('end-visit'),
         onPressed: onEndVisit,
         child: Text(
-          'Fin de tour',
+          context.l10n.gameEndVisit,
           style: textTheme.titleMedium?.copyWith(color: colors.onPrimary),
         ),
       ),
@@ -111,20 +112,20 @@ class InputPane extends StatelessWidget {
                         child: OutlinedButton.icon(
                           onPressed: onUndo,
                           icon: const Icon(Icons.undo),
-                          label: const Text('Annuler la saisie'),
+                          label: Text(context.l10n.gameInputUndo),
                         ),
                       )
                     else ...[
                       // Next to the key that ends the visit, the undo is
                       // its icon alone: the room goes to the keys.
                       Tooltip(
-                        message: 'Annuler la saisie',
+                        message: context.l10n.gameInputUndo,
                         child: OutlinedButton(
                           key: const Key('undo'),
                           onPressed: onUndo,
-                          child: const Icon(
+                          child: Icon(
                             Icons.undo,
-                            semanticLabel: 'Annuler la saisie',
+                            semanticLabel: context.l10n.gameInputUndo,
                           ),
                         ),
                       ),
@@ -277,7 +278,9 @@ class DartKeysInput extends StatelessWidget {
         ],
       ),
       Row(
-        children: [PadKey(label: 'Raté', onTap: () => onDart(Dart.miss))],
+        children: [
+          PadKey(label: context.l10n.boardMiss, onTap: () => onDart(Dart.miss)),
+        ],
       ),
     ],
   );

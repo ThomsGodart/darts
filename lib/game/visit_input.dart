@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../theme/darts_space.dart';
 import 'dart_picker.dart';
@@ -122,7 +123,7 @@ class _VisitInputState extends State<VisitInput> {
           ? null
           : OutlinedButton(
               onPressed: () => _submit(0),
-              child: const Text('0 / raté'),
+              child: Text(context.l10n.boardMissOrZero),
             ),
       children: switch (_entry) {
         // Without totals (cricket), a miss changes nothing: no key.
@@ -134,7 +135,10 @@ class _VisitInputState extends State<VisitInput> {
           if (_takesTotals)
             Row(
               children: [
-                PadKey(label: 'Raté', onTap: () => widget.onDart(Dart.miss)),
+                PadKey(
+                  label: context.l10n.boardMiss,
+                  onTap: () => widget.onDart(Dart.miss),
+                ),
               ],
             ),
         ],
@@ -227,9 +231,9 @@ class _EntrySwitch extends StatelessWidget {
             value: entry,
             enabled: entry != VisitEntry.total || totalsAllowed,
             label: Text(switch (entry) {
-              VisitEntry.keypad => 'Fléchettes',
-              VisitEntry.target => 'Cible',
-              VisitEntry.total => 'Total',
+              VisitEntry.keypad => context.l10n.boardEntryDarts,
+              VisitEntry.target => context.l10n.boardEntryTarget,
+              VisitEntry.total => context.l10n.boardEntryTotal,
             }),
           ),
       ],

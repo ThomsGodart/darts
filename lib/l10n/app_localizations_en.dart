@@ -591,4 +591,692 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountFallbackName => 'Me';
+
+  @override
+  String get commonYes => 'Yes';
+
+  @override
+  String get kindX01 => 'X01';
+
+  @override
+  String get kindCricket => 'Cricket';
+
+  @override
+  String get kindShanghai => 'Shanghai';
+
+  @override
+  String get kindKiller => 'Killer';
+
+  @override
+  String get kindHalveIt => 'Halve-It';
+
+  @override
+  String get kindGolf => 'Golf';
+
+  @override
+  String get kindAroundTheClock => 'Around the Clock';
+
+  @override
+  String get kindBobs27 => 'Bob’s 27';
+
+  @override
+  String get kindCountUp => 'Count-Up';
+
+  @override
+  String get kindBaseball => 'Baseball';
+
+  @override
+  String get kindHitAndBeat => 'Hit and Beat';
+
+  @override
+  String get kindPowersOfTwo => 'Powers of Two';
+
+  @override
+  String get kindBeerTap => 'Beer Tap';
+
+  @override
+  String get kindCombat => 'Combat';
+
+  @override
+  String get kindRadar => 'Radar';
+
+  @override
+  String get kindMinigolf => 'Minigolf';
+
+  @override
+  String get kindFootball => 'Football';
+
+  @override
+  String get kindWarlord => 'Warlord';
+
+  @override
+  String get kindHorses => 'Ludo';
+
+  @override
+  String configX01(int score, String outRule) {
+    return '$score $outRule';
+  }
+
+  @override
+  String configX01DoubleIn(int score, String outRule) {
+    return '$score Double-in $outRule';
+  }
+
+  @override
+  String get configOutStraight => 'Straight-out';
+
+  @override
+  String get configOutDouble => 'Double-out';
+
+  @override
+  String get configOutMaster => 'Master-out';
+
+  @override
+  String get configCutThroat => 'Cut-Throat';
+
+  @override
+  String get configNoInstant => 'no instant win';
+
+  @override
+  String configLives(int count) {
+    return '$count lives';
+  }
+
+  @override
+  String configKillerDoubles(int count) {
+    return '${count}D';
+  }
+
+  @override
+  String get configBull => 'bull';
+
+  @override
+  String get configMatchSetsHeading => 'Sets (legs)';
+
+  @override
+  String get configMatchLegsHeading => 'Legs';
+
+  @override
+  String gameMatchScore(String heading, String score) {
+    return '$heading: $score';
+  }
+
+  @override
+  String get gameSets => 'Sets';
+
+  @override
+  String get gameLegs => 'Legs';
+
+  @override
+  String get gameStatAverage => 'avg';
+
+  @override
+  String get gameStatMax => 'max';
+
+  @override
+  String get gameStatPoints => 'pts';
+
+  @override
+  String get gameStatMpr => 'MPR';
+
+  @override
+  String get gameStatNumber => 'no.';
+
+  @override
+  String get gameStatLives => 'lives';
+
+  @override
+  String get gameStatStrokes => 'strokes';
+
+  @override
+  String get gameStatTargets => 'targets';
+
+  @override
+  String get gameStatRuns => 'runs';
+
+  @override
+  String get gameStatMissed => 'missed';
+
+  @override
+  String get gameStatRemaining => 'left';
+
+  @override
+  String get gameStatCountedVisits => 'counted turns';
+
+  @override
+  String get gameStatBeers => 'beers';
+
+  @override
+  String get gameStatGlass => 'glass';
+
+  @override
+  String get gameStatSpilled => 'spilled';
+
+  @override
+  String get gameStatDamage => 'damage';
+
+  @override
+  String get gameStatHealed => 'healed';
+
+  @override
+  String get gameStatHolesSunk => 'holes sunk';
+
+  @override
+  String get gameStatGoals => 'goals';
+
+  @override
+  String get gameStatOwnGoals => 'own goals';
+
+  @override
+  String get gameStatTerritories => 'territories';
+
+  @override
+  String get gameStatForts => 'forts';
+
+  @override
+  String get gameStatConquests => 'conquests';
+
+  @override
+  String get gameStatHome => 'home';
+
+  @override
+  String get gameStatCaptures => 'captures';
+
+  @override
+  String get gameStatSessionAverage => 'session avg';
+
+  @override
+  String get gameStatSessionMpr => 'session MPR';
+
+  @override
+  String gameLengthVisits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count visits',
+      one: '$count visit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gameLengthDarts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count darts',
+      one: '$count dart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gameLengthRounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds',
+      one: '$count round',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gameBust => 'BUST';
+
+  @override
+  String get gameOut => 'OUT';
+
+  @override
+  String get gameKiller => 'KILLER';
+
+  @override
+  String gameSummaryAverage(String average) {
+    return 'avg $average';
+  }
+
+  @override
+  String gameSummaryDarts(int count) {
+    return '$count darts';
+  }
+
+  @override
+  String get gameLastVisit => 'Last visit';
+
+  @override
+  String get boardBull => 'Bull';
+
+  @override
+  String get boardMiss => 'Miss';
+
+  @override
+  String get boardMissOrZero => '0 / miss';
+
+  @override
+  String get boardSingle => 'Single';
+
+  @override
+  String get boardDouble => 'Double';
+
+  @override
+  String get boardTriple => 'Treble';
+
+  @override
+  String boardSingleOf(int number) {
+    return 'Single $number';
+  }
+
+  @override
+  String boardDoubleOf(int number) {
+    return 'Double $number';
+  }
+
+  @override
+  String boardTripleOf(int number) {
+    return 'Treble $number';
+  }
+
+  @override
+  String get boardBullInner => 'Bull, 50';
+
+  @override
+  String get boardBullOuter => 'Outer bull, 25';
+
+  @override
+  String get boardNoMark => 'no mark';
+
+  @override
+  String boardMarks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marks',
+      one: '$count mark',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardClosed => 'closed';
+
+  @override
+  String boardCricketRound(int number) {
+    return 'Round $number';
+  }
+
+  @override
+  String get boardDartboardHint => 'Board: tap where the dart landed';
+
+  @override
+  String get boardEntryDarts => 'Darts';
+
+  @override
+  String get boardEntryTarget => 'Board';
+
+  @override
+  String get boardEntryTotal => 'Total';
+
+  @override
+  String boardTarget(String target) {
+    return 'Target $target';
+  }
+
+  @override
+  String boardHole(int current, int total) {
+    return 'Hole $current / $total';
+  }
+
+  @override
+  String boardRound(int current, int total) {
+    return 'Round $current / $total';
+  }
+
+  @override
+  String boardShanghaiNumber(int number) {
+    return 'Number $number';
+  }
+
+  @override
+  String get boardKillerAssign => 'Assigning numbers';
+
+  @override
+  String get boardGolfHint => 'The last dart counts: D 1 · T 3 · S 4 · miss 5';
+
+  @override
+  String boardGolfStop(String strokes) {
+    return 'Stopping now: $strokes';
+  }
+
+  @override
+  String boardStrokes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count strokes',
+      one: '$count stroke',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardHalveItHint => 'A visit with no hit halves the score';
+
+  @override
+  String get boardAroundDone => 'Clock complete';
+
+  @override
+  String get boardAroundHint => 'In order, any ring counts';
+
+  @override
+  String boardBobsHint(int score) {
+    return 'Each hit: +$score · no hit: −$score';
+  }
+
+  @override
+  String boardInning(int current, int total) {
+    return 'Inning $current / $total';
+  }
+
+  @override
+  String boardInningExtra(int number) {
+    return 'Inning $number · extra innings';
+  }
+
+  @override
+  String boardBaseballHint(int number) {
+    return 'On $number: single 1 · double 2 · treble 3';
+  }
+
+  @override
+  String get boardNewTarget => 'New target';
+
+  @override
+  String boardHitAndBeatSet(String name) {
+    return '$name sets the target with their total';
+  }
+
+  @override
+  String boardHitAndBeatHint(int target) {
+    return 'Score $target or more, or lose a life';
+  }
+
+  @override
+  String boardPowersTurn(int total) {
+    return 'Turn: $total';
+  }
+
+  @override
+  String get boardPowersHint =>
+      'A turn counts if it makes 1, 2, 4, 8, 16, 32, 64 or 128, without going over what is left';
+
+  @override
+  String boardBeerTapHint(int glass) {
+    return 'Beers · current glass. Each dart pours its score in ml, glass of $glass ml';
+  }
+
+  @override
+  String get boardCombatAssign => 'Picking numbers';
+
+  @override
+  String boardCombatPick(String name) {
+    return '$name picks a number';
+  }
+
+  @override
+  String get boardCombatHint =>
+      'Opponent’s number: −1, −2, −3 · your own: +1, +2, +3';
+
+  @override
+  String boardRadarHint(String spots) {
+    return 'Targets: $spots (1, 2 and 3 damage)';
+  }
+
+  @override
+  String boardMinigolfIn(String name) {
+    return '$name: ball in the hole';
+  }
+
+  @override
+  String boardMinigolfAim(String name, String distance, int aim) {
+    return '$name: hole at $distance m, aim at $aim · treble 1 m, single 2 m, double 3 m';
+  }
+
+  @override
+  String boardMinigolfPlayerIn(String name) {
+    return '$name · in';
+  }
+
+  @override
+  String boardMinigolfPlayerDistance(String name, String distance) {
+    return '$name · $distance m';
+  }
+
+  @override
+  String get boardFootballGolden => 'Overtime: next goal wins';
+
+  @override
+  String get boardFootballCenter => 'Ball in the middle';
+
+  @override
+  String boardFootballBall(int distance, String name) {
+    return 'Ball $distance from $name’s goal';
+  }
+
+  @override
+  String boardFootballAttack(String name, int goal) {
+    return '$name · attacks the $goal';
+  }
+
+  @override
+  String get boardWarlordAssign => 'Picking starts';
+
+  @override
+  String boardWarlordPick(String name) {
+    return '$name picks a starting number';
+  }
+
+  @override
+  String boardWarlordFort(int number) {
+    return '$number (fort)';
+  }
+
+  @override
+  String boardWarlordClaim(String numbers) {
+    return 'To claim: $numbers';
+  }
+
+  @override
+  String boardWarlordAttack(String numbers) {
+    return 'To attack (treble): $numbers';
+  }
+
+  @override
+  String get boardWarlordFortHint => 'Double on one of yours: fort';
+
+  @override
+  String boardHorsesDice(int first, int second) {
+    return 'Dice: $first and $second';
+  }
+
+  @override
+  String get boardHorsesDone => 'Dice played: end of turn';
+
+  @override
+  String boardHorsesTouchOne(int first) {
+    return 'Hit the $first · a 6 brings a piece out';
+  }
+
+  @override
+  String boardHorsesTouchTwo(int first, int second) {
+    return 'Hit the $first or the $second · a 6 brings a piece out';
+  }
+
+  @override
+  String boardHorsesSquare(int number) {
+    return 'square $number';
+  }
+
+  @override
+  String get gameInputUndo => 'Undo entry';
+
+  @override
+  String get gameEndVisit => 'End turn';
+
+  @override
+  String get gameBackToMenu => 'Back to menu';
+
+  @override
+  String get gameShowKeyboard => 'Show the keyboard';
+
+  @override
+  String get gameHideKeyboard => 'Hide the keyboard (screen mode)';
+
+  @override
+  String get gameShareSession => 'Share the session';
+
+  @override
+  String get gameShareOffGuest =>
+      'Connection lost: the score may be out of date.';
+
+  @override
+  String get gameShareOffHost =>
+      'Connection lost: the other phones are no longer following.';
+
+  @override
+  String get gameFullscreen => 'Fullscreen';
+
+  @override
+  String get gameFullscreenExit => 'Exit fullscreen';
+
+  @override
+  String get gamePersistFailure =>
+      'Saving stopped — resuming may lose the next moves.';
+
+  @override
+  String gameYourTurn(String name) {
+    return 'Your turn, $name!';
+  }
+
+  @override
+  String get gameSharedSession => 'Shared session';
+
+  @override
+  String get gameWaitingNext => 'Waiting for the next game…';
+
+  @override
+  String get gameDeviceJoined => 'A device joined the session';
+
+  @override
+  String gameBotPlaying(String name) {
+    return '$name is playing…';
+  }
+
+  @override
+  String get gameCancelTitle => 'Cancel the game?';
+
+  @override
+  String get gameCancelBody =>
+      'What was played in this game will be erased. You go back to choosing the players and the game.';
+
+  @override
+  String get gameCancelKeep => 'Keep playing';
+
+  @override
+  String get gameCancelConfirm => 'Cancel the game';
+
+  @override
+  String get gameEndSessionTitle => 'End the session?';
+
+  @override
+  String get gameEndSessionBody => 'It will go to the history.';
+
+  @override
+  String get gameEndSessionKeep => 'Continue';
+
+  @override
+  String get gameEndSessionConfirm => 'End';
+
+  @override
+  String gameInvalidScore(int score) {
+    return 'Invalid score: $score';
+  }
+
+  @override
+  String get gameFinishingMasterTitle => 'Last dart a double or a treble?';
+
+  @override
+  String get gameFinishingDoubleTitle => 'Last dart a double?';
+
+  @override
+  String get gameFinishingBody => 'Otherwise the visit is a bust.';
+
+  @override
+  String get gameFinishingNo => 'No, bust';
+
+  @override
+  String get gameDoubleDartsTitle => 'Darts at a double?';
+
+  @override
+  String get gameCheckoutDartsTitle => 'How many darts?';
+
+  @override
+  String gameThrows(String name) {
+    return '$name throws';
+  }
+
+  @override
+  String gameTeam(String name) {
+    return 'Team $name';
+  }
+
+  @override
+  String gameWinsGame(String name, int members) {
+    String _temp0 = intl.Intl.pluralLogic(
+      members,
+      locale: localeName,
+      other: 'win',
+      one: 'wins',
+    );
+    return '$name $_temp0!';
+  }
+
+  @override
+  String gameWinsLeg(String name, int members) {
+    String _temp0 = intl.Intl.pluralLogic(
+      members,
+      locale: localeName,
+      other: 'win',
+      one: 'wins',
+    );
+    return '$name $_temp0 the leg';
+  }
+
+  @override
+  String gameWinsMatch(String name, int members) {
+    String _temp0 = intl.Intl.pluralLogic(
+      members,
+      locale: localeName,
+      other: 'win',
+      one: 'wins',
+    );
+    return '$name $_temp0 the match!';
+  }
+
+  @override
+  String get gameNextLeg => 'Next leg';
+
+  @override
+  String get gameRematch => 'Play again';
+
+  @override
+  String get gameNextGame => 'Next game';
+
+  @override
+  String get gameUndoCheckout => 'Undo the checkout';
+
+  @override
+  String get gameUndoLastEntry => 'Undo the last entry';
+
+  @override
+  String get gameEndSession => 'End the session';
 }

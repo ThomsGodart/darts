@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../theme/darts_space.dart';
 import '../theme/darts_tokens.dart';
@@ -58,7 +59,7 @@ class _DartboardState extends State<Dartboard> {
       builder: (context, constraints) {
         final side = min(constraints.maxWidth, Dartboard.maxSide);
         return Semantics(
-          label: 'Cible : touchez l’endroit où la fléchette est arrivée',
+          label: context.l10n.boardDartboardHint,
           child: SizedBox.square(
             key: const Key('dartboard'),
             dimension: side,

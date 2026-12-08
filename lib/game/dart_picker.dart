@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../theme/darts_space.dart';
 import 'input_pane.dart';
@@ -50,9 +51,15 @@ class _DartPickerState extends State<DartPicker> {
             // The bull is the double of 25 already: neither has a ring
             // to pick.
             PadKey(label: '25', onTap: _onBull(Dart.outerBull)),
-            PadKey(label: 'Bull 50', onTap: _onBull(Dart.bull)),
+            PadKey(
+              label: '${context.l10n.boardBull} 50',
+              onTap: _onBull(Dart.bull),
+            ),
             if (widget.showMiss)
-              PadKey(label: 'Raté', onTap: () => _throw(Dart.miss)),
+              PadKey(
+                label: context.l10n.boardMiss,
+                onTap: () => _throw(Dart.miss),
+              ),
           ],
         ),
         const SizedBox(height: DartsSpace.xs),
@@ -62,10 +69,10 @@ class _DartPickerState extends State<DartPicker> {
           width: double.infinity,
           child: SegmentedButton<int>(
             key: const Key('ring-picker'),
-            segments: const [
-              ButtonSegment(value: 1, label: Text('Simple')),
-              ButtonSegment(value: 2, label: Text('Double')),
-              ButtonSegment(value: 3, label: Text('Triple')),
+            segments: [
+              ButtonSegment(value: 1, label: Text(context.l10n.boardSingle)),
+              ButtonSegment(value: 2, label: Text(context.l10n.boardDouble)),
+              ButtonSegment(value: 3, label: Text(context.l10n.boardTriple)),
             ],
             selected: {_multiplier},
             showSelectedIcon: false,

@@ -1,10 +1,17 @@
+import 'package:darts_points_counter/l10n/l10n.dart';
 import 'package:darts_points_counter/game/input_pane.dart';
 import 'package:darts_points_counter/session/session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Future<void> pumpPane(WidgetTester tester, InputPane pane) =>
-    tester.pumpWidget(MaterialApp(home: Scaffold(body: pane)));
+Future<void> pumpPane(WidgetTester tester, InputPane pane) => tester.pumpWidget(
+  MaterialApp(
+    locale: const Locale('fr'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: pane),
+  ),
+);
 
 void main() {
   testWidgets('shows the visit so far and takes its end and its undo', (
@@ -55,6 +62,9 @@ void main() {
     final tapped = <int>[];
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SectorGrid(
             labelOf: (sector) => 'D$sector',

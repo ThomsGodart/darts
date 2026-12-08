@@ -1,6 +1,5 @@
 import 'package:darts_points_counter/session/session.dart';
 import 'package:darts_points_counter/session_launcher.dart';
-import 'package:darts_points_counter/ui/persist_failure_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,7 +19,12 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(const Key('persist-failure-banner')), findsOneWidget);
-    expect(find.text(PersistFailureBanner.message), findsOneWidget);
+    expect(
+      find.text(
+        'Sauvegarde interrompue — la reprise peut perdre les coups suivants.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a persist failure shows a banner during a game', (tester) async {

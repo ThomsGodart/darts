@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../session/session.dart';
 import 'input_pane.dart';
 import 'score_list.dart';
@@ -13,8 +14,8 @@ class HalveItBoard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ScoreList(
     key: const Key('halve-it-board'),
-    title: 'Cible ${game.currentTarget.label}',
-    hint: 'Une volée sans touche divise le score par 2',
+    title: context.l10n.boardTarget(_label(context, game.currentTarget)),
+    hint: context.l10n.boardHalveItHint,
     lines: [
       for (final (i, score) in game.scores.indexed)
         if (i == game.activeIndex && !game.isFinished)
@@ -34,13 +35,18 @@ class HalveItBoard extends StatelessWidget {
   );
 }
 
+/// "20", "D7", "T10", "Bull".
+String _label(BuildContext context, HalveItTarget target) =>
+    target.sector == Dart.bullSector ? context.l10n.boardBull : target.label;
+
 /// The rings of [target] that count.
-List<DartKey> halveItKeys(HalveItTarget target) => switch ((
-  target.sector,
-  target.multiplier,
-)) {
-  (Dart.bullSector, _) => const [('25', Dart.outerBull), ('Bull', Dart.bull)],
-  (final sector, 2) => [('D$sector', Dart.double(sector))],
-  (final sector, 3) => [('T$sector', Dart.treble(sector))],
-  (final sector, _) => ringKeys(sector),
-};
+List<DartKey> halveItKeys(HalveItTarget target, AppLocalizations l10n) =>
+    switch ((target.sector, target.multiplier)) {
+      (Dart.bullSector, _) => [
+        ('25', Dart.outerBull),
+        (l10n.boardBull, Dart.bull),
+      ],
+      (final sector, 2) => [('D$sector', Dart.double(sector))],
+      (final sector, 3) => [('T$sector', Dart.treble(sector))],
+      (final sector, _) => ringKeys(sector),
+    };

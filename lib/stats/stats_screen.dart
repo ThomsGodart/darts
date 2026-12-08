@@ -5,6 +5,7 @@ import '../session_launcher.dart';
 import '../settings/app_settings.dart';
 import '../theme/darts_space.dart';
 import '../ui/game_labels.dart';
+import '../l10n/l10n.dart';
 import 'stat_lines.dart';
 
 /// How far back the stats look.
@@ -173,7 +174,7 @@ class _StatsScreenState extends State<StatsScreen> {
           children: [
             for (final k in kinds)
               ChoiceChip(
-                label: Text(kindLabel(k)),
+                label: Text(kindLabel(k, context.l10n)),
                 selected: k == kind,
                 onSelected: (_) => setState(() => _kind = k),
               ),
@@ -240,7 +241,7 @@ class _StatsScreenState extends State<StatsScreen> {
             children: [
               for (final v in variants)
                 ChoiceChip(
-                  label: Text(variantLabel(v)),
+                  label: Text(variantLabel(v, context.l10n)),
                   selected: v == variant,
                   onSelected: (_) => setState(() => _variant = v),
                 ),

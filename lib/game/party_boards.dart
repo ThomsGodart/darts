@@ -1,7 +1,9 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
+import '../l10n/l10n.dart';
 import '../session/session.dart';
 import 'score_list.dart';
 
@@ -16,15 +18,17 @@ class HitAndBeatBoard extends StatelessWidget {
     final target = game.target;
     return ScoreList(
       key: const Key('hit-and-beat-board'),
-      title: target == null ? 'Nouvelle cible' : 'Cible $target',
+      title: target == null
+          ? context.l10n.boardNewTarget
+          : context.l10n.boardTarget('$target'),
       hint: target == null
-          ? '${game.activePlayer.name} fixe la cible avec son total'
-          : 'Faites $target ou plus, sinon une vie de moins',
+          ? context.l10n.boardHitAndBeatSet(game.activePlayer.name)
+          : context.l10n.boardHitAndBeatHint(target),
       lines: [
         for (final (i, score) in game.scores.indexed)
           (
             name: score.player.name,
-            value: score.isOut ? 'OUT' : '${score.lives}',
+            value: score.isOut ? context.l10n.gameOut : '${score.lives}',
             isActive: i == game.activeIndex && !game.isFinished,
           ),
       ],
@@ -42,11 +46,9 @@ class PowersOfTwoBoard extends StatelessWidget {
   Widget build(BuildContext context) => ScoreList(
     key: const Key('powers-of-two-board'),
     title: game.dartsInVisit.isEmpty
-        ? 'Puissances de deux'
-        : 'Tour : ${game.liveTotal}',
-    hint:
-        'Un tour compte s’il fait 1, 2, 4, 8, 16, 32, 64 ou 128, sans '
-        'dépasser ce qui reste',
+        ? context.l10n.kindPowersOfTwo
+        : context.l10n.boardPowersTurn(game.liveTotal),
+    hint: context.l10n.boardPowersHint,
     lines: [
       for (final (i, score) in game.scores.indexed)
         (
@@ -67,10 +69,8 @@ class BeerTapBoard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ScoreList(
     key: const Key('beer-tap-board'),
-    title: 'Manche ${game.round} / ${game.config.rounds}',
-    hint:
-        'Bières · verre en cours. Chaque fléchette verse son score en ml, '
-        'verre de $beerGlass ml',
+    title: context.l10n.boardRound(game.round, game.config.rounds),
+    hint: context.l10n.boardBeerTapHint(beerGlass),
     lines: [
       // Darts pour at once: the glasses are already up to date.
       for (final (i, score) in game.scores.indexed)
@@ -92,17 +92,19 @@ class CombatBoard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ScoreList(
     key: const Key('combat-board'),
-    title: game.phase == CombatPhase.assigning ? 'Choix des numéros' : 'Combat',
+    title: game.phase == CombatPhase.assigning
+        ? context.l10n.boardCombatAssign
+        : context.l10n.kindCombat,
     hint: game.phase == CombatPhase.assigning
-        ? '${game.activePlayer.name} choisit son numéro'
-        : 'Numéro adverse : −1, −2, −3 · le vôtre : +1, +2, +3',
+        ? context.l10n.boardCombatPick(game.activePlayer.name)
+        : context.l10n.boardCombatHint,
     lines: [
       for (final (i, score) in game.scores.indexed)
         (
           name: score.hasNumber
               ? '${score.player.name} · ${score.number}'
               : score.player.name,
-          value: score.isOut ? 'OUT' : '${score.lives}',
+          value: score.isOut ? context.l10n.gameOut : '${score.lives}',
           isActive: i == game.activeIndex && !game.isFinished,
         ),
     ],
@@ -118,10 +120,10 @@ class RadarBoard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ScoreList(
     key: const Key('radar-board'),
-    title: 'Manche ${game.round} / ${game.config.rounds}',
-    hint:
-        'Cibles : ${game.spots.map((s) => s.notation).join(' · ')} '
-        '(1, 2 et 3 dégâts)',
+    title: context.l10n.boardRound(game.round, game.config.rounds),
+    hint: context.l10n.boardRadarHint(
+      game.spots.map((s) => s.notation).join(' · '),
+    ),
     lines: [
       for (final (i, score) in game.scores.indexed)
         (
@@ -133,9 +135,10 @@ class RadarBoard extends StatelessWidget {
   );
 }
 
-/// "4,2": tenths of a metre as metres, the French way.
-String _metres(int dx, int dy) =>
-    (sqrt(dx * dx + dy * dy) / 10).toStringAsFixed(1).replaceAll('.', ',');
+/// "4,2" or "4.2": tenths of a metre as metres, the way the language
+/// writes decimals.
+String _metres(int dx, int dy, AppLocalizations l10n) =>
+    NumberFormat('0.0', l10n.localeName).format(sqrt(dx * dx + dy * dy) / 10);
 
 /// The hole, how far each ball lies from it and the number to aim at in a
 /// Minigolf game.
@@ -150,17 +153,27 @@ class MinigolfBoard extends StatelessWidget {
     final (dx, dy) = game.toHole(me);
     return ScoreList(
       key: const Key('minigolf-board'),
-      title: 'Trou ${game.hole} / ${game.config.holes}',
+      title: context.l10n.boardHole(game.hole, game.config.holes),
       hint: me.done
-          ? '${me.player.name} : balle rentrée'
-          : '${me.player.name} : trou à ${_metres(dx, dy)} m, visez le '
-                '${minigolfAim(dx, dy)} · triple 1 m, simple 2 m, double 3 m',
+          ? context.l10n.boardMinigolfIn(me.player.name)
+          : context.l10n.boardMinigolfAim(
+              me.player.name,
+              _metres(dx, dy, context.l10n),
+              minigolfAim(dx, dy),
+            ),
       lines: [
         for (final (i, score) in game.scores.indexed)
           (
             name: score.done
-                ? '${score.player.name} · rentrée'
-                : '${score.player.name} · ${_metres(game.toHole(score).$1, game.toHole(score).$2)} m',
+                ? context.l10n.boardMinigolfPlayerIn(score.player.name)
+                : context.l10n.boardMinigolfPlayerDistance(
+                    score.player.name,
+                    _metres(
+                      game.toHole(score).$1,
+                      game.toHole(score).$2,
+                      context.l10n,
+                    ),
+                  ),
             value: '${score.strokes + score.holeStrokes}',
             isActive: i == game.activeIndex && !game.isFinished,
           ),
@@ -177,22 +190,23 @@ class FootballBoard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final [up, down] = game.scores;
     final ball = game.ball;
     return ScoreList(
       key: const Key('football-board'),
       title: game.isGoldenGoal
-          ? 'Prolongation : le prochain but gagne'
-          : 'Manche ${game.round} / ${game.config.rounds}',
+          ? l10n.boardFootballGolden
+          : l10n.boardRound(game.round, game.config.rounds),
       hint: switch (ball) {
-        0 => 'Ballon au centre',
-        > 0 => 'Ballon à ${footballGoal - ball} du but de ${down.player.name}',
-        _ => 'Ballon à ${footballGoal + ball} du but de ${up.player.name}',
+        0 => l10n.boardFootballCenter,
+        > 0 => l10n.boardFootballBall(footballGoal - ball, down.player.name),
+        _ => l10n.boardFootballBall(footballGoal + ball, up.player.name),
       },
       lines: [
         for (final (i, score) in game.scores.indexed)
           (
-            name: '${score.player.name} · attaque le ${i == 0 ? 20 : 3}',
+            name: l10n.boardFootballAttack(score.player.name, i == 0 ? 20 : 3),
             value: '${score.goals}',
             isActive: i == game.activeIndex && !game.isFinished,
           ),
@@ -210,25 +224,28 @@ class WarlordBoard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final me = game.activeIndex;
     String numbers(Iterable<int> sectors) => [
       for (final n in boardNumbers)
-        if (sectors.contains(n)) game.forts.contains(n) ? '$n (fort)' : '$n',
+        if (sectors.contains(n))
+          game.forts.contains(n) ? l10n.boardWarlordFort(n) : '$n',
     ].join(', ');
     final claimable = game.claimable(me);
     final attackable = game.attackable(me);
     return ScoreList(
       key: const Key('warlord-board'),
       title: game.phase == WarlordPhase.assigning
-          ? 'Choix des départs'
-          : 'Manche ${game.round} / ${game.config.rounds}',
+          ? l10n.boardWarlordAssign
+          : l10n.boardRound(game.round, game.config.rounds),
       hint: game.phase == WarlordPhase.assigning
-          ? '${game.activePlayer.name} choisit son numéro de départ'
+          ? l10n.boardWarlordPick(game.activePlayer.name)
           : [
-              if (claimable.isNotEmpty) 'À prendre : ${claimable.join(', ')}',
+              if (claimable.isNotEmpty)
+                l10n.boardWarlordClaim(claimable.join(', ')),
               if (attackable.isNotEmpty)
-                'À attaquer (triple) : ${numbers(attackable)}',
-              'Double sur un des vôtres : fort',
+                l10n.boardWarlordAttack(numbers(attackable)),
+              l10n.boardWarlordFortHint,
             ].join(' · '),
       lines: [
         for (final (i, score) in game.scores.indexed)
@@ -236,7 +253,9 @@ class WarlordBoard extends StatelessWidget {
             name: game.territoriesOf(i).isEmpty
                 ? score.player.name
                 : '${score.player.name} · ${numbers(game.territoriesOf(i))}',
-            value: game.isOut(i) ? 'OUT' : '${game.territoriesOf(i).length}',
+            value: game.isOut(i)
+                ? l10n.gameOut
+                : '${game.territoriesOf(i).length}',
             isActive: i == game.activeIndex && !game.isFinished,
           ),
       ],
@@ -252,20 +271,24 @@ class HorsesBoard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final left = game.diceLeft;
+    final distinct = left.toSet().toList();
     return ScoreList(
       key: const Key('horses-board'),
-      title: 'Dés : ${game.dice.join(' et ')}',
+      title: l10n.boardHorsesDice(game.dice[0], game.dice[1]),
       hint: left.isEmpty
-          ? 'Dés joués : fin de tour'
-          : 'Touchez le ${left.toSet().join(' ou le ')} · le 6 sort un pion',
+          ? l10n.boardHorsesDone
+          : distinct.length == 1
+          ? l10n.boardHorsesTouchOne(distinct[0])
+          : l10n.boardHorsesTouchTwo(distinct[0], distinct[1]),
       lines: [
         for (final (i, score) in game.scores.indexed)
           (
             name: [
               score.player.name,
               for (final p in score.pieces)
-                if (p >= 1 && p <= horsesTrack) 'case $p',
+                if (p >= 1 && p <= horsesTrack) l10n.boardHorsesSquare(p),
             ].join(' · '),
             value: '${score.home} / ${game.config.pieces}',
             isActive: i == game.activeIndex && !game.isFinished,

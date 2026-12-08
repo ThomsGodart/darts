@@ -1,3 +1,4 @@
+import 'package:darts_points_counter/l10n/l10n.dart';
 import 'package:darts_points_counter/ui/app_fullscreen.dart';
 import 'package:darts_points_counter/ui/fullscreen_button.dart';
 import 'package:flutter/material.dart';
@@ -82,6 +83,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: FullscreenButton(fullscreen: fullscreen)),
       ),
     );
@@ -106,6 +110,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: FullscreenButton(fullscreen: fullscreen)),
       ),
     );

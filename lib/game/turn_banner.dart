@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/darts_space.dart';
 import '../theme/darts_tokens.dart';
 
@@ -35,7 +36,7 @@ class TurnBanner extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: DartsSpace.lg),
               child: Text(
-                'À toi, $playerName !',
+                context.l10n.gameYourTurn(playerName),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   // Same order of magnitude as the active remaining score,

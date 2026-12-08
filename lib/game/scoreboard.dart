@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/darts_space.dart';
 import '../session/session.dart';
 import '../theme/darts_tokens.dart';
@@ -54,9 +55,9 @@ class Scoreboard extends StatelessWidget {
 
 /// "T20 - 20 - 5 = 85" for a visit entered dart by dart, "85" for a total,
 /// "BUST" in place of the points of a visit that busted.
-String visitLabel(Visit visit) => [
+String visitLabel(Visit visit, AppLocalizations l10n) => [
   if (visit.thrown.isNotEmpty) visitDarts(visit),
-  visitTotal(visit),
+  visitTotal(visit, l10n),
 ].join(' = ');
 
 /// "T20 - 20 - 5"; empty for a visit entered as a total.
@@ -64,13 +65,15 @@ String visitDarts(Visit visit) =>
     visit.thrown.map((d) => d.notation).join(' - ');
 
 /// "85", or "BUST".
-String visitTotal(Visit visit) => visit.isBust ? 'BUST' : '${visit.points}';
+String visitTotal(Visit visit, AppLocalizations l10n) =>
+    visit.isBust ? l10n.gameBust : '${visit.points}';
 
 /// "Manches 2 · moy. 45.2 · 12 fl.": what [score]'s player has won in
 /// [match], if the game is a leg of one, then how they throw; empty
 /// before the first dart. Pass [member] to scope the figures to one
 /// team mate's visits.
 String _summary(
+  AppLocalizations l10n,
   PlayerScore score,
   MatchScore? match, {
   int dartsInVisit = 0,
@@ -83,18 +86,20 @@ String _summary(
       (member != null ? score.dartsThrownBy(member) : score.dartsThrown) +
       dartsInVisit;
   return [
-    if (match != null) matchWinsLabel(match, score.player),
-    if (average != null) 'moy. ${averageLabel(average)}',
-    if (darts > 0) '$darts fl.',
+    if (match != null) matchWinsLabel(match, score.player, l10n),
+    if (average != null) l10n.gameSummaryAverage(averageLabel(average)),
+    if (darts > 0) l10n.gameSummaryDarts(darts),
   ].join(' · ');
 }
 
 /// "Manches 2", or with sets "Sets 1 · Manches 2": what [player] has won
 /// in [match].
-String matchWinsLabel(MatchScore match, Player player) => [
-  if (match.config.setsToWin > 1) 'Sets ${match.setsOf(player)}',
-  'Manches ${match.legsOf(player)}',
-].join(' · ');
+String matchWinsLabel(MatchScore match, Player player, AppLocalizations l10n) =>
+    [
+      if (match.config.setsToWin > 1)
+        '${l10n.gameSets} ${match.setsOf(player)}',
+      '${l10n.gameLegs} ${match.legsOf(player)}',
+    ].join(' · ');
 
 /// A player's last visit, next to their remaining score: its darts when
 /// they were entered, over what it scored.
@@ -135,7 +140,7 @@ class _LastVisit extends StatelessWidget {
             style: dartsStyle?.copyWith(color: color),
           ),
         Text(
-          visitTotal(visit),
+          visitTotal(visit, context.l10n),
           style: totalStyle?.copyWith(color: color, height: 1.1),
         ),
       ],
@@ -162,6 +167,7 @@ class _ActivePlayer extends StatelessWidget {
     // The visit being entered busts: say so before the turn passes.
     final busts = game.visitBusts;
     final summary = _summary(
+      context.l10n,
       score,
       match,
       dartsInVisit: game.isFinished ? 0 : game.dartsInVisit.length,
@@ -213,7 +219,7 @@ class _ActivePlayer extends StatelessWidget {
                   _LastVisit(
                     key: const Key('active-last-visit'),
                     visit: lastVisit,
-                    heading: 'Dernière volée',
+                    heading: context.l10n.gameLastVisit,
                     color: tokens.onActivePlayer,
                     dartsStyle: small,
                     totalStyle: small.copyWith(
@@ -229,7 +235,7 @@ class _ActivePlayer extends StatelessWidget {
                 color: tokens.bust,
                 padding: const EdgeInsets.symmetric(horizontal: DartsSpace.sm),
                 child: Text(
-                  'BUST',
+                  context.l10n.gameBust,
                   style: small.copyWith(
                     color: tokens.onBust,
                     fontWeight: FontWeight.bold,
@@ -282,7 +288,7 @@ class _WaitingPlayer extends StatelessWidget {
     final lastVisit = score.lastVisit;
     final busted = lastVisit?.isBust ?? false;
     final foreground = busted ? tokens.onBust : null;
-    final summary = _summary(score, match);
+    final summary = _summary(context.l10n, score, match);
     return ListTile(
       tileColor: busted ? tokens.bust : null,
       textColor: foreground,

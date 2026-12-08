@@ -1033,6 +1033,1062 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Moi'**
   String get accountFallbackName;
+
+  /// Dialogs: affirmative answer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui'**
+  String get commonYes;
+
+  /// Game name: X01 (501, 301…).
+  ///
+  /// In fr, this message translates to:
+  /// **'X01'**
+  String get kindX01;
+
+  /// Game name: Cricket.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cricket'**
+  String get kindCricket;
+
+  /// Game name: Shanghai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Shanghai'**
+  String get kindShanghai;
+
+  /// Game name: Killer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Killer'**
+  String get kindKiller;
+
+  /// Game name: Halve-It.
+  ///
+  /// In fr, this message translates to:
+  /// **'Halve-It'**
+  String get kindHalveIt;
+
+  /// Game name: Golf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Golf'**
+  String get kindGolf;
+
+  /// Game name: Around the Clock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour de l’horloge'**
+  String get kindAroundTheClock;
+
+  /// Game name: Bob’s 27.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bob’s 27'**
+  String get kindBobs27;
+
+  /// Game name: Count-Up.
+  ///
+  /// In fr, this message translates to:
+  /// **'Count-Up'**
+  String get kindCountUp;
+
+  /// Game name: Baseball.
+  ///
+  /// In fr, this message translates to:
+  /// **'Baseball'**
+  String get kindBaseball;
+
+  /// Game name: Hit and Beat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hit and Beat'**
+  String get kindHitAndBeat;
+
+  /// Game name: Powers of Two.
+  ///
+  /// In fr, this message translates to:
+  /// **'Puissances de deux'**
+  String get kindPowersOfTwo;
+
+  /// Game name: Beer Tap.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tireuse à bière'**
+  String get kindBeerTap;
+
+  /// Game name: Combat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Combat'**
+  String get kindCombat;
+
+  /// Game name: Radar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Radar'**
+  String get kindRadar;
+
+  /// Game name: Minigolf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Minigolf'**
+  String get kindMinigolf;
+
+  /// Game name: Football.
+  ///
+  /// In fr, this message translates to:
+  /// **'Football'**
+  String get kindFootball;
+
+  /// Game name: Warlord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Warlord'**
+  String get kindWarlord;
+
+  /// Game name: the horse race board game (Ludo).
+  ///
+  /// In fr, this message translates to:
+  /// **'Petits chevaux'**
+  String get kindHorses;
+
+  /// Rules label of an X01 game: start score and out rule.
+  ///
+  /// In fr, this message translates to:
+  /// **'{score} {outRule}'**
+  String configX01(int score, String outRule);
+
+  /// Rules label of an X01 game with a double to start.
+  ///
+  /// In fr, this message translates to:
+  /// **'{score} Double-in {outRule}'**
+  String configX01DoubleIn(int score, String outRule);
+
+  /// X01 out rule: any dart finishes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Straight-out'**
+  String get configOutStraight;
+
+  /// X01 out rule: a double finishes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Double-out'**
+  String get configOutDouble;
+
+  /// X01 out rule: a double or a treble finishes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Master-out'**
+  String get configOutMaster;
+
+  /// Cricket variant: points go to the opponents.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cut-Throat'**
+  String get configCutThroat;
+
+  /// Rules label of a Shanghai game without the instant win.
+  ///
+  /// In fr, this message translates to:
+  /// **'sans instant'**
+  String get configNoInstant;
+
+  /// Short number of lives in a rules label.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count}v'**
+  String configLives(int count);
+
+  /// Killer: doubles needed to become a killer, in a rules label.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count}D'**
+  String configKillerDoubles(int count);
+
+  /// Rules label of an Around the Clock game that ends on the bull.
+  ///
+  /// In fr, this message translates to:
+  /// **'bull'**
+  String get configBull;
+
+  /// Heading of the match score when played in sets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sets (manches)'**
+  String get configMatchSetsHeading;
+
+  /// Heading of the match score when played in legs only.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manches'**
+  String get configMatchLegsHeading;
+
+  /// A heading then a match score.
+  ///
+  /// In fr, this message translates to:
+  /// **'{heading} : {score}'**
+  String gameMatchScore(String heading, String score);
+
+  /// Sets won by a player in a match.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sets'**
+  String get gameSets;
+
+  /// Legs won by a player in a match.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manches'**
+  String get gameLegs;
+
+  /// Stats column: three-dart average.
+  ///
+  /// In fr, this message translates to:
+  /// **'moy.'**
+  String get gameStatAverage;
+
+  /// Stats column: best visit.
+  ///
+  /// In fr, this message translates to:
+  /// **'max'**
+  String get gameStatMax;
+
+  /// Stats column: points.
+  ///
+  /// In fr, this message translates to:
+  /// **'pts'**
+  String get gameStatPoints;
+
+  /// Stats column: marks per round (Cricket).
+  ///
+  /// In fr, this message translates to:
+  /// **'MPR'**
+  String get gameStatMpr;
+
+  /// Stats column: the number a player chose.
+  ///
+  /// In fr, this message translates to:
+  /// **'n°'**
+  String get gameStatNumber;
+
+  /// Stats column: lives left.
+  ///
+  /// In fr, this message translates to:
+  /// **'vies'**
+  String get gameStatLives;
+
+  /// Stats column: strokes.
+  ///
+  /// In fr, this message translates to:
+  /// **'coups'**
+  String get gameStatStrokes;
+
+  /// Stats column: targets hit.
+  ///
+  /// In fr, this message translates to:
+  /// **'cibles'**
+  String get gameStatTargets;
+
+  /// Stats column: runs (Baseball).
+  ///
+  /// In fr, this message translates to:
+  /// **'runs'**
+  String get gameStatRuns;
+
+  /// Stats column: targets missed.
+  ///
+  /// In fr, this message translates to:
+  /// **'ratées'**
+  String get gameStatMissed;
+
+  /// Stats column: what remains.
+  ///
+  /// In fr, this message translates to:
+  /// **'reste'**
+  String get gameStatRemaining;
+
+  /// Stats column: turns that counted (Powers of Two).
+  ///
+  /// In fr, this message translates to:
+  /// **'tours comptés'**
+  String get gameStatCountedVisits;
+
+  /// Stats column: beers poured.
+  ///
+  /// In fr, this message translates to:
+  /// **'bières'**
+  String get gameStatBeers;
+
+  /// Stats column: current glass.
+  ///
+  /// In fr, this message translates to:
+  /// **'verre'**
+  String get gameStatGlass;
+
+  /// Stats column: beer spilled.
+  ///
+  /// In fr, this message translates to:
+  /// **'renversé'**
+  String get gameStatSpilled;
+
+  /// Stats column: damage dealt.
+  ///
+  /// In fr, this message translates to:
+  /// **'dégâts'**
+  String get gameStatDamage;
+
+  /// Stats column: lives healed.
+  ///
+  /// In fr, this message translates to:
+  /// **'soins'**
+  String get gameStatHealed;
+
+  /// Stats column: holes sunk (Minigolf).
+  ///
+  /// In fr, this message translates to:
+  /// **'trous rentrés'**
+  String get gameStatHolesSunk;
+
+  /// Stats column: goals scored.
+  ///
+  /// In fr, this message translates to:
+  /// **'buts'**
+  String get gameStatGoals;
+
+  /// Stats column: own goals.
+  ///
+  /// In fr, this message translates to:
+  /// **'csc'**
+  String get gameStatOwnGoals;
+
+  /// Stats column: territories held (Warlord).
+  ///
+  /// In fr, this message translates to:
+  /// **'territoires'**
+  String get gameStatTerritories;
+
+  /// Stats column: forts held (Warlord).
+  ///
+  /// In fr, this message translates to:
+  /// **'forts'**
+  String get gameStatForts;
+
+  /// Stats column: territories conquered (Warlord).
+  ///
+  /// In fr, this message translates to:
+  /// **'conquêtes'**
+  String get gameStatConquests;
+
+  /// Stats column: pieces home (Ludo).
+  ///
+  /// In fr, this message translates to:
+  /// **'rentrés'**
+  String get gameStatHome;
+
+  /// Stats column: captures (Ludo).
+  ///
+  /// In fr, this message translates to:
+  /// **'captures'**
+  String get gameStatCaptures;
+
+  /// Stats column: average over the whole session.
+  ///
+  /// In fr, this message translates to:
+  /// **'moy. session'**
+  String get gameStatSessionAverage;
+
+  /// Stats column: MPR over the whole session.
+  ///
+  /// In fr, this message translates to:
+  /// **'MPR session'**
+  String get gameStatSessionMpr;
+
+  /// How long a game took: visits.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} volée} other{{count} volées}}'**
+  String gameLengthVisits(int count);
+
+  /// How long a game took: darts.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} fléchette} other{{count} fléchettes}}'**
+  String gameLengthDarts(int count);
+
+  /// How long a Cricket game took: rounds.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} round} other{{count} rounds}}'**
+  String gameLengthRounds(int count);
+
+  /// Word shown on a visit that went over.
+  ///
+  /// In fr, this message translates to:
+  /// **'BUST'**
+  String get gameBust;
+
+  /// Word shown on a player who is out.
+  ///
+  /// In fr, this message translates to:
+  /// **'OUT'**
+  String get gameOut;
+
+  /// Word shown on a Killer player who became a killer.
+  ///
+  /// In fr, this message translates to:
+  /// **'KILLER'**
+  String get gameKiller;
+
+  /// X01 player summary: three-dart average.
+  ///
+  /// In fr, this message translates to:
+  /// **'moy. {average}'**
+  String gameSummaryAverage(String average);
+
+  /// X01 player summary: darts thrown.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} fl.'**
+  String gameSummaryDarts(int count);
+
+  /// X01: heading over a player’s previous visit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière volée'**
+  String get gameLastVisit;
+
+  /// The bull’s eye, as a word.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bull'**
+  String get boardBull;
+
+  /// Key: the dart missed the board or the target.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raté'**
+  String get boardMiss;
+
+  /// Key: a visit that scored nothing.
+  ///
+  /// In fr, this message translates to:
+  /// **'0 / raté'**
+  String get boardMissOrZero;
+
+  /// Ring: single.
+  ///
+  /// In fr, this message translates to:
+  /// **'Simple'**
+  String get boardSingle;
+
+  /// Ring: double.
+  ///
+  /// In fr, this message translates to:
+  /// **'Double'**
+  String get boardDouble;
+
+  /// Ring: treble.
+  ///
+  /// In fr, this message translates to:
+  /// **'Triple'**
+  String get boardTriple;
+
+  /// Spoken label of the single key of a number.
+  ///
+  /// In fr, this message translates to:
+  /// **'Simple {number}'**
+  String boardSingleOf(int number);
+
+  /// Spoken label of the double key of a number.
+  ///
+  /// In fr, this message translates to:
+  /// **'Double {number}'**
+  String boardDoubleOf(int number);
+
+  /// Spoken label of the treble key of a number.
+  ///
+  /// In fr, this message translates to:
+  /// **'Triple {number}'**
+  String boardTripleOf(int number);
+
+  /// Spoken label of the inner bull key.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bull, 50'**
+  String get boardBullInner;
+
+  /// Spoken label of the outer bull key.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bull extérieur, 25'**
+  String get boardBullOuter;
+
+  /// Spoken label of a Cricket cell without marks.
+  ///
+  /// In fr, this message translates to:
+  /// **'aucune marque'**
+  String get boardNoMark;
+
+  /// Spoken label of a Cricket cell with marks.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} marque} other{{count} marques}}'**
+  String boardMarks(int count);
+
+  /// Spoken label of a closed Cricket number.
+  ///
+  /// In fr, this message translates to:
+  /// **'fermé'**
+  String get boardClosed;
+
+  /// Cricket: the round being played.
+  ///
+  /// In fr, this message translates to:
+  /// **'Round {number}'**
+  String boardCricketRound(int number);
+
+  /// Spoken label of the drawn dartboard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cible : touchez l’endroit où la fléchette est arrivée'**
+  String get boardDartboardHint;
+
+  /// Visit entry switch: dart by dart on keys.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fléchettes'**
+  String get boardEntryDarts;
+
+  /// Visit entry switch: touching a drawn board.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cible'**
+  String get boardEntryTarget;
+
+  /// Visit entry switch: the visit total.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get boardEntryTotal;
+
+  /// Title of a board: what is thrown at.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cible {target}'**
+  String boardTarget(String target);
+
+  /// Title of a board: the hole being played.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trou {current} / {total}'**
+  String boardHole(int current, int total);
+
+  /// Title of a board: the round being played.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manche {current} / {total}'**
+  String boardRound(int current, int total);
+
+  /// Shanghai: the number of the round.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chiffre {number}'**
+  String boardShanghaiNumber(int number);
+
+  /// Killer: title while players pick their number.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attribution des chiffres'**
+  String get boardKillerAssign;
+
+  /// Golf: how a visit scores.
+  ///
+  /// In fr, this message translates to:
+  /// **'La dernière fléchette compte : D 1 · T 3 · S 4 · à côté 5'**
+  String get boardGolfHint;
+
+  /// Golf: strokes if the player stops here.
+  ///
+  /// In fr, this message translates to:
+  /// **'S’arrêter maintenant : {strokes}'**
+  String boardGolfStop(String strokes);
+
+  /// Number of strokes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} coup} other{{count} coups}}'**
+  String boardStrokes(int count);
+
+  /// Halve-It: the rule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une volée sans touche divise le score par 2'**
+  String get boardHalveItHint;
+
+  /// Around the Clock: the game is over.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour bouclé'**
+  String get boardAroundDone;
+
+  /// Around the Clock: the rule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l’ordre, n’importe quel anneau compte'**
+  String get boardAroundHint;
+
+  /// Bob’s 27: what a visit scores.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque touche : +{score} · aucune touche : −{score}'**
+  String boardBobsHint(int score);
+
+  /// Baseball: the inning being played.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manche {current} / {total}'**
+  String boardInning(int current, int total);
+
+  /// Baseball: an extra inning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manche {number} · prolongation'**
+  String boardInningExtra(int number);
+
+  /// Baseball: runs per ring.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur le {number} : simple 1 · double 2 · triple 3'**
+  String boardBaseballHint(int number);
+
+  /// Hit and Beat: no target yet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle cible'**
+  String get boardNewTarget;
+
+  /// Hit and Beat: who sets the target.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} fixe la cible avec son total'**
+  String boardHitAndBeatSet(String name);
+
+  /// Hit and Beat: the rule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites {target} ou plus, sinon une vie de moins'**
+  String boardHitAndBeatHint(int target);
+
+  /// Powers of Two: the turn being entered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour : {total}'**
+  String boardPowersTurn(int total);
+
+  /// Powers of Two: the rule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un tour compte s’il fait 1, 2, 4, 8, 16, 32, 64 ou 128, sans dépasser ce qui reste'**
+  String get boardPowersHint;
+
+  /// Beer Tap: the rule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bières · verre en cours. Chaque fléchette verse son score en ml, verre de {glass} ml'**
+  String boardBeerTapHint(int glass);
+
+  /// Combat: title while players pick their number.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choix des numéros'**
+  String get boardCombatAssign;
+
+  /// Combat: whose pick it is.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} choisit son numéro'**
+  String boardCombatPick(String name);
+
+  /// Combat: the rule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro adverse : −1, −2, −3 · le vôtre : +1, +2, +3'**
+  String get boardCombatHint;
+
+  /// Radar: this round’s targets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cibles : {spots} (1, 2 et 3 dégâts)'**
+  String boardRadarHint(String spots);
+
+  /// Minigolf: the active player holed out.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} : balle rentrée'**
+  String boardMinigolfIn(String name);
+
+  /// Minigolf: where the hole is and what to aim at.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} : trou à {distance} m, visez le {aim} · triple 1 m, simple 2 m, double 3 m'**
+  String boardMinigolfAim(String name, String distance, int aim);
+
+  /// Minigolf: a player whose ball is in.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} · rentrée'**
+  String boardMinigolfPlayerIn(String name);
+
+  /// Minigolf: a player and the distance to the hole.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} · {distance} m'**
+  String boardMinigolfPlayerDistance(String name, String distance);
+
+  /// Football: sudden death.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prolongation : le prochain but gagne'**
+  String get boardFootballGolden;
+
+  /// Football: where the ball is.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ballon au centre'**
+  String get boardFootballCenter;
+
+  /// Football: where the ball is.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ballon à {distance} du but de {name}'**
+  String boardFootballBall(int distance, String name);
+
+  /// Football: which number a side attacks.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} · attaque le {goal}'**
+  String boardFootballAttack(String name, int goal);
+
+  /// Warlord: title while players pick their first number.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choix des départs'**
+  String get boardWarlordAssign;
+
+  /// Warlord: whose pick it is.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} choisit son numéro de départ'**
+  String boardWarlordPick(String name);
+
+  /// Warlord: a number held as a fort.
+  ///
+  /// In fr, this message translates to:
+  /// **'{number} (fort)'**
+  String boardWarlordFort(int number);
+
+  /// Warlord: numbers nobody holds.
+  ///
+  /// In fr, this message translates to:
+  /// **'À prendre : {numbers}'**
+  String boardWarlordClaim(String numbers);
+
+  /// Warlord: numbers held by others.
+  ///
+  /// In fr, this message translates to:
+  /// **'À attaquer (triple) : {numbers}'**
+  String boardWarlordAttack(String numbers);
+
+  /// Warlord: how to build a fort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Double sur un des vôtres : fort'**
+  String get boardWarlordFortHint;
+
+  /// Ludo: the two dice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dés : {first} et {second}'**
+  String boardHorsesDice(int first, int second);
+
+  /// Ludo: both dice are used.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dés joués : fin de tour'**
+  String get boardHorsesDone;
+
+  /// Ludo: what to hit with one die left.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez le {first} · le 6 sort un pion'**
+  String boardHorsesTouchOne(int first);
+
+  /// Ludo: what to hit with two dice left.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez le {first} ou le {second} · le 6 sort un pion'**
+  String boardHorsesTouchTwo(int first, int second);
+
+  /// Ludo: the square a piece is on.
+  ///
+  /// In fr, this message translates to:
+  /// **'case {number}'**
+  String boardHorsesSquare(int number);
+
+  /// Takes back the latest input.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la saisie'**
+  String get gameInputUndo;
+
+  /// Ends the visit and passes the turn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin de tour'**
+  String get gameEndVisit;
+
+  /// Tooltip of the button leaving the game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour au menu'**
+  String get gameBackToMenu;
+
+  /// Tooltip: brings the input back.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le clavier'**
+  String get gameShowKeyboard;
+
+  /// Tooltip: puts the input away.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer le clavier (mode écran)'**
+  String get gameHideKeyboard;
+
+  /// Tooltip of the share button.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager la session'**
+  String get gameShareSession;
+
+  /// Banner over a guest’s game when the network drops.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion perdue : le score peut ne plus être à jour.'**
+  String get gameShareOffGuest;
+
+  /// Banner over a shared game when the network drops.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion perdue : les autres téléphones ne suivent plus.'**
+  String get gameShareOffHost;
+
+  /// Tooltip: enter fullscreen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plein écran'**
+  String get gameFullscreen;
+
+  /// Tooltip: leave fullscreen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter le plein écran'**
+  String get gameFullscreenExit;
+
+  /// Banner: local storage stopped accepting writes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde interrompue — la reprise peut perdre les coups suivants.'**
+  String get gamePersistFailure;
+
+  /// Banner naming the player who takes the phone.
+  ///
+  /// In fr, this message translates to:
+  /// **'À toi, {name} !'**
+  String gameYourTurn(String name);
+
+  /// Bar title of a guest waiting for a game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Session partagée'**
+  String get gameSharedSession;
+
+  /// A guest waits for the next game.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de la prochaine partie…'**
+  String get gameWaitingNext;
+
+  /// Snackbar when a device joins the shared session.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un appareil a rejoint la session'**
+  String get gameDeviceJoined;
+
+  /// A virtual opponent is throwing.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} joue…'**
+  String gameBotPlaying(String name);
+
+  /// Dialog title when leaving a game in progress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la partie ?'**
+  String get gameCancelTitle;
+
+  /// Dialog body when leaving a game in progress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui a été joué dans cette partie sera effacé. Vous revenez au choix des joueurs et du jeu.'**
+  String get gameCancelBody;
+
+  /// Dialog: stay in the game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer la partie'**
+  String get gameCancelKeep;
+
+  /// Dialog: cancel the game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la partie'**
+  String get gameCancelConfirm;
+
+  /// Dialog title for ending the session.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer la session ?'**
+  String get gameEndSessionTitle;
+
+  /// Dialog body for ending the session.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle passera dans l’historique.'**
+  String get gameEndSessionBody;
+
+  /// Dialog: keep the session going.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer'**
+  String get gameEndSessionKeep;
+
+  /// Dialog: end the session.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer'**
+  String get gameEndSessionConfirm;
+
+  /// Snackbar when a typed total is not possible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Score invalide : {score}'**
+  String gameInvalidScore(int score);
+
+  /// X01 dialog: master-out question.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière fléchette en double ou en triple ?'**
+  String get gameFinishingMasterTitle;
+
+  /// X01 dialog: double-out question.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière fléchette en double ?'**
+  String get gameFinishingDoubleTitle;
+
+  /// X01 dialog: consequence of answering no.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sinon la volée est un bust.'**
+  String get gameFinishingBody;
+
+  /// X01 dialog: answer no.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non, bust'**
+  String get gameFinishingNo;
+
+  /// X01 dialog: darts thrown at a double.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fléchettes sur un double ?'**
+  String get gameDoubleDartsTitle;
+
+  /// X01 dialog: darts the checkout took.
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien de fléchettes ?'**
+  String get gameCheckoutDartsTitle;
+
+  /// Team banner: who throws.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} lance'**
+  String gameThrows(String name);
+
+  /// Team banner: the team’s name.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipe {name}'**
+  String gameTeam(String name);
+
+  /// Game over: the winner of a game.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} {members, plural, one{gagne} other{gagnent}} !'**
+  String gameWinsGame(String name, int members);
+
+  /// Game over: the winner of a leg of a match.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} {members, plural, one{gagne} other{gagnent}} la manche'**
+  String gameWinsLeg(String name, int members);
+
+  /// Game over: the winner of a match.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} {members, plural, one{gagne} other{gagnent}} le match !'**
+  String gameWinsMatch(String name, int members);
+
+  /// Game over: next leg of the match.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manche suivante'**
+  String get gameNextLeg;
+
+  /// Game over: same game again.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejouer'**
+  String get gameRematch;
+
+  /// Game over: change the setup for the next game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partie suivante'**
+  String get gameNextGame;
+
+  /// Game over: reopens an X01 game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le checkout'**
+  String get gameUndoCheckout;
+
+  /// Game over: reopens a game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la dernière saisie'**
+  String get gameUndoLastEntry;
+
+  /// Game over: ends the session.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer la session'**
+  String get gameEndSession;
 }
 
 class _AppLocalizationsDelegate

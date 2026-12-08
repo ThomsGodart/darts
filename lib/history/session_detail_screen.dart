@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../session/session.dart';
 import '../theme/darts_space.dart';
 import '../ui/game_labels.dart';
+import '../l10n/l10n.dart';
 import '../ui/game_stats.dart';
 import '../ui/stats_table_view.dart';
 import 'formatting.dart';
@@ -55,7 +56,7 @@ class SessionDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final state = record.state;
-    final overall = sessionStats(state);
+    final overall = sessionStats(state, context.l10n);
     return Scaffold(
       appBar: AppBar(
         title: Text(sessionDate(record.createdAt)),
@@ -83,7 +84,7 @@ class SessionDetailScreen extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    'Partie ${i + 1} · ${configLabel(game.config)}',
+                    'Partie ${i + 1} · ${configLabel(game.config, context.l10n)}',
                     style: textTheme.titleMedium,
                   ),
                 ),
@@ -100,12 +101,12 @@ class SessionDetailScreen extends StatelessWidget {
             Text(switch (game.winner) {
               final winner? => [
                 '${winner.isTeam ? 'Vainqueurs' : 'Vainqueur'} : ${winner.name}',
-                ?gameLengthLabel(game),
+                ?gameLengthLabel(game, context.l10n),
               ].join(' · '),
               null => 'Non terminée',
             }, style: textTheme.bodyMedium),
             const SizedBox(height: DartsSpace.xs),
-            StatsTableView(stats: gameStats(game)),
+            StatsTableView(stats: gameStats(game, context.l10n)),
           ],
         ],
       ),

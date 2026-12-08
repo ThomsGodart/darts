@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/darts_space.dart';
 import '../theme/darts_tokens.dart';
 import '../session/session.dart';
@@ -167,9 +168,7 @@ class _GameScreenState extends State<GameScreen> {
     if (joined > _joinedSeen) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(content: Text('Un appareil a rejoint la session')),
-        );
+        ..showSnackBar(SnackBar(content: Text(context.l10n.gameDeviceJoined)));
     }
     setState(() => _joinedSeen = joined);
   }
@@ -242,16 +241,16 @@ class _GameScreenState extends State<GameScreen> {
           return Column(
             children: [
               GameBar(
-                label: 'Session partagée',
+                label: context.l10n.gameSharedSession,
                 share: widget.share,
                 fullscreen: widget.fullscreen,
               ),
               ShareOffLineBanner(share: widget.share!),
-              const Expanded(
+              Expanded(
                 child: Center(
                   child: Text(
-                    'En attente de la prochaine partie…',
-                    key: Key('share-waiting'),
+                    context.l10n.gameWaitingNext,
+                    key: const Key('share-waiting'),
                   ),
                 ),
               ),
@@ -271,10 +270,12 @@ class _GameScreenState extends State<GameScreen> {
                   label: [
                     // In a match, the score matters more than the rules.
                     switch (controller.state.match) {
-                      final match? =>
-                        '${matchScoreHeading(match)} : '
-                            '${matchScoreLabel(match, controller.state.matchPlayers)}',
-                      null => configLabel(game.config),
+                      final match? => matchScoreLine(
+                        match,
+                        controller.state.matchPlayers,
+                        context.l10n,
+                      ),
+                      null => configLabel(game.config, context.l10n),
                     },
                   ].join('  ·  '),
                   share: widget.share,
@@ -408,7 +409,7 @@ class _GameScreenState extends State<GameScreen> {
           Padding(
             padding: const EdgeInsets.all(DartsSpace.lg),
             child: Text(
-              '${game.thrower.name} joue…',
+              context.l10n.gameBotPlaying(game.thrower.name),
               key: const Key('bot-playing'),
               style: Theme.of(context).textTheme.headlineSmall,
             ),
@@ -472,12 +473,12 @@ class _GameScreenState extends State<GameScreen> {
       ),
       final HalveItGame game => _dartKeys(
         game,
-        halveItKeys(game.currentTarget),
+        halveItKeys(game.currentTarget, context.l10n),
       ),
       final GolfGame game => _dartKeys(game, ringKeys(game.currentHole)),
       final AroundTheClockGame game => _dartKeys(
         game,
-        aroundTheClockKeys(game),
+        aroundTheClockKeys(game, context.l10n),
       ),
       final Bobs27Game game => _dartKeys(game, bobs27Keys(game)),
       final BaseballGame game => _dartKeys(game, ringKeys(game.inning)),
@@ -562,19 +563,16 @@ class _GameScreenState extends State<GameScreen> {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Annuler la partie ?'),
-            content: const Text(
-              'Ce qui a été joué dans cette partie sera effacé. Vous '
-              'revenez au choix des joueurs et du jeu.',
-            ),
+            title: Text(context.l10n.gameCancelTitle),
+            content: Text(context.l10n.gameCancelBody),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Continuer la partie'),
+                child: Text(context.l10n.gameCancelKeep),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Annuler la partie'),
+                child: Text(context.l10n.gameCancelConfirm),
               ),
             ],
           ),
@@ -595,16 +593,16 @@ class _GameScreenState extends State<GameScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Terminer la session ?'),
-        content: const Text('Elle passera dans l’historique.'),
+        title: Text(context.l10n.gameEndSessionTitle),
+        content: Text(context.l10n.gameEndSessionBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Continuer'),
+            child: Text(context.l10n.gameEndSessionKeep),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Terminer'),
+            child: Text(context.l10n.gameEndSessionConfirm),
           ),
         ],
       ),
@@ -650,7 +648,9 @@ class _GameScreenState extends State<GameScreen> {
     if (result is! Rejected || !context.mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('Score invalide : $score')));
+      ..showSnackBar(
+        SnackBar(content: Text(context.l10n.gameInvalidScore(score))),
+      );
   }
 
   /// A visit total of an X01 game. A total does not say everything the
@@ -691,18 +691,18 @@ Future<bool?> _askFinishingDart(BuildContext context, OutRule outRule) {
     builder: (context) => AlertDialog(
       key: const Key('finishing-dart-dialog'),
       title: Text(switch (outRule) {
-        OutRule.master => 'Dernière fléchette en double ou en triple ?',
-        _ => 'Dernière fléchette en double ?',
+        OutRule.master => context.l10n.gameFinishingMasterTitle,
+        _ => context.l10n.gameFinishingDoubleTitle,
       }),
-      content: const Text('Sinon la volée est un bust.'),
+      content: Text(context.l10n.gameFinishingBody),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Non, bust'),
+          child: Text(context.l10n.gameFinishingNo),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Oui'),
+          child: Text(context.l10n.commonYes),
         ),
       ],
     ),
@@ -716,7 +716,7 @@ Future<int?> _askDoubleDarts(BuildContext context, List<int> counts) {
     context: context,
     builder: (context) => AlertDialog(
       key: const Key('double-darts-dialog'),
-      title: const Text('Fléchettes sur un double ?'),
+      title: Text(context.l10n.gameDoubleDartsTitle),
       actions: [
         for (final count in counts)
           FilledButton.tonal(
@@ -752,7 +752,7 @@ class _ThrowerBanner extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              '${thrower.name} lance',
+              context.l10n.gameThrows(thrower.name),
               style: TextStyle(
                 fontSize: tokens.playerNameFontSize,
                 color: tokens.onActivePlayer,
@@ -763,7 +763,7 @@ class _ThrowerBanner extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              'Équipe ${team.name}',
+              context.l10n.gameTeam(team.name),
               style: textTheme.titleLarge?.copyWith(
                 color: tokens.onActivePlayer,
               ),
@@ -780,7 +780,7 @@ Future<int?> _askCheckoutDarts(BuildContext context, List<int> options) {
   return showDialog<int>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Combien de fléchettes ?'),
+      title: Text(context.l10n.gameCheckoutDartsTitle),
       actions: [
         for (final darts in options)
           FilledButton(
@@ -818,8 +818,8 @@ class _GameOverPanel extends StatelessWidget {
     final game = session.game!;
     final match = session.match;
     final matchIsOpen = match != null && match.winner == null;
-    // A team of several wins in the plural.
-    final wins = game.winner!.members.length > 1 ? 'gagnent' : 'gagne';
+    final l10n = context.l10n;
+    final winner = game.winner!;
     final onChangeSetup = this.onChangeSetup;
     final onRematch = this.onRematch;
     final onUndo = this.onUndo;
@@ -831,23 +831,28 @@ class _GameOverPanel extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // A team of several wins in the plural.
             Text(switch (match) {
-              null => '${game.winner!.name} $wins !',
-              MatchScore(winner: null) =>
-                '${game.winner!.name} $wins la manche',
-              MatchScore() => '${game.winner!.name} $wins le match !',
+              null => l10n.gameWinsGame(winner.name, winner.throwers.length),
+              MatchScore(winner: null) => l10n.gameWinsLeg(
+                winner.name,
+                winner.throwers.length,
+              ),
+              MatchScore() => l10n.gameWinsMatch(
+                winner.name,
+                winner.throwers.length,
+              ),
             }, style: textTheme.headlineMedium),
             if (match != null) ...[
               const SizedBox(height: DartsSpace.xs),
               Text(
-                '${matchScoreHeading(match)} : '
-                '${matchScoreLabel(match, session.matchPlayers)}',
+                matchScoreLine(match, session.matchPlayers, l10n),
                 key: const Key('match-score'),
                 textAlign: TextAlign.center,
                 style: textTheme.titleMedium,
               ),
             ],
-            if (gameLengthLabel(game) case final length?) ...[
+            if (gameLengthLabel(game, l10n) case final length?) ...[
               const SizedBox(height: DartsSpace.xs),
               Text(
                 length,
@@ -858,7 +863,7 @@ class _GameOverPanel extends StatelessWidget {
             const SizedBox(height: DartsSpace.sm),
             StatsTableView(
               key: const Key('game-averages'),
-              stats: gameOverStats(session),
+              stats: gameOverStats(session, l10n),
             ),
             if (onRematch != null) ...[
               const SizedBox(height: DartsSpace.lg),
@@ -871,7 +876,7 @@ class _GameOverPanel extends StatelessWidget {
                   // The text theme's colour is the surface's: on a filled
                   // button it would be light on light.
                   label: Text(
-                    matchIsOpen ? 'Manche suivante' : 'Rejouer',
+                    matchIsOpen ? l10n.gameNextLeg : l10n.gameRematch,
                     style: textTheme.titleLarge?.copyWith(
                       color: Theme.of(context).colorScheme.onPrimary,
                     ),
@@ -888,22 +893,22 @@ class _GameOverPanel extends StatelessWidget {
                   TextButton.icon(
                     onPressed: onChangeSetup,
                     icon: const Icon(Icons.group),
-                    label: const Text('Partie suivante'),
+                    label: Text(l10n.gameNextGame),
                   ),
                 if (onUndo != null)
                   TextButton.icon(
                     onPressed: onUndo,
                     icon: const Icon(Icons.undo),
                     label: Text(switch (game) {
-                      X01Game() => 'Annuler le checkout',
-                      _ => 'Annuler la dernière saisie',
+                      X01Game() => l10n.gameUndoCheckout,
+                      _ => l10n.gameUndoLastEntry,
                     }),
                   ),
                 if (onEnd != null)
                   TextButton.icon(
                     onPressed: onEnd,
                     icon: const Icon(Icons.flag_outlined),
-                    label: const Text('Terminer la session'),
+                    label: Text(l10n.gameEndSession),
                   ),
               ],
             ),

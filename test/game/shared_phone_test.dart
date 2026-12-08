@@ -1,3 +1,4 @@
+import 'package:darts_points_counter/l10n/l10n.dart';
 import 'package:darts_points_counter/game/game_screen.dart';
 import 'package:darts_points_counter/game/screen_awake.dart';
 import 'package:darts_points_counter/session/session.dart';
@@ -33,6 +34,9 @@ Future<SessionController> pumpGame(
     ..startGame([alice, bob], config: X01Config(startScore: startScore));
   await tester.pumpWidget(
     MaterialApp(
+      locale: const Locale('fr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: themeById(defaultThemeId),
       home: Builder(
         builder: (context) => Scaffold(

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../session/session.dart';
 import 'input_pane.dart';
 import 'score_list.dart';
 
 /// "7", or "Bull" for the bull's sector.
-String _numberLabel(int sector) =>
-    sector == Dart.bullSector ? 'Bull' : '$sector';
+String _numberLabel(int sector, AppLocalizations l10n) =>
+    sector == Dart.bullSector ? l10n.boardBull : '$sector';
 
 /// Each player's next number in an Around the Clock game.
 class AroundTheClockBoard extends StatelessWidget {
@@ -18,9 +19,11 @@ class AroundTheClockBoard extends StatelessWidget {
   Widget build(BuildContext context) => ScoreList(
     key: const Key('around-the-clock-board'),
     title: game.isFinished
-        ? 'Tour bouclé'
-        : 'Cible ${_numberLabel(game.activeTarget)}',
-    hint: 'Dans l’ordre, n’importe quel anneau compte',
+        ? context.l10n.boardAroundDone
+        : context.l10n.boardTarget(
+            _numberLabel(game.activeTarget, context.l10n),
+          ),
+    hint: context.l10n.boardAroundHint,
     lines: [
       for (final (i, score) in game.scores.indexed)
         (
@@ -33,9 +36,12 @@ class AroundTheClockBoard extends StatelessWidget {
 }
 
 /// The one key of Around the Clock: the active player's number.
-List<DartKey> aroundTheClockKeys(AroundTheClockGame game) => [
+List<DartKey> aroundTheClockKeys(
+  AroundTheClockGame game,
+  AppLocalizations l10n,
+) => [
   (
-    _numberLabel(game.activeTarget),
+    _numberLabel(game.activeTarget, l10n),
     game.activeTarget == Dart.bullSector
         ? Dart.outerBull
         : Dart.single(game.activeTarget),
@@ -58,15 +64,15 @@ class Bobs27Board extends StatelessWidget {
     final target = game.currentTarget;
     return ScoreList(
       key: const Key('bobs-27-board'),
-      title: 'Cible ${target.notation}',
-      hint:
-          'Chaque touche : +${target.score} · '
-          'aucune touche : −${target.score}',
+      title: context.l10n.boardTarget(target.notation),
+      hint: context.l10n.boardBobsHint(target.score),
       lines: [
         for (final (i, score) in game.scores.indexed)
           (
             name: score.player.name,
-            value: score.isOut ? 'OUT  ${score.points}' : '${score.points}',
+            value: score.isOut
+                ? '${context.l10n.gameOut}  ${score.points}'
+                : '${score.points}',
             isActive: i == game.activeIndex && !game.isFinished,
           ),
       ],
@@ -83,7 +89,7 @@ class CountUpBoard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ScoreList(
     key: const Key('count-up-board'),
-    title: 'Manche ${game.round} / ${game.config.rounds}',
+    title: context.l10n.boardRound(game.round, game.config.rounds),
     lines: [
       for (final (i, score) in game.scores.indexed)
         if (i == game.activeIndex && !game.isFinished)
@@ -108,9 +114,9 @@ class BaseballBoard extends StatelessWidget {
   Widget build(BuildContext context) => ScoreList(
     key: const Key('baseball-board'),
     title: game.inning > baseballInnings
-        ? 'Manche ${game.inning} · prolongation'
-        : 'Manche ${game.inning} / $baseballInnings',
-    hint: 'Sur le ${game.inning} : simple 1 · double 2 · triple 3',
+        ? context.l10n.boardInningExtra(game.inning)
+        : context.l10n.boardInning(game.inning, baseballInnings),
+    hint: context.l10n.boardBaseballHint(game.inning),
     lines: [
       // Runs are counted dart by dart: the score is already up to date.
       for (final (i, score) in game.scores.indexed)

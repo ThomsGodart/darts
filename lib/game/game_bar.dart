@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../share/session_share.dart';
 import '../share/share_dialogs.dart';
 import '../theme/darts_space.dart';
@@ -41,7 +42,7 @@ class GameBar extends StatelessWidget {
       children: [
         IconButton(
           key: const Key('leave-game'),
-          tooltip: 'Retour au menu',
+          tooltip: context.l10n.gameBackToMenu,
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
@@ -57,8 +58,8 @@ class GameBar extends StatelessWidget {
           IconButton(
             key: const Key('toggle-keyboard'),
             tooltip: keyboardHidden
-                ? 'Afficher le clavier'
-                : 'Masquer le clavier (mode écran)',
+                ? context.l10n.gameShowKeyboard
+                : context.l10n.gameHideKeyboard,
             icon: Icon(
               keyboardHidden
                   ? Icons.keyboard_outlined
@@ -72,7 +73,7 @@ class GameBar extends StatelessWidget {
             listenable: share,
             builder: (context, _) => IconButton(
               key: const Key('share-session'),
-              tooltip: 'Partager la session',
+              tooltip: context.l10n.gameShareSession,
               icon: Icon(switch (share) {
                 _ when share.isOffLine => Icons.cloud_off,
                 _ when share.isOn => Icons.cast_connected,
@@ -109,8 +110,8 @@ class ShareOffLineBanner extends StatelessWidget {
         ),
         child: Text(
           share.isGuest
-              ? 'Connexion perdue : le score peut ne plus être à jour.'
-              : 'Connexion perdue : les autres téléphones ne suivent plus.',
+              ? context.l10n.gameShareOffGuest
+              : context.l10n.gameShareOffHost,
           textAlign: TextAlign.center,
           style: TextStyle(color: colors.onErrorContainer),
         ),

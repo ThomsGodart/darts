@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../theme/darts_space.dart';
 import '../ui/game_stats.dart';
@@ -23,8 +24,8 @@ class KillerBoard extends StatelessWidget {
         children: [
           Text(
             game.phase == KillerPhase.assigning
-                ? 'Attribution des chiffres'
-                : 'Killer',
+                ? context.l10n.boardKillerAssign
+                : context.l10n.kindKiller,
             key: const Key('killer-phase'),
             textAlign: TextAlign.center,
             style: textTheme.titleLarge,
@@ -44,15 +45,18 @@ class KillerBoard extends StatelessWidget {
                       [
                         score.player.name,
                         if (score.number != null) '· ${score.number}',
-                        if (score.isKiller) '· KILLER',
-                        if (score.isOut) '· OUT',
+                        if (score.isKiller) '· ${context.l10n.gameKiller}',
+                        if (score.isOut) '· ${context.l10n.gameOut}',
                       ].join(' '),
                       style: i == game.activeIndex
                           ? textTheme.titleLarge
                           : textTheme.titleMedium,
                     ),
                   ),
-                  Text(killerLivesLabel(score), style: textTheme.headlineSmall),
+                  Text(
+                    killerLivesLabel(score, context.l10n),
+                    style: textTheme.headlineSmall,
+                  ),
                 ],
               ),
             ),
@@ -114,7 +118,9 @@ class KillerPlayInput extends StatelessWidget {
         onSector: (sector) => onDart(Dart.double(sector)),
       ),
       Row(
-        children: [PadKey(label: 'Raté', onTap: () => onDart(Dart.miss))],
+        children: [
+          PadKey(label: context.l10n.boardMiss, onTap: () => onDart(Dart.miss)),
+        ],
       ),
     ],
   );

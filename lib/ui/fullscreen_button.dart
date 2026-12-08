@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import 'app_fullscreen.dart';
 
 /// Toggles in-app fullscreen; hidden when the platform cannot do it.
@@ -15,7 +16,9 @@ class FullscreenButton extends StatelessWidget {
       listenable: fullscreen,
       builder: (context, _) => IconButton(
         key: const Key('toggle-fullscreen'),
-        tooltip: fullscreen.isActive ? 'Quitter le plein écran' : 'Plein écran',
+        tooltip: fullscreen.isActive
+            ? context.l10n.gameFullscreenExit
+            : context.l10n.gameFullscreen,
         icon: Icon(
           fullscreen.isActive ? Icons.fullscreen_exit : Icons.fullscreen,
         ),
