@@ -112,7 +112,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (record == null || !mounted) return;
     try {
       await widget.launcher.setSessionHidden(record, false);
-    } catch (_) {
+    } catch (error) {
+      debugPrint('History: session not shown again: $error');
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.historyHideFailed)));
@@ -196,6 +197,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 when data.shown.any((r) => !r.fromFriend))
               PopupMenuButton<void>(
                 key: const Key('history-menu'),
+                tooltip: context.l10n.historyMenuTooltip,
                 itemBuilder: (context) => [
                   PopupMenuItem(
                     onTap: () => _deleteAll(
@@ -211,10 +213,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
           builder: (context) {
             if (snapshot.hasError) {
               return Center(
-                child: Text(
-                  context.l10n.historyLoadError,
-                  key: Key('history-load-error'),
-                  textAlign: TextAlign.center,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      context.l10n.historyLoadError,
+                      key: const Key('history-load-error'),
+                      textAlign: TextAlign.center,
+                    ),
+                    TextButton(
+                      key: const Key('history-retry'),
+                      onPressed: _reload,
+                      child: Text(context.l10n.accountSyncRetry),
+                    ),
+                  ],
                 ),
               );
             }

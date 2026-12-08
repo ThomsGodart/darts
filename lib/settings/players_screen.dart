@@ -68,24 +68,37 @@ class _PlayersScreenState extends State<PlayersScreen> {
       ),
     );
     if (confirmed != true) return;
-    for (final player in chosen) {
-      await widget.catalog.remove(player);
+    try {
+      for (final player in chosen) {
+        await widget.catalog.remove(player);
+      }
+      _selected.clear();
+    } catch (error) {
+      debugPrint('Players: not removed: $error');
+      _say(l10n.playersActionFailed);
+    } finally {
+      await _load();
     }
-    _selected.clear();
-    await _load();
+  }
+
+  void _say(String text) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    }
   }
 
   Future<void> _restore(Player player) async {
-    final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     try {
       await widget.catalog.restore(player);
     } on ArgumentError {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.playersRestoreTaken(player.name))),
-      );
+      _say(l10n.playersRestoreTaken(player.name));
+    } catch (error) {
+      debugPrint('Players: not restored: $error');
+      _say(l10n.playersActionFailed);
+    } finally {
+      await _load();
     }
-    await _load();
   }
 
   Widget _row(Player player, AppLocalizations l10n) {
@@ -93,14 +106,14 @@ class _PlayersScreenState extends State<PlayersScreen> {
     if (own || player.isFriend) {
       return ListTile(
         key: Key('player-row-${player.id}'),
-        leading: PlayerAvatar(player: player, size: 24),
+        leading: PlayerAvatar(player: player, size: DartsSpace.avatarSm),
         title: Text(player.name),
         subtitle: Text(own ? l10n.playersOwnHint : l10n.playersFriendHint),
       );
     }
     final tile = CheckboxListTile(
       key: Key('player-row-${player.id}'),
-      secondary: PlayerAvatar(player: player, size: 24),
+      secondary: PlayerAvatar(player: player, size: DartsSpace.avatarSm),
       title: Text(player.name),
       value: _selected.contains(player.id),
       onChanged: (checked) => setState(() {
@@ -155,8 +168,14 @@ class _PlayersScreenState extends State<PlayersScreen> {
       ),
     );
     if (friend == null) return;
-    await widget.catalog.link(player, friend);
-    await _load();
+    try {
+      await widget.catalog.link(player, friend);
+    } catch (error) {
+      debugPrint('Players: not linked: $error');
+      _say(l10n.playersActionFailed);
+    } finally {
+      await _load();
+    }
   }
 
   @override
@@ -181,7 +200,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                       for (final player in _archived)
                         ListTile(
                           key: Key('archived-row-${player.id}'),
-                          leading: PlayerAvatar(player: player, size: 24),
+                          leading: PlayerAvatar(player: player, size: DartsSpace.avatarSm),
                           title: Text(player.name),
                           trailing: TextButton(
                             key: Key('player-restore-${player.id}'),

@@ -147,10 +147,20 @@ class _StatsScreenState extends State<StatsScreen> {
           ),
           body: switch (snapshot) {
             AsyncSnapshot(hasError: true) => Center(
-              child: Text(
-                context.l10n.statsLoadError,
-                key: Key('stats-load-error'),
-                textAlign: TextAlign.center,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    context.l10n.statsLoadError,
+                    key: const Key('stats-load-error'),
+                    textAlign: TextAlign.center,
+                  ),
+                  TextButton(
+                    key: const Key('stats-retry'),
+                    onPressed: _reload,
+                    child: Text(context.l10n.accountSyncRetry),
+                  ),
+                ],
               ),
             ),
             _ when games == null => const Center(

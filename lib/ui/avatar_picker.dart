@@ -98,7 +98,7 @@ class _AvatarPickerState extends State<_AvatarPicker> {
               key: const Key('avatar-preview'),
               icon: _icon,
               color: _color,
-              size: 72,
+              size: DartsSpace.avatarXl,
             ),
           ),
           const SizedBox(height: DartsSpace.lg),
@@ -137,7 +137,11 @@ class _AvatarPickerState extends State<_AvatarPicker> {
                   onTap: () => setState(() => _color = id),
                   fill: avatarColorOf(id),
                   child: id == _color
-                      ? const Icon(Icons.check, color: Colors.white, size: 24)
+                      ? const Icon(
+                          Icons.check,
+                          color: avatarOnColor,
+                          size: DartsSpace.avatarSm,
+                        )
                       : null,
                 ),
             ],

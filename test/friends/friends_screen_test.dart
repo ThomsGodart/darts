@@ -200,7 +200,7 @@ void main() {
     await pumpFriends(tester, ana);
 
     expect(
-      find.text('Connexion nécessaire pour ajouter un ami'),
+      find.text('Connexion impossible. Vérifiez le réseau, puis réessayez.'),
       findsOneWidget,
     );
     final add = tester.widget<FilledButton>(

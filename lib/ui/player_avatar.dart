@@ -47,6 +47,6 @@ class AvatarBadge extends StatelessWidget {
       shape: BoxShape.circle,
       color: avatarColorOf(color),
     ),
-    child: avatarGlyph(icon, size * 0.6, Colors.white),
+    child: avatarGlyph(icon, size * 0.6, avatarOnColor),
   );
 }

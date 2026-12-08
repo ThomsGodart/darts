@@ -10,6 +10,7 @@ Source of truth in code: `lib/theme/app_themes.dart` (`ColorScheme.fromSeed`, li
 - **Themes:** two, from the same seed (`lib/theme/app_themes.dart`). **Sombre** (dark) is the default and unchanged. **Clair** (light) is `ColorScheme.fromSeed(..., brightness: Brightness.light)` with its own `DartsTokens`: activePlayer amber `#FFB300` (black text, 11.7:1), bust `#B71C1C` (white text, 6.6:1), checkout `#1B5E20` (white text, 7.9:1), cricketMark `#212121` and cricketClosed `#1B5E20` on the light surface (15.4:1 and 7.5:1, still 13.6:1 and 6.7:1 on the active column), dead row `#E0E0E0` with `#616161` text (4.7:1). The same contrast tests run on both themes (`test/theme/app_themes_test.dart`). Setting `themeMode`: Sombre (default) / Clair / Système, applied at once; `MaterialApp` gets `theme` (light), `darkTheme` and `themeMode`.
 - **Spacing:** `DartsSpace` xxs 2, xs 4, sm 8, md 12, lg 16, xl 24, xxl 32. Screen padding `lg`; between groups `xl`.
 - **Touch:** every tappable at least `DartsSpace.tap` (48 × 48).
+- **Sizes:** `DartsSpace.primaryActionHeight` 56 (main button), `avatarSm/Md/Lg/Xl` 24/32/40/72, `qrSize` 220, `skeletonHeight` 96, `cardRadius` 12, `menuMinWidth`/`menuMaxWidth` 200/280.
 - **Type:** Material 3 text theme; scoreboard sizes from `DartsTokens`. No size under 12 sp. Layout must hold at 200 % text scale.
 - **Shape:** Material 3 defaults (cards 12, buttons full round).
 - **Motion:** Material defaults; nothing animates during a visit except the turn change. Respect reduced motion.
@@ -17,7 +18,7 @@ Source of truth in code: `lib/theme/app_themes.dart` (`ColorScheme.fromSeed`, li
 
 ### New: avatars (`lib/theme/avatar_palette.dart`)
 
-A player's avatar is a filled circle in one of 10 colours with a white icon. The same 10 colours in light and dark themes; white on each is at least 3:1 (tested).
+A player's avatar is a filled circle in one of 10 colours with a white icon.  The icon colour is `avatarOnColor` and the QR background `qrBackground`, both named in `avatar_palette.dart`. The same 10 colours in light and dark themes; white on each is at least 3:1 (tested).
 
 | Id | Colour | | Id | Colour |
 |---|---|---|---|---|

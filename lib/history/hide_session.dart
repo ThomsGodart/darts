@@ -17,7 +17,8 @@ Future<bool> hideWithUndo(
   final messenger = ScaffoldMessenger.of(context);
   try {
     await launcher.setSessionHidden(record, true);
-  } catch (_) {
+  } catch (error) {
+    debugPrint('History: session not hidden: $error');
     messenger.showSnackBar(SnackBar(content: Text(l10n.historyHideFailed)));
     return false;
   }
@@ -31,7 +32,8 @@ Future<bool> hideWithUndo(
         onPressed: () async {
           try {
             await launcher.setSessionHidden(record, false);
-          } catch (_) {
+          } catch (error) {
+            debugPrint('History: session not shown again: $error');
             messenger.showSnackBar(
               SnackBar(content: Text(l10n.historyHideFailed)),
             );

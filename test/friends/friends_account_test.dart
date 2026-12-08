@@ -30,10 +30,11 @@ void main() {
     await tester.tap(find.byKey(const Key('friends-row')));
     await tester.pumpAndSettle();
     // The server has no own player for this account yet: the screen opens
-    // and says so rather than showing a code.
+    // and says the claim was refused rather than showing a code.
     expect(
       find.text(
-        'Votre profil n’est pas encore prêt. Synchronisez, puis réessayez.',
+        'Votre joueur n’a pas pu être lié à votre compte. '
+        'Déconnectez-vous puis reconnectez-vous pour réessayer.',
       ),
       findsOneWidget,
     );

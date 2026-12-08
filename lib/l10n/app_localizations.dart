@@ -3962,12 +3962,6 @@ abstract class AppLocalizations {
   /// **'Partagez votre code pour jouer avec vos amis'**
   String get friendsEmpty;
 
-  /// Friends: shown when the server cannot be reached; the actions are disabled.
-  ///
-  /// In fr, this message translates to:
-  /// **'Connexion nécessaire pour ajouter un ami'**
-  String get friendsOffline;
-
   /// Friends: menu entry drawing a new code, and title of its confirmation.
   ///
   /// In fr, this message translates to:
@@ -4051,6 +4045,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Impossible de retirer cet ami.'**
   String get friendsRemoveFailed;
+
+  /// Friends: the server could not be reached (load or action); the actions wait for a retry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion impossible. Vérifiez le réseau, puis réessayez.'**
+  String get friendsConnectionFailed;
+
+  /// Friends: snackbar when the sync after a friends change failed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La synchronisation a échoué ; elle sera retentée.'**
+  String get friendsSyncFailed;
+
+  /// Friends: the server refused to bind the own player to the account; permanent until the next sign-in.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre joueur n’a pas pu être lié à votre compte. Déconnectez-vous puis reconnectez-vous pour réessayer.'**
+  String get friendsClaimRefused;
+
+  /// Friends: tooltip of the menu of a friend's row.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus d’actions pour {name}'**
+  String friendsMoreActions(String name);
+
+  /// History: tooltip of the top-bar menu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus d’actions sur l’historique'**
+  String get historyMenuTooltip;
+
+  /// Players screen: snackbar when removing, restoring or linking a player failed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Action impossible. Réessayez.'**
+  String get playersActionFailed;
 
   /// Players: row menu entry linking a local player to a friend, and title of the friend choice.
   ///

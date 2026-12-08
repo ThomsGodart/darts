@@ -2450,9 +2450,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friendsEmpty => 'Share your code to play with your friends';
 
   @override
-  String get friendsOffline => 'A connection is needed to add a friend';
-
-  @override
   String get friendsChangeCode => 'Change code';
 
   @override
@@ -2498,6 +2495,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendsRemoveFailed => 'Could not remove this friend.';
+
+  @override
+  String get friendsConnectionFailed =>
+      'Could not connect. Check your network, then try again.';
+
+  @override
+  String get friendsSyncFailed => 'Sync failed; it will be tried again.';
+
+  @override
+  String get friendsClaimRefused =>
+      'Your player could not be linked to your account. Sign out and back in to try again.';
+
+  @override
+  String friendsMoreActions(String name) {
+    return 'More actions for $name';
+  }
+
+  @override
+  String get historyMenuTooltip => 'More history actions';
+
+  @override
+  String get playersActionFailed => 'Could not do that. Try again.';
 
   @override
   String get playersLink => 'Link to a friend';

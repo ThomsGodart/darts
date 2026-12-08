@@ -2466,9 +2466,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get friendsEmpty => 'Partagez votre code pour jouer avec vos amis';
 
   @override
-  String get friendsOffline => 'Connexion nécessaire pour ajouter un ami';
-
-  @override
   String get friendsChangeCode => 'Changer de code';
 
   @override
@@ -2514,6 +2511,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get friendsRemoveFailed => 'Impossible de retirer cet ami.';
+
+  @override
+  String get friendsConnectionFailed =>
+      'Connexion impossible. Vérifiez le réseau, puis réessayez.';
+
+  @override
+  String get friendsSyncFailed =>
+      'La synchronisation a échoué ; elle sera retentée.';
+
+  @override
+  String get friendsClaimRefused =>
+      'Votre joueur n’a pas pu être lié à votre compte. Déconnectez-vous puis reconnectez-vous pour réessayer.';
+
+  @override
+  String friendsMoreActions(String name) {
+    return 'Plus d’actions pour $name';
+  }
+
+  @override
+  String get historyMenuTooltip => 'Plus d’actions sur l’historique';
+
+  @override
+  String get playersActionFailed => 'Action impossible. Réessayez.';
 
   @override
   String get playersLink => 'Lier à un ami';

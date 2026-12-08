@@ -7,6 +7,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../sync/cloud.dart';
+import '../theme/avatar_palette.dart';
 import '../theme/darts_space.dart';
 import '../ui/player_avatar.dart';
 import 'friend_code.dart';
@@ -15,11 +16,16 @@ import 'friends_gateway.dart';
 /// Why the server could not be asked.
 enum _Problem { offline, notReady, noOwnPlayer }
 
-_Problem _problemOf(Object error) => switch (error) {
-  CloudNotReady() => _Problem.notReady,
-  CloudRefused() => _Problem.noOwnPlayer,
-  _ => _Problem.offline,
-};
+_Problem _problemOf(Object error) {
+  if (error is! CloudNotReady && error is! CloudRefused) {
+    debugPrint('Friends: server not reached: $error');
+  }
+  return switch (error) {
+    CloudNotReady() => _Problem.notReady,
+    CloudRefused() => _Problem.noOwnPlayer,
+    _ => _Problem.offline,
+  };
+}
 
 /// What the screen shows once the server answered.
 class _Data {
@@ -37,9 +43,15 @@ class FriendsScreen extends StatefulWidget {
     required this.friends,
     required this.onFriendsChanged,
     this.initialCode,
+    this.claimRefused,
   });
 
   final FriendsGateway friends;
+
+  /// Whether the server refused to bind the own player to the account
+  /// (`AccountController.ownPlayerClaimRefused`): said instead of the
+  /// generic "profile not ready".
+  final bool Function()? claimRefused;
 
   /// Called when the friends may have changed, so that the device brings
   /// them into its players (a sync).
@@ -58,6 +70,9 @@ class _FriendsScreenState extends State<FriendsScreen> {
   var _loaded = false;
 
   FriendsGateway get _gateway => widget.friends;
+
+  bool get _claimRefused =>
+      _problem == _Problem.noOwnPlayer && (widget.claimRefused?.call() ?? false);
 
   @override
   void initState() {
@@ -98,10 +113,28 @@ class _FriendsScreenState extends State<FriendsScreen> {
   Future<void> _friendsChanged() async {
     try {
       await widget.onFriendsChanged();
-    } catch (_) {
-      // The next sync brings them.
+    } catch (error) {
+      debugPrint('Friends: sync after a change failed: $error');
+      if (mounted) _say(context.l10n.friendsSyncFailed);
     }
   }
+
+  /// An action failed: says so, and reads the server again, so that a
+  /// passing error does not leave the actions disabled.
+  Future<void> _actionFailed(Object error, [String? message]) async {
+    final problem = _problemOf(error);
+    if (!mounted) return;
+    _say(message ?? _problemText(context.l10n, problem));
+    await _load();
+  }
+
+  String _problemText(AppLocalizations l10n, _Problem problem) =>
+      switch (problem) {
+        _Problem.offline => l10n.friendsConnectionFailed,
+        _Problem.notReady => l10n.accountProblemServerNotReady,
+        _Problem.noOwnPlayer when _claimRefused => l10n.friendsClaimRefused,
+        _Problem.noOwnPlayer => l10n.friendsNoOwnPlayer,
+      };
 
   /// Brings in friends accepted since the last sync, and opens the add
   /// dialog for a code the page address carried.
@@ -127,10 +160,11 @@ class _FriendsScreenState extends State<FriendsScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox.square(
-            dimension: 220,
+            dimension: DartsSpace.qrSize,
             child: QrImageView(
               data: friendLink(code),
-              backgroundColor: Colors.white,
+              backgroundColor: qrBackground,
+              semanticsLabel: context.l10n.friendsQrTitle,
             ),
           ),
           const SizedBox(height: DartsSpace.md),
@@ -171,7 +205,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     try {
       await _gateway.answer(request.fromUser, accept: accept);
     } catch (error) {
-      if (mounted) setState(() => _problem = _problemOf(error));
+      await _actionFailed(error);
       return;
     }
     await _load();
@@ -201,7 +235,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     try {
       await _gateway.changeCode();
     } catch (error) {
-      if (mounted) setState(() => _problem = _problemOf(error));
+      await _actionFailed(error);
       return;
     }
     await _load();
@@ -233,10 +267,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     try {
       await _gateway.remove(friend.userId);
     } catch (error) {
-      if (mounted) {
-        setState(() => _problem = _problemOf(error));
-        _say(l10n.friendsRemoveFailed);
-      }
+      await _actionFailed(error, l10n.friendsRemoveFailed);
       return;
     }
     await _load();
@@ -274,15 +305,25 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 if (_problem case final problem?)
                   Padding(
                     padding: const EdgeInsets.only(bottom: DartsSpace.md),
-                    child: Text(
-                      switch (problem) {
-                        _Problem.offline => l10n.friendsOffline,
-                        _Problem.notReady => l10n.accountProblemServerNotReady,
-                        _Problem.noOwnPlayer => l10n.friendsNoOwnPlayer,
-                      },
-                      key: const Key('friends-problem'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.error,
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _problemText(l10n, problem),
+                            key: const Key('friends-problem'),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.error,
+                            ),
+                          ),
+                          if (!_claimRefused)
+                            TextButton(
+                              key: const Key('friends-retry'),
+                              onPressed: _load,
+                              child: Text(l10n.accountSyncRetry),
+                            ),
+                        ],
                       ),
                     ),
                   ),
@@ -367,7 +408,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 request.avatarIcon,
                 request.avatarColor,
               ),
-              size: 40,
+              size: DartsSpace.avatarLg,
             ),
             title: Text(request.name),
           ),
@@ -413,11 +454,12 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 friend.avatarIcon,
                 friend.avatarColor,
               ),
-              size: 40,
+              size: DartsSpace.avatarLg,
             ),
             title: Text(friend.name),
             trailing: PopupMenuButton<void>(
               key: Key('friend-menu-${friend.userId}'),
+              tooltip: l10n.friendsMoreActions(friend.name),
               enabled: online,
               itemBuilder: (_) => [
                 PopupMenuItem(
@@ -483,9 +525,12 @@ class _AddFriendDialogState extends State<_AddFriendDialog> {
           error = (l10n) => l10n.friendsNoOwnPlayer;
       }
     } catch (e) {
-      error = e is CloudNotReady
-          ? (l10n) => l10n.accountProblemServerNotReady
-          : (l10n) => l10n.friendsOffline;
+      debugPrint('Friends: request not sent: $e');
+      error = switch (e) {
+        CloudNotReady() => (l10n) => l10n.accountProblemServerNotReady,
+        CloudRefused() => (l10n) => l10n.friendsNoOwnPlayer,
+        _ => (l10n) => l10n.friendsConnectionFailed,
+      };
     }
     if (mounted) {
       setState(() {
@@ -501,18 +546,30 @@ class _AddFriendDialogState extends State<_AddFriendDialog> {
     return AlertDialog(
       scrollable: true,
       title: Text(l10n.friendsAdd),
-      content: TextField(
-        key: const Key('friend-code-field'),
-        controller: _code,
-        autofocus: true,
-        enabled: !_busy,
-        autocorrect: false,
-        textCapitalization: TextCapitalization.characters,
-        decoration: InputDecoration(
-          labelText: l10n.friendsCodeLabel,
-          errorText: _error?.call(l10n),
-        ),
-        onSubmitted: (_) => _send(),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            key: const Key('friend-code-field'),
+            controller: _code,
+            autofocus: true,
+            enabled: !_busy,
+            autocorrect: false,
+            textCapitalization: TextCapitalization.characters,
+            decoration: InputDecoration(
+              labelText: l10n.friendsCodeLabel,
+              error: _error == null
+                  ? null
+                  : Semantics(liveRegion: true, child: Text(_error!(l10n))),
+            ),
+            onSubmitted: (_) => _send(),
+          ),
+          if (_busy)
+            const Padding(
+              padding: EdgeInsets.only(top: DartsSpace.md),
+              child: LinearProgressIndicator(key: Key('friend-code-busy')),
+            ),
+        ],
       ),
       actions: [
         TextButton(

@@ -106,8 +106,11 @@ class AccountMenuButton extends StatelessWidget {
             height: DartsSpace.tap,
           ),
           icon: user != null && own != null
-              ? PlayerAvatar(player: own, size: 32)
-              : const Icon(Icons.account_circle_outlined, size: 32),
+              ? PlayerAvatar(player: own, size: DartsSpace.avatarMd)
+              : const Icon(
+                Icons.account_circle_outlined,
+                size: DartsSpace.avatarMd,
+              ),
           onPressed: () =>
               controller.isOpen ? controller.close() : controller.open(),
         ),
@@ -135,13 +138,19 @@ class _MenuHeader extends StatelessWidget {
         vertical: DartsSpace.sm,
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 200, maxWidth: 280),
+        constraints: const BoxConstraints(
+          minWidth: DartsSpace.menuMinWidth,
+          maxWidth: DartsSpace.menuMaxWidth,
+        ),
         child: Row(
           children: [
             if (own != null)
-              PlayerAvatar(player: own, size: 32)
+              PlayerAvatar(player: own, size: DartsSpace.avatarMd)
             else
-              const Icon(Icons.account_circle_outlined, size: 32),
+              const Icon(
+                Icons.account_circle_outlined,
+                size: DartsSpace.avatarMd,
+              ),
             const SizedBox(width: DartsSpace.md),
             Expanded(
               child: Column(

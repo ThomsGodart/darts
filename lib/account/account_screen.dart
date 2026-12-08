@@ -72,6 +72,7 @@ Future<void> openFriends(
     builder: (_) => FriendsScreen(
       friends: account.friends!,
       onFriendsChanged: account.sync,
+      claimRefused: () => account.ownPlayerClaimRefused,
       initialCode: code,
     ),
   ),
@@ -318,11 +319,14 @@ class _SignInPanelState extends State<SignInPanel> {
         ),
         if (error != null) ...[
           const SizedBox(height: DartsSpace.md),
-          Text(
-            error,
-            key: const Key('account-error'),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.error,
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              error,
+              key: const Key('account-error'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.error,
+              ),
             ),
           ),
         ],
@@ -558,9 +562,12 @@ class _SignedInState extends State<_SignedIn> {
                 alignment: Alignment.bottomRight,
                 children: [
                   if (own != null)
-                    PlayerAvatar(player: own, size: 72)
+                    PlayerAvatar(player: own, size: DartsSpace.avatarXl)
                   else
-                    const Icon(Icons.account_circle_outlined, size: 72),
+                    const Icon(
+                      Icons.account_circle_outlined,
+                      size: DartsSpace.avatarXl,
+                    ),
                   if (own != null)
                     Container(
                       padding: const EdgeInsets.all(DartsSpace.xs),
@@ -607,14 +614,17 @@ class _SignedInState extends State<_SignedIn> {
         Row(
           children: [
             Expanded(
-              child: Text(
-                _syncLine(l10n),
-                key: const Key('sync-status'),
-                style: failed
-                    ? theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.error,
-                      )
-                    : theme.textTheme.bodyMedium,
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  _syncLine(l10n),
+                  key: const Key('sync-status'),
+                  style: failed
+                      ? theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.error,
+                        )
+                      : theme.textTheme.bodyMedium,
+                ),
               ),
             ),
             if (failed)
@@ -634,11 +644,14 @@ class _SignedInState extends State<_SignedIn> {
         ),
         if (error != null) ...[
           const SizedBox(height: DartsSpace.md),
-          Text(
-            error,
-            key: const Key('account-error'),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.error,
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              error,
+              key: const Key('account-error'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.error,
+              ),
             ),
           ),
         ],

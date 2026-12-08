@@ -330,11 +330,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     if (widget.account case final account?)
                       _Greeting(account: account),
-                    _ResumeCard(open: _openSession, onResume: _resume),
+                    _ResumeCard(
+                      open: _openSession,
+                      onResume: _resume,
+                      onRetry: _checkResume,
+                    ),
                     FilledButton.icon(
                       key: const Key('home-new-session'),
                       style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(56),
+                        minimumSize: const Size.fromHeight(DartsSpace.primaryActionHeight),
                       ),
                       onPressed: _newGame,
                       icon: const Icon(Icons.add),
@@ -366,10 +370,15 @@ class _HomeScreenState extends State<HomeScreen> {
 /// The card of the session left open: loading, failing, or its players
 /// and a button to resume it. Nothing when none is open.
 class _ResumeCard extends StatelessWidget {
-  const _ResumeCard({required this.open, required this.onResume});
+  const _ResumeCard({
+    required this.open,
+    required this.onResume,
+    required this.onRetry,
+  });
 
   final Future<SessionState?> open;
   final VoidCallback onResume;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -384,10 +393,10 @@ class _ResumeCard extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: DartsSpace.md),
             child: Container(
               key: const Key('home-resume-loading'),
-              height: 96,
+              height: DartsSpace.skeletonHeight,
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(DartsSpace.cardRadius),
               ),
             ),
           );
@@ -395,13 +404,22 @@ class _ResumeCard extends StatelessWidget {
         if (snapshot.hasError) {
           return Padding(
             padding: const EdgeInsets.only(bottom: DartsSpace.md),
-            child: Text(
-              l10n.homeResumeCheckFailed,
-              key: const Key('home-resume-error'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.error,
-              ),
+            child: Column(
+              children: [
+                Text(
+                  l10n.homeResumeCheckFailed,
+                  key: const Key('home-resume-error'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+                TextButton(
+                  key: const Key('home-resume-retry'),
+                  onPressed: onRetry,
+                  child: Text(l10n.accountSyncRetry),
+                ),
+              ],
             ),
           );
         }

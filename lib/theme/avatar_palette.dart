@@ -138,3 +138,10 @@ class _DartPainter extends CustomPainter {
   @override
   bool shouldRepaint(_DartPainter old) => old.color != color;
 }
+
+/// The glyph colour on an avatar's fill (white: at least 3:1 on each).
+const avatarOnColor = Colors.white;
+
+/// The QR code's background: always light, so that scanners read it in the
+/// dark theme too.
+const qrBackground = Colors.white;
