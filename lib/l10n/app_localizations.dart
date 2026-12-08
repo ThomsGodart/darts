@@ -2222,6 +2222,18 @@ abstract class AppLocalizations {
   /// **'{name} {members, plural, one{gagne} other{gagnent}} le match !'**
   String gameWinsMatch(String name, int members);
 
+  /// Game over: the best score is shared, nobody is shown as the only winner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Égalité'**
+  String get gameTie;
+
+  /// Game over and session detail: the sides sharing a win on a tie.
+  ///
+  /// In fr, this message translates to:
+  /// **'Victoire partagée : {names}'**
+  String gameTieShared(String names);
+
   /// Game over: next leg of the match.
   ///
   /// In fr, this message translates to:

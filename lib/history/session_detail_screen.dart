@@ -128,6 +128,12 @@ class SessionDetailScreen extends StatelessWidget {
               ],
             ),
             Text(switch (game.winner) {
+              _ when winnersOf(game).length > 1 => [
+                l10n.gameTieShared(
+                  winnersOf(game).map((w) => w.name).join(', '),
+                ),
+                ?gameLengthLabel(game, l10n),
+              ].join(' · '),
               final winner? => [
                 winner.isTeam
                     ? l10n.historyWinners(winner.name)

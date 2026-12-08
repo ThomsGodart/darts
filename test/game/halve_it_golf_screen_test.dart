@@ -82,6 +82,22 @@ void main() {
       expect(find.text('1'), findsOneWidget);
     });
 
+    testWidgets('an equal score is a tie, shown as such', (tester) async {
+      await pumpApp(tester, await AppStorage.withTwoPlayers());
+      await launchGame(tester, players, 'Golf');
+      for (var turn = 0; turn < 18; turn++) {
+        await tester.tap(find.text('Fin de tour'));
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.text('Égalité'), findsOneWidget);
+      expect(
+        find.text('Victoire partagée : Joueur 1, Joueur 2'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('gagne'), findsNothing);
+    });
+
     testWidgets('eighteen holes can be chosen; the game ends on a winner', (
       tester,
     ) async {

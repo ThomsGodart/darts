@@ -11,10 +11,15 @@ class PlayedGame {
     required this.game,
     required this.startedAt,
     this.matchWinner,
+    this.fromFriend = false,
   });
 
   final Game game;
   final DateTime startedAt;
+
+  /// Recorded by a friend: it counts for whoever is in it, but the names
+  /// its journal gives people are the friend's, not mine.
+  final bool fromFriend;
 
   /// Who won the match this game was the deciding leg of; null for any
   /// other game.
@@ -24,7 +29,7 @@ class PlayedGame {
 /// The games of [records], oldest session first, each with its date and
 /// the match it decided.
 List<PlayedGame> playedGames(Iterable<SessionRecord> records) => [
-  for (final record in records.toList().reversed)
+  for (final record in _withoutKeptCopies(records.toList()).reversed)
     for (final (i, game) in record.state.games.indexed)
       PlayedGame(
         game: game,
@@ -32,7 +37,32 @@ List<PlayedGame> playedGames(Iterable<SessionRecord> records) => [
         matchWinner: game.isFinished
             ? matchOf(record.state.games.sublist(0, i + 1))?.winner
             : null,
+        fromFriend: record.fromFriend,
       ),
+];
+
+/// What a session looks like, whoever recorded it.
+String _signature(SessionRecord record) => [
+  for (final game in record.state.games)
+    '${game.config.kind.name}/${game.players.length}/${game.visitsPlayed}/'
+        '${game.isFinished}',
+].join(';');
+
+/// [records] without the copy kept of a shared game when the friend's own
+/// session of it is there too: both hold the same darts, which would count
+/// twice. shortcut: two sessions of identical games within a day of each
+/// other are taken for one; exact once copies know their source (ADR 0012).
+List<SessionRecord> _withoutKeptCopies(List<SessionRecord> records) => [
+  for (final record in records)
+    if (record.fromFriend ||
+        !records.any(
+          (other) =>
+              other.fromFriend &&
+              _signature(other) == _signature(record) &&
+              other.createdAt.difference(record.createdAt).abs() <
+                  const Duration(days: 1),
+        ))
+      record,
 ];
 
 /// How someone took part in a game.
@@ -54,6 +84,7 @@ class StatsQuery {
     this.participation = Participation.any,
     this.startScore,
     this.variant,
+    this.format,
   });
 
   final GameKind kind;
@@ -67,6 +98,9 @@ class StatsQuery {
 
   /// Only the cricket games of that variant; null for any.
   final CricketVariant? variant;
+
+  /// Only the games of that [gameFormat]; null for any.
+  final String? format;
 
   bool _takes(PlayedGame played) {
     final config = played.game.config;
@@ -84,9 +118,22 @@ class StatsQuery {
         config.variant != variant) {
       return false;
     }
+    if (format != null && gameFormat(config) != format) return false;
     return true;
   }
 }
+
+/// The length of a game whose scores only compare between the same length
+/// (holes, rounds, numbers); null for the other games.
+String? gameFormat(GameConfig config) => switch (config) {
+  GolfConfig(:final holes) || MinigolfConfig(:final holes) => '$holes',
+  CountUpConfig(:final rounds) ||
+  BeerTapConfig(:final rounds) ||
+  RadarConfig(:final rounds) => '$rounds',
+  ShanghaiConfig(:final length) =>
+    '${length.numbers.first}-${length.numbers.last}',
+  _ => null,
+};
 
 /// One person's stats over the games of one kind. Throwing stats count
 /// every dart thrown, in games left unfinished too; games, wins and
@@ -242,17 +289,21 @@ List<GameStats> statsOf(Iterable<PlayedGame> games, StatsQuery query) {
   for (final played in games) {
     if (!query._takes(played)) continue;
     final game = played.game;
+    final winners = winnersOf(game);
     for (final side in game.players) {
       if (side.isTeam && query.participation == Participation.solo) continue;
       if (!side.isTeam && query.participation == Participation.team) continue;
       for (final person in side.throwers) {
         if (person.isBot) continue;
-        final tally = tallies.putIfAbsent(person.id, _Tally.new)
-          ..player = person;
+        final tally = tallies.putIfAbsent(person.id, _Tally.new);
+        if (!played.fromFriend || !tally.named) {
+          tally.player = person;
+          tally.named = true;
+        }
         final part = _Part(
           side: side,
           person: person,
-          won: game.winner?.id == side.id,
+          won: winners.any((w) => w.id == side.id),
         );
         if (game.isFinished) {
           tally.gamesPlayed++;
@@ -274,6 +325,29 @@ List<GameStats> statsOf(Iterable<PlayedGame> games, StatsQuery query) {
     }
   }
   return [for (final tally in tallies.values) tally.statsFor(query.kind)];
+}
+
+/// Who won [game]: nobody before it ends, one side in most games, every
+/// side on the best score in a tie of the games that end on a score.
+List<Player> winnersOf(Game game) {
+  final winner = game.winner;
+  if (winner == null) return const [];
+  final tieGame = switch (game) {
+    ShanghaiGame() =>
+      // An instant Shanghai ends the game on its own, on any score.
+      game.numberIndex + 1 >= game.config.length.numbers.length &&
+          game.activeIndex == game.players.length - 1,
+    HalveItGame() || GolfGame() || CountUpGame() => true,
+    // Everyone out: the last to fall wins, not the best score.
+    Bobs27Game(:final scores) => !scores.every((s) => s.isOut),
+    _ => false,
+  };
+  if (!tieGame) return [winner];
+  final best = _finalScore(game, winner);
+  return [
+    for (final side in game.players)
+      if (_finalScore(game, side) == best) side,
+  ];
 }
 
 /// The game kinds [games] hold, in the order the app lists them.
@@ -341,6 +415,7 @@ class _Part {
 
 class _Tally {
   late Player player;
+  var named = false;
   var gamesPlayed = 0;
   var gamesWon = 0;
   var matchesPlayed = 0;
@@ -413,8 +488,10 @@ class _Tally {
 
   void addCricket(CricketGame game, _Part part) {
     final score = game.scoreOf(part.side);
-    for (final (_, round) in part.own(score.rounds)) {
-      final hit = round.fold(0, (sum, d) => sum + (d.cricketMarks?.marks ?? 0));
+    for (final (i, round) in part.own(score.rounds)) {
+      // Marks on a number everyone had closed do not count: the same rule
+      // as the end of the game (CricketScore.marksHit).
+      final hit = score.roundMarks[i];
       marks += hit;
       rounds++;
       if (hit > (bestRound ?? -1)) bestRound = hit;

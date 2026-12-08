@@ -1365,6 +1365,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get gameTie => 'Égalité';
+
+  @override
+  String gameTieShared(String names) {
+    return 'Victoire partagée : $names';
+  }
+
+  @override
   String get gameNextLeg => 'Manche suivante';
 
   @override

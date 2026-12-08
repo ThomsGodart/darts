@@ -94,6 +94,10 @@ class _StatsScreenState extends State<StatsScreen> {
   /// Cricket only: the first variant played until the players pick.
   CricketVariant? _variant;
 
+  /// Games with a length (holes, rounds): the first one played until the
+  /// players pick.
+  String? _format;
+
   /// Everyone with a part in [games], in the order they first played,
   /// under their latest name.
   List<Player> _peopleOf(List<PlayedGame> games) {
@@ -189,6 +193,15 @@ class _StatsScreenState extends State<StatsScreen> {
     final variant = variants.contains(_variant)
         ? _variant
         : variants.firstOrNull;
+    // Scores of a 9-hole and an 18-hole game say nothing together: never mixed.
+    final formats =
+        <String>{
+          for (final played in ofKind)
+            ?gameFormat(played.game.config),
+        }.toList()..sort(
+          (a, b) => a.length != b.length ? a.length - b.length : a.compareTo(b),
+        );
+    final format = formats.contains(_format) ? _format : formats.firstOrNull;
     final hidden = widget.settings.statsHiddenPlayers;
     final stats = [
       for (final s in statsOf(
@@ -202,6 +215,7 @@ class _StatsScreenState extends State<StatsScreen> {
           participation: _participation,
           startScore: startScores.contains(_startScore) ? _startScore : null,
           variant: variant,
+          format: format,
         ),
       ))
         if (!hidden.contains(s.player.id)) s,
@@ -294,6 +308,18 @@ class _StatsScreenState extends State<StatsScreen> {
                   label: Text(variantLabel(v, context.l10n)),
                   selected: v == variant,
                   onSelected: (_) => setState(() => _variant = v),
+                ),
+            ],
+          ),
+        if (formats.length > 1)
+          _ChipRow(
+            key: const Key('stats-formats'),
+            children: [
+              for (final f in formats)
+                ChoiceChip(
+                  label: Text(f),
+                  selected: f == format,
+                  onSelected: (_) => setState(() => _format = f),
                 ),
             ],
           ),

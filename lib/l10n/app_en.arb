@@ -354,6 +354,8 @@
   "gameWinsGame": "{name} {members, plural, one{wins} other{win}}!",
   "gameWinsLeg": "{name} {members, plural, one{wins} other{win}} the leg",
   "gameWinsMatch": "{name} {members, plural, one{wins} other{win}} the match!",
+  "gameTie": "Tie",
+  "gameTieShared": "Shared win: {names}",
   "gameNextLeg": "Next leg",
   "gameRematch": "Rematch",
   "gameNextGame": "Another game",

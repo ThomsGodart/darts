@@ -438,3 +438,7 @@ Par ordre :
 7. **Tests manquants** : meilleur = le moins pour Minigolf ; une stat de score pour chacun des jeux listés "aucun test" (au moins Halve-It, Bob's 27, Baseball, Beer tap, Radar, Football) ; E4.
 8. **Manques à envisager** : Count-Up moyenne par volée ; Around the Clock le moins de volées ; Combat dégâts cumulés ; Minigolf trous réussis ; Shanghai nombre de Shanghai.
 9. **E5.** Aucun changement tant que le propriétaire confirme la règle "une équipe compte pour chaque membre".
+
+## État après le ticket 22
+
+Corrigés (commit du ticket 22, branche v1.6) : E1, E2 (formats Golf, Minigolf, Count-Up, Beer tap, Radar, Shanghai), E3 (Golf, Shanghai, Halve-It, Count-Up, Bob's 27 ; Radar et Minigolf gardent leur règle écrite), E4 (règle du propriétaire : fléchettes lancées en saisie fléchette, 3 en total ; test + CONTEXT.md, pas de code). E5 gardé. Sessions d'ami : points 2, 3, 4 faits ; point 5 (écran limité au catalogue) non fait.

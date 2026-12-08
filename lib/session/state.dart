@@ -392,11 +392,15 @@ class CricketScore {
     this.visitsPlayed = 0,
     this.marksHit = 0,
     this.rounds = const [],
+    this.roundMarks = const [],
   });
 
   /// The darts of every visit the player completed, in order, misses
   /// never thrown left out.
   final List<List<Dart>> rounds;
+
+  /// The marks that counted (see [marksHit]) in each of [rounds].
+  final List<int> roundMarks;
 
   final Player player;
 
@@ -407,6 +411,13 @@ class CricketScore {
 
   /// Every mark thrown on 15–20 and the bull: closing, scoring or dead.
   final int marksHit;
+
+  /// [roundMarks] with the round that is just ending: what [marksHit]
+  /// gained since the last one.
+  List<int> roundMarksWith() => List.unmodifiable([
+    ...roundMarks,
+    marksHit - roundMarks.fold(0, (sum, m) => sum + m),
+  ]);
 
   int marksOn(int number) => marks[number] ?? 0;
 
@@ -420,6 +431,7 @@ class CricketScore {
     int? visitsPlayed,
     int? marksHit,
     List<List<Dart>>? rounds,
+    List<int>? roundMarks,
   }) => CricketScore(
     player: player,
     marks: marks ?? this.marks,
@@ -427,6 +439,7 @@ class CricketScore {
     visitsPlayed: visitsPlayed ?? this.visitsPlayed,
     marksHit: marksHit ?? this.marksHit,
     rounds: rounds ?? this.rounds,
+    roundMarks: roundMarks ?? this.roundMarks,
   );
 }
 

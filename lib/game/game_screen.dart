@@ -856,6 +856,7 @@ class _GameOverPanel extends StatelessWidget {
     final matchIsOpen = match != null && match.winner == null;
     final l10n = context.l10n;
     final winner = game.winner!;
+    final winners = winnersOf(game);
     final onChangeSetup = this.onChangeSetup;
     final onRematch = this.onRematch;
     final onUndo = this.onUndo;
@@ -869,6 +870,7 @@ class _GameOverPanel extends StatelessWidget {
           children: [
             // A team of several wins in the plural.
             Text(switch (match) {
+              _ when winners.length > 1 => l10n.gameTie,
               null => l10n.gameWinsGame(winner.name, winner.throwers.length),
               MatchScore(winner: null) => l10n.gameWinsLeg(
                 winner.name,
@@ -879,6 +881,15 @@ class _GameOverPanel extends StatelessWidget {
                 winner.throwers.length,
               ),
             }, style: textTheme.headlineMedium),
+            if (winners.length > 1) ...[
+              const SizedBox(height: DartsSpace.xs),
+              Text(
+                l10n.gameTieShared(winners.map((w) => w.name).join(', ')),
+                key: const Key('game-tie'),
+                textAlign: TextAlign.center,
+                style: textTheme.titleMedium,
+              ),
+            ],
             if (match != null) ...[
               const SizedBox(height: DartsSpace.xs),
               Text(

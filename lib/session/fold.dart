@@ -473,6 +473,7 @@ CricketGame _cricketDart(CricketGame game, Dart dart) {
   scores[game.activeIndex] = active.copyWith(
     visitsPlayed: active.visitsPlayed + 1,
     rounds: List.unmodifiable([...active.rounds, darts]),
+    roundMarks: active.roundMarksWith(),
   );
   return game._next(scores: scores, winner: active.player);
 }
@@ -484,6 +485,7 @@ CricketGame _cricketEndVisit(CricketGame game) {
       ..[game.activeIndex] = active.copyWith(
         visitsPlayed: active.visitsPlayed + 1,
         rounds: List.unmodifiable([...active.rounds, game.dartsInVisit]),
+        roundMarks: active.roundMarksWith(),
       ),
     activeIndex: game.nextIndex,
   );
