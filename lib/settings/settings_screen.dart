@@ -14,14 +14,21 @@ class SettingsScreen extends StatelessWidget {
     super.key,
     required this.settings,
     this.account,
-    this.privacyAsset = 'assets/privacy_fr.txt',
+    this.privacyAsset,
   });
 
   final AppSettings settings;
 
   /// The account the app may sign in to; no account section without it.
   final AccountController? account;
-  final String privacyAsset;
+
+  /// The privacy text to show; by default the one in the UI's language.
+  final String? privacyAsset;
+
+  static String _privacyAssetFor(BuildContext context) =>
+      Localizations.localeOf(context).languageCode == 'en'
+      ? 'assets/privacy_en.txt'
+      : 'assets/privacy_fr.txt';
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +120,9 @@ class SettingsScreen extends StatelessWidget {
           Text(context.l10n.settingsPrivacyTitle, style: textTheme.titleLarge),
           const SizedBox(height: DartsSpace.sm),
           FutureBuilder<String>(
-            future: rootBundle.loadString(privacyAsset),
+            future: rootBundle.loadString(
+              privacyAsset ?? _privacyAssetFor(context),
+            ),
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return Text(

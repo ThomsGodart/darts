@@ -860,6 +860,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get boardMissOrZero => '0 / raté';
 
   @override
+  String get keypadOk => 'OK';
+
+  @override
   String get boardSingle => 'Simple';
 
   @override

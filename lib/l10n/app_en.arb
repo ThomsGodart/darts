@@ -230,6 +230,7 @@
   "boardBull": "Bull",
   "boardMiss": "Miss",
   "boardMissOrZero": "0 / miss",
+  "keypadOk": "OK",
   "boardSingle": "Single",
   "boardDouble": "Double",
   "boardTriple": "Treble",

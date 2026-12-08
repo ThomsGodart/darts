@@ -1478,6 +1478,12 @@ abstract class AppLocalizations {
   /// **'0 / raté'**
   String get boardMissOrZero;
 
+  /// Key: confirm the typed visit total.
+  ///
+  /// In fr, this message translates to:
+  /// **'OK'**
+  String get keypadOk;
+
   /// Ring: single.
   ///
   /// In fr, this message translates to:

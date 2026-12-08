@@ -1,0 +1,46 @@
+Privacy policy
+
+Darts Points Counter (hereafter "the app") is a local-first darts scorekeeper.
+Game data (sessions, players, scores) is stored on your device.
+
+Data collected
+- No account is required. Without an account, no game data (scores, names,
+  sessions) is sent to a server unless you share a session.
+- Account (optional): if you create an account, we keep your email address (or
+  your Google account identifier), and your session history and your player
+  list (names, scores, settings), so you find them on your other devices. This
+  data is hosted by Supabase and is used for nothing else. Legal basis:
+  providing the service you ask for by creating the account. It is kept as long
+  as the account exists.
+- Deleting your account (Settings > Account > Delete my account) permanently
+  erases the account and its data from our servers.
+- If you share a session with another device, or join one, the content of that
+  session (player names, settings and scores) passes through a real-time
+  messaging service (Supabase) to the devices that entered its code. Nothing is
+  recorded there: this data is not kept on the server, and the sharing stops
+  when you turn it off or leave the game. Anyone who knows the code can see the
+  session and enter scores while it is shared, unless you keep the input to
+  your own phone.
+- In production builds, the app may send technical crash reports (Firebase
+  Crashlytics) so that bugs can be fixed. These reports cover crashes only: no
+  behavioural analytics, no advertising tracking, no profiling.
+
+Sharing
+- We do not sell your data.
+- No ads and no in-app purchases in the app.
+- A shared session is relayed by Supabase, which also hosts the accounts, under
+  its own policy.
+- Sign-in with Google is handled by Google under its own policy.
+- Crash reports, when enabled, are processed by Google Firebase under its own
+  policy.
+
+Local storage
+- Sessions and the player catalogue stay on the device (local database).
+- Uninstalling the app erases this local data.
+
+Contact
+- For any question or request about your data, open an issue at
+  https://github.com/ThomsGodart/darts/issues or through the app's store page.
+- Full version: https://thomsgodart.github.io/darts/privacy.html
+
+Last updated: December 2026

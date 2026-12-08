@@ -1,6 +1,6 @@
 # Google Play listing (EN) — draft to paste
 
-Graphic assets: `docs/release/assets/`. French version: `play-listing-fr.md`. The app UI itself is French only for now.
+Graphic assets: `docs/release/assets/`. French version: `play-listing-fr.md`. The app UI is available in French and English.
 
 ## Title (max 30 chars)
 
@@ -36,7 +36,7 @@ Two phones
 
 No in-app purchases. No ads. Your sessions stay on your device; a session you share only passes through to the other phone.
 
-Note: the app interface is currently in French.
+Note: the app interface is available in French and English.
 
 ## Keywords (ASO)
 

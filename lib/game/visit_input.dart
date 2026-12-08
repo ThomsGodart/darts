@@ -197,7 +197,7 @@ class _VisitInputState extends State<VisitInput> {
         PadKey(label: 'C', large: true, onTap: _clear),
         PadKey(label: '0', large: true, onTap: () => _appendDigit(0)),
         PadKey(
-          label: 'OK',
+          label: context.l10n.keypadOk,
           large: true,
           emphasized: true,
           onTap: _typed.isEmpty ? null : () => _submit(int.parse(_typed)),

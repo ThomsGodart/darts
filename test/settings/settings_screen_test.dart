@@ -26,6 +26,18 @@ void main() {
     expect(find.textContaining('analytics comportementaux'), findsOneWidget);
   });
 
+  testWidgets('English UI shows the English privacy policy', (tester) async {
+    await pumpApp(tester, await AppStorage.withTwoPlayers(), locale: 'en');
+
+    await tester.tap(find.byKey(const Key('settings-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('privacy-policy')), findsOneWidget);
+    expect(find.textContaining('Privacy policy'), findsWidgets);
+    expect(find.textContaining('behavioural analytics'), findsOneWidget);
+    expect(find.textContaining('analytics comportementaux'), findsNothing);
+  });
+
   group('Verrouiller en portrait', () {
     /// Every set of orientations the app asked the system to allow, in
     /// order, as the system names them.

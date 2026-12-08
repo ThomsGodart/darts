@@ -460,6 +460,8 @@
   "@boardMiss": { "description": "Key: the dart missed the board or the target." },
   "boardMissOrZero": "0 / raté",
   "@boardMissOrZero": { "description": "Key: a visit that scored nothing." },
+  "keypadOk": "OK",
+  "@keypadOk": { "description": "Key: confirm the typed visit total." },
   "boardSingle": "Simple",
   "@boardSingle": { "description": "Ring: single." },
   "boardDouble": "Double",
