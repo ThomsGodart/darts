@@ -205,12 +205,12 @@ class _StatsScreenState extends State<StatsScreen> {
         : variants.firstOrNull;
     // Scores of a 9-hole and an 18-hole game say nothing together: never mixed.
     final formats =
-        <String>{
-          for (final played in ofKind)
-            ?gameFormat(played.game.config),
-        }.toList()..sort(
-          (a, b) => a.length != b.length ? a.length - b.length : a.compareTo(b),
-        );
+        <String>{for (final played in ofKind) ?gameFormat(played.game.config)}
+            .toList()
+          ..sort(
+            (a, b) =>
+                a.length != b.length ? a.length - b.length : a.compareTo(b),
+          );
     final format = formats.contains(_format) ? _format : formats.firstOrNull;
     final hidden = widget.settings.statsHiddenPlayers;
     final stats = [

@@ -108,9 +108,9 @@ class AccountMenuButton extends StatelessWidget {
           icon: user != null && own != null
               ? PlayerAvatar(player: own, size: DartsSpace.avatarMd)
               : const Icon(
-                Icons.account_circle_outlined,
-                size: DartsSpace.avatarMd,
-              ),
+                  Icons.account_circle_outlined,
+                  size: DartsSpace.avatarMd,
+                ),
           onPressed: () =>
               controller.isOpen ? controller.close() : controller.open(),
         ),

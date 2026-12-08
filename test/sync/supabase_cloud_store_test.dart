@@ -48,9 +48,8 @@ void main() {
     tester,
   ) async {
     Object? failure;
-    SupabaseCloudStore.guarded(
-      () => Completer<void>().future,
-    ).catchError((Object error) => failure = error);
+    SupabaseCloudStore.guarded(() => Completer<void>().future)
+        .catchError((Object error) => failure = error);
     await tester.pump(SupabaseCloudStore.requestTimeout);
     await tester.pump(const Duration(seconds: 1));
     expect(failure, isA<TimeoutException>());

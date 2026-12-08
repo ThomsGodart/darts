@@ -72,7 +72,8 @@ class _FriendsScreenState extends State<FriendsScreen> {
   FriendsGateway get _gateway => widget.friends;
 
   bool get _claimRefused =>
-      _problem == _Problem.noOwnPlayer && (widget.claimRefused?.call() ?? false);
+      _problem == _Problem.noOwnPlayer &&
+      (widget.claimRefused?.call() ?? false);
 
   @override
   void initState() {

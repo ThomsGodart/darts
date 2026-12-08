@@ -245,10 +245,7 @@ void main() {
           locale: const Locale('fr'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: SetupScreen(
-            controller: setup,
-            initialStep: SetupStep.game,
-          ),
+          home: SetupScreen(controller: setup, initialStep: SetupStep.game),
         ),
       );
       await tester.pumpAndSettle();

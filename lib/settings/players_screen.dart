@@ -200,7 +200,10 @@ class _PlayersScreenState extends State<PlayersScreen> {
                       for (final player in _archived)
                         ListTile(
                           key: Key('archived-row-${player.id}'),
-                          leading: PlayerAvatar(player: player, size: DartsSpace.avatarSm),
+                          leading: PlayerAvatar(
+                            player: player,
+                            size: DartsSpace.avatarSm,
+                          ),
                           title: Text(player.name),
                           trailing: TextButton(
                             key: Key('player-restore-${player.id}'),

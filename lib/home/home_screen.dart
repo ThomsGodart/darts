@@ -338,7 +338,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     FilledButton.icon(
                       key: const Key('home-new-session'),
                       style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(DartsSpace.primaryActionHeight),
+                        minimumSize: const Size.fromHeight(
+                          DartsSpace.primaryActionHeight,
+                        ),
                       ),
                       onPressed: _newGame,
                       icon: const Icon(Icons.add),

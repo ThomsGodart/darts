@@ -163,9 +163,7 @@ void main() {
     expect(find.byKey(const Key('friends-retry')), findsNothing);
   });
 
-  testWidgets('a friend row has a menu named after the friend', (
-    tester,
-  ) async {
+  testWidgets('a friend row has a menu named after the friend', (tester) async {
     final (ana, bob) = await accounts();
     await bob.requestFriend(await ana.myFriendCode());
     await ana.answerFriendRequest('bob', accept: true);
@@ -194,15 +192,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Votre profil n’est pas encore prêt. Synchronisez, puis '
-            'réessayez.'),
+        find.text(
+          'Votre profil n’est pas encore prêt. Synchronisez, puis '
+          'réessayez.',
+        ),
         findsOneWidget,
       );
     });
 
-    testWidgets('says a network failure with the neutral text', (
-      tester,
-    ) async {
+    testWidgets('says a network failure with the neutral text', (tester) async {
       final (ana, _) = await accounts();
       final gateway = _FlakyGateway(InMemoryFriendsGateway(ana));
       await send(tester, gateway);

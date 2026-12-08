@@ -19,11 +19,9 @@ void main() {
       visit(session, [t20]);
       visit(session, [t20]);
 
-      final stats = statsFor<CricketStats>(
-        alice,
-        [session],
-        kind: GameKind.cricket,
-      );
+      final stats = statsFor<CricketStats>(alice, [
+        session,
+      ], kind: GameKind.cricket);
       expect(stats.marksPerRound, 1.5);
       expect(stats.marksPerRound, cricketOf(session).marksPerRound(alice));
     });
@@ -104,16 +102,13 @@ void main() {
     List<PlayedGame> played(List<SessionRecord> records) =>
         playedGames(records);
 
-    SessionRecord record(
-      Session session,
-      int day, {
-      bool fromFriend = false,
-    }) => SessionRecord(
-      id: '$day${fromFriend ? 'f' : ''}',
-      createdAt: DateTime(2026, 1, day),
-      state: session.state,
-      fromFriend: fromFriend,
-    );
+    SessionRecord record(Session session, int day, {bool fromFriend = false}) =>
+        SessionRecord(
+          id: '$day${fromFriend ? 'f' : ''}',
+          createdAt: DateTime(2026, 1, day),
+          state: session.state,
+          fromFriend: fromFriend,
+        );
 
     test('my game in a friend session counts, under my name', () {
       final mine = newSession();
@@ -134,19 +129,22 @@ void main() {
       expect(b.player.name, 'Bob');
     });
 
-    test('the kept copy of a shared game and the friend session count once', () {
-      final copy = newSession();
-      golfGame(copy, [alice, bob]);
-      final original = newSession();
-      golfGame(original, [alice, bob]);
-      final games = played([
-        record(original, 10, fromFriend: true),
-        record(copy, 10),
-      ]);
+    test(
+      'the kept copy of a shared game and the friend session count once',
+      () {
+        final copy = newSession();
+        golfGame(copy, [alice, bob]);
+        final original = newSession();
+        golfGame(original, [alice, bob]);
+        final games = played([
+          record(original, 10, fromFriend: true),
+          record(copy, 10),
+        ]);
 
-      expect(games, hasLength(1));
-      expect(games.single.fromFriend, isTrue);
-    });
+        expect(games, hasLength(1));
+        expect(games.single.fromFriend, isTrue);
+      },
+    );
 
     test('an own session of the same shape as one shared, but with other '
         'scores, is not taken for its copy', () {
