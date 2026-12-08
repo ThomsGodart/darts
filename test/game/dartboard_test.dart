@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:darts_points_counter/game/dartboard_geometry.dart';
+import 'package:darts_points_counter/settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,7 +27,14 @@ String dartsInVisit(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const Key('darts-in-visit'))).data!;
 
 Future<void> launchOnBoard(WidgetTester tester, [String? game]) async {
-  await pumpApp(tester, await AppStorage.withTwoPlayers());
+  // The Cible entry is off by default (Réglages > Partie).
+  final store = InMemorySettingsStore();
+  await store.writeBool('boardEntry', value: true);
+  await pumpApp(
+    tester,
+    await AppStorage.withTwoPlayers(),
+    settingsStore: store,
+  );
   await launchGame(
     tester,
     const ['Joueur 1', 'Joueur 2'],
@@ -39,6 +47,30 @@ Future<void> launchOnBoard(WidgetTester tester, [String? game]) async {
 }
 
 void main() {
+  testWidgets('the Cible entry is not offered unless the setting is on', (
+    tester,
+  ) async {
+    await pumpApp(tester, await AppStorage.withTwoPlayers());
+    await launchGame(tester, const ['Joueur 1', 'Joueur 2'], null, [], false);
+    expect(find.text('Fléchettes'), findsOneWidget);
+    expect(find.text('Total'), findsOneWidget);
+    expect(find.text('Cible'), findsNothing);
+  });
+
+  testWidgets('with the setting on, the Cible entry is offered', (
+    tester,
+  ) async {
+    final store = InMemorySettingsStore();
+    await store.writeBool('boardEntry', value: true);
+    await pumpApp(
+      tester,
+      await AppStorage.withTwoPlayers(),
+      settingsStore: store,
+    );
+    await launchGame(tester, const ['Joueur 1', 'Joueur 2'], null, [], false);
+    expect(find.text('Cible'), findsOneWidget);
+  });
+
   testWidgets('touching the board enters the dart under the finger', (
     tester,
   ) async {

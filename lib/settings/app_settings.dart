@@ -68,6 +68,7 @@ class AppSettings extends ChangeNotifier {
   static const _keepScreenOnKey = 'keepScreenOn';
   static const _confirmGameEndKey = 'confirmGameEnd';
   static const _inputSideKey = 'inputSide';
+  static const _boardEntryKey = 'boardEntry';
   static const _hiddenGamesKey = 'hiddenGames';
 
   /// Start scores the setting offers.
@@ -144,6 +145,12 @@ class AppSettings extends ChangeNotifier {
 
   /// Whether ending a game asks first.
   bool get confirmGameEnd => _confirmGameEnd;
+
+  bool _boardEntry = false;
+
+  /// Whether the in-game entry switch offers the Cible entry (touching a
+  /// drawn board). Off by default.
+  bool get boardEntry => _boardEntry;
 
   InputSide _inputSide = InputSide.right;
 
@@ -243,6 +250,9 @@ class AppSettings extends ChangeNotifier {
     });
     await each(_confirmGameEndKey, () async {
       _confirmGameEnd = await _store.readBool(_confirmGameEndKey) ?? true;
+    });
+    await each(_boardEntryKey, () async {
+      _boardEntry = await _store.readBool(_boardEntryKey) ?? false;
     });
     await each(_inputSideKey, () async {
       _inputSide = _named(
@@ -406,6 +416,12 @@ class AppSettings extends ChangeNotifier {
     _confirmGameEnd = value;
     notifyListeners();
     return _storeBool(_confirmGameEndKey, value);
+  }
+
+  Future<void> setBoardEntry(bool value) {
+    _boardEntry = value;
+    notifyListeners();
+    return _storeBool(_boardEntryKey, value);
   }
 
   /// Shows or hides [kind]. Hiding the last game shown does nothing.

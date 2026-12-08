@@ -462,6 +462,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsKeepScreenOn => 'Écran toujours allumé';
 
   @override
+  String get settingsBoardEntry => 'Saisie sur la cible';
+
+  @override
+  String get settingsBoardEntryHint =>
+      'Ajoute « Cible » au choix de saisie en partie';
+
+  @override
   String get settingsConfirmGameEnd => 'Confirmer avant de terminer la session';
 
   @override
@@ -2385,11 +2392,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playersRestore => 'Restaurer';
-
-  @override
-  String playersRestoreTaken(String name) {
-    return 'Impossible de restaurer : un joueur s’appelle déjà « $name ».';
-  }
 
   @override
   String get playersOwnHint => 'C’est vous : ne peut pas être retiré.';

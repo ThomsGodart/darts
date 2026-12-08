@@ -459,6 +459,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsKeepScreenOn => 'Keep screen on';
 
   @override
+  String get settingsBoardEntry => 'Board entry';
+
+  @override
+  String get settingsBoardEntryHint =>
+      'Adds “Cible” (the drawn board) to the entry choice in a game';
+
+  @override
   String get settingsConfirmGameEnd => 'Confirm before ending the session';
 
   @override
@@ -2369,11 +2376,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playersRestore => 'Restore';
-
-  @override
-  String playersRestoreTaken(String name) {
-    return 'Cannot restore: a player is already called \"$name\".';
-  }
 
   @override
   String get playersOwnHint => 'That is you: cannot be removed.';

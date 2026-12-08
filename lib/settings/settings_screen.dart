@@ -304,6 +304,14 @@ class _PlaySettings extends StatelessWidget {
           value: settings.confirmGameEnd,
           onChanged: settings.setConfirmGameEnd,
         ),
+        SwitchListTile(
+          key: const Key('board-entry'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.settingsBoardEntry),
+          subtitle: Text(l10n.settingsBoardEntryHint),
+          value: settings.boardEntry,
+          onChanged: settings.setBoardEntry,
+        ),
         _Choice<InputSide>(
           title: l10n.settingsInputSide,
           hint: l10n.settingsInputSideHint,

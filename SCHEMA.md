@@ -55,6 +55,7 @@ Une ligne par clé ; clés stockées, jamais renommées. Une valeur inconnue vau
 | `hapticOnThrow` | `true` / `false` | `true` |
 | `keepScreenOn` | `true` / `false` | `true` |
 | `confirmGameEnd` | `true` / `false` | `true` |
+| `boardEntry` | `true` / `false` : la saisie « Cible » (toucher une cible dessinée) est proposée dans le choix de saisie en partie ; ne touche pas le Cricket sur la cible (`cricketEntry`) | `false` |
 | `inputSide` | `right`, `left` | `right` |
 | `hiddenGames` | JSON : liste triée de noms de `GameKind` (ADR 0002) cachés ; seuls les jeux non cachés sont proposés par le choix du jeu et « Aléatoire » ; une revanche garde son jeu même caché | `[]` (tous affichés) |
 

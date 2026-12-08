@@ -456,6 +456,7 @@ class _GameScreenState extends State<GameScreen> {
       ),
       final CountUpGame game => VisitInput(
         key: ValueKey(game.visitsPlayed),
+        allowTarget: _settings.boardEntry,
         entry: _entry[GameKind.countUp] ?? VisitEntry.keypad,
         onEntryChanged: (entry) =>
             setState(() => _entry[GameKind.countUp] = entry),
@@ -490,6 +491,7 @@ class _GameScreenState extends State<GameScreen> {
       HorsesGame() => VisitInput(
         visitIsOver: game.visitIsOver,
         key: ValueKey(game.visitsPlayed),
+        allowTarget: _settings.boardEntry,
         onDart: _throwDart,
         dartsInVisit: game.dartsInVisit,
         onEndVisit: controller.endVisit,
@@ -516,6 +518,7 @@ class _GameScreenState extends State<GameScreen> {
       ),
       final X01Game game => VisitInput(
         key: ValueKey(game.visitsPlayed),
+        allowTarget: _settings.boardEntry,
         entry:
             _entry[GameKind.x01] ??
             switch (_settings.x01Entry) {
@@ -541,6 +544,7 @@ class _GameScreenState extends State<GameScreen> {
         ),
       CricketGame() => VisitInput(
         key: ValueKey(game.visitsPlayed),
+        allowTarget: _settings.boardEntry,
         entry: _entry[GameKind.cricket] ?? VisitEntry.keypad,
         onEntryChanged: (entry) =>
             setState(() => _entry[GameKind.cricket] = entry),
@@ -660,6 +664,7 @@ class _GameScreenState extends State<GameScreen> {
   /// by dart, the way the players left the last one.
   Widget _totalOrDarts(Game game) => VisitInput(
     key: ValueKey(game.visitsPlayed),
+    allowTarget: _settings.boardEntry,
     entry: _entry[game.config.kind] ?? VisitEntry.total,
     onEntryChanged: (entry) => setState(() => _entry[game.config.kind] = entry),
     onSubmit: (score) => _submitTotal(context, score),

@@ -149,6 +149,17 @@ void main() {
       expect(s.keepScreenOn, isTrue);
       expect(s.confirmGameEnd, isTrue);
       expect(s.inputSide, InputSide.right);
+      expect(s.boardEntry, isFalse);
+    });
+
+    test('boardEntry is off by default, stored, and kept', () async {
+      final store = InMemorySettingsStore();
+      final settings = AppSettings(store);
+      await settings.setBoardEntry(true);
+      expect(await store.readBool('boardEntry'), isTrue);
+      expect((await relaunch(store)).boardEntry, isTrue);
+      await store.writeString('boardEntry', 'junk');
+      expect((await relaunch(store)).boardEntry, isFalse);
     });
 
     // One row per setting: how to change it, what the store holds, and what

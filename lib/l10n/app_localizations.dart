@@ -794,6 +794,18 @@ abstract class AppLocalizations {
   /// **'Écran toujours allumé'**
   String get settingsKeepScreenOn;
 
+  /// Settings: switch offering the Cible entry (touching a drawn board) in the game.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisie sur la cible'**
+  String get settingsBoardEntry;
+
+  /// Settings: explains the board entry switch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoute « Cible » au choix de saisie en partie'**
+  String get settingsBoardEntryHint;
+
   /// Settings: switch to ask before the session is ended. Back during a game always asks.
   ///
   /// In fr, this message translates to:
@@ -3817,12 +3829,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Restaurer'**
   String get playersRestore;
-
-  /// Players screen: message when an archived player's name is now used by an active player.
-  ///
-  /// In fr, this message translates to:
-  /// **'Impossible de restaurer : un joueur s’appelle déjà « {name} ».'**
-  String playersRestoreTaken(String name);
 
   /// Players screen: shown under the own player, who has no checkbox.
   ///

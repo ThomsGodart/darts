@@ -37,6 +37,7 @@ class VisitInput extends StatefulWidget {
     this.visitIsOver,
     this.entry = VisitEntry.keypad,
     this.onEntryChanged,
+    this.allowTarget = false,
   });
 
   /// Takes a visit total; null when the game only takes darts.
@@ -65,6 +66,9 @@ class VisitInput extends StatefulWidget {
   /// can open the way they left this one.
   final ValueChanged<VisitEntry>? onEntryChanged;
 
+  /// Whether the switch offers [VisitEntry.target] (the Cible setting).
+  final bool allowTarget;
+
   @override
   State<VisitInput> createState() => _VisitInputState();
 }
@@ -80,7 +84,9 @@ class _VisitInputState extends State<VisitInput> {
 
   /// The way the visit is entered right now: what was chosen, unless a
   /// total cannot be entered.
-  VisitEntry get _entry => _chosen == VisitEntry.total && !_totalsAllowed
+  VisitEntry get _entry =>
+      (_chosen == VisitEntry.total && !_totalsAllowed) ||
+          (_chosen == VisitEntry.target && !widget.allowTarget)
       ? VisitEntry.keypad
       : _chosen;
 
@@ -106,7 +112,7 @@ class _VisitInputState extends State<VisitInput> {
         // Once a dart is in, the visit is finished dart by dart.
         offered: [
           VisitEntry.keypad,
-          VisitEntry.target,
+          if (widget.allowTarget) VisitEntry.target,
           if (_takesTotals) VisitEntry.total,
         ],
         totalsAllowed: _totalsAllowed,

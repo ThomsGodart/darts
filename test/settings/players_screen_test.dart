@@ -108,7 +108,9 @@ void main() {
     expect(setup.players, hasLength(2));
   });
 
-  testWidgets('restoring a name an active player took says so', (tester) async {
+  testWidgets('restoring a name an active player has works too', (
+    tester,
+  ) async {
     final catalog = InMemoryPlayerCatalog();
     final ana = await catalog.add('Ana');
     await catalog.markPlayed([ana]);
@@ -121,11 +123,8 @@ void main() {
     await tester.tap(find.byKey(Key('player-restore-${ana.id}')));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Impossible de restaurer : un joueur s’appelle déjà « Ana ».'),
-      findsOneWidget,
-    );
-    expect(await catalog.archived(), [ana]);
+    expect(await catalog.archived(), isEmpty);
+    expect(await catalog.active(), hasLength(2));
   });
 
   testWidgets('the own player and friends have no box', (tester) async {

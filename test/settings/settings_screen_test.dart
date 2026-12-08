@@ -333,6 +333,26 @@ void main() {
       });
     }
 
+    testWidgets('board-entry: off by default, on is stored and shown again', (
+      tester,
+    ) async {
+      final store = await openSettings(tester);
+      expect(
+        tester
+            .widget<SwitchListTile>(find.byKey(const Key('board-entry')))
+            .value,
+        isFalse,
+      );
+      await toggle(tester, 'board-entry');
+      expect(await store.readBool('boardEntry'), isTrue);
+      expect(
+        tester
+            .widget<SwitchListTile>(find.byKey(const Key('board-entry')))
+            .value,
+        isTrue,
+      );
+    });
+
     testWidgets('côté des boutons: right by default, left is stored', (
       tester,
     ) async {

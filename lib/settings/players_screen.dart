@@ -91,8 +91,6 @@ class _PlayersScreenState extends State<PlayersScreen> {
     final l10n = context.l10n;
     try {
       await widget.catalog.restore(player);
-    } on ArgumentError {
-      _say(l10n.playersRestoreTaken(player.name));
     } catch (error) {
       debugPrint('Players: not restored: $error');
       _say(l10n.playersActionFailed);
