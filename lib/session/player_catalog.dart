@@ -25,6 +25,11 @@ abstract interface class PlayerCatalog {
   /// Deletes a player who never played; archives one who did.
   Future<void> remove(Player player);
 
+  /// Brings an archived [player] back among the active ones; throws
+  /// [ArgumentError] when an active player now has its name. Harmless on a
+  /// player who is not archived.
+  Future<void> restore(Player player);
+
   /// Records that [players] took part in a game.
   Future<void> markPlayed(Iterable<Player> players);
 
@@ -96,6 +101,14 @@ class InMemoryPlayerCatalog implements PlayerCatalog {
     } else {
       _entries.remove(entry);
     }
+  }
+
+  @override
+  Future<void> restore(Player player) async {
+    final entry = _entries.where((e) => e.player.id == player.id).firstOrNull;
+    if (entry == null || !entry.archived) return;
+    checkedPlayerName(_entries, entry.player.name);
+    entry.archived = false;
   }
 
   @override

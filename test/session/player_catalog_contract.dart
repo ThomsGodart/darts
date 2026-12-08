@@ -39,6 +39,36 @@ void playerCatalogContract(
       expect(names, ['ana', 'Bob', 'zoé']);
     });
 
+    test('restore brings an archived player back, with its id', () async {
+      final catalog = open();
+      final ana = await catalog.add('Ana');
+      await catalog.markPlayed([ana]);
+      await catalog.remove(ana);
+
+      await catalog.restore(ana);
+
+      expect([for (final p in await open().active()) p.id], [ana.id]);
+      expect(await open().archived(), isEmpty);
+    });
+
+    test('restore refuses a name an active player has taken', () async {
+      final catalog = open();
+      final ana = await catalog.add('Ana');
+      await catalog.markPlayed([ana]);
+      await catalog.remove(ana);
+      await catalog.add('ANA');
+
+      await expectLater(catalog.restore(ana), throwsArgumentError);
+      expect([for (final p in await catalog.archived()) p.id], [ana.id]);
+    });
+
+    test('restoring an active player is harmless', () async {
+      final catalog = open();
+      final ana = await catalog.add('Ana');
+      await catalog.restore(ana);
+      expect(await catalog.active(), [ana]);
+    });
+
     test('ids are unique', () async {
       final catalog = open();
       final a = await catalog.add('A');

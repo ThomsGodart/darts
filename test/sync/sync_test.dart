@@ -195,6 +195,28 @@ void main() {
     expect(cloud.sessions.values.single.deleted, isTrue);
   });
 
+  test('archiving and restoring a player reach the other device', () async {
+    final ana = await phone.catalog.add('Ana');
+    await phone.catalog.markPlayed([ana]);
+    await phone.play([ana]);
+    await phone.run();
+    await tablet.run();
+
+    await phone.catalog.remove(ana);
+    await phone.run();
+    expect(cloud.players[ana.id]!.archived, isTrue);
+    await tablet.run();
+    expect(await tablet.names(), isEmpty);
+    expect(await tablet.catalog.archived(), [ana]);
+    expect(await tablet.history(), hasLength(1));
+
+    await tablet.catalog.restore(ana);
+    await tablet.run();
+    await phone.run();
+    expect(await phone.names(), ['Ana']);
+    expect(await phone.catalog.archived(), isEmpty);
+  });
+
   test('a player removed before playing leaves the other device', () async {
     final ana = await phone.catalog.add('Ana');
     await phone.run();

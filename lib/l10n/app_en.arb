@@ -604,5 +604,15 @@
   "accountMenuTooltip": "Account",
   "homeGreeting": "Hello {name}",
   "accountSignUpNotice": "Open the link in the confirmation email, then sign in here. If an account already exists with this email, you won't receive anything: try resetting your password.",
+  "settingsPlayers": "Players",
+  "playersRemove": "Remove ({count})",
+  "playersRemoveTitle": "{count, plural, one{Remove this player?} other{Remove these {count} players?}}",
+  "playersRemoveBody": "A player who never played is deleted. A player who has played is archived: their games stay in the history and the stats, and you can restore them.",
+  "playersArchivedTitle": "Archived ({count})",
+  "playersRestore": "Restore",
+  "playersRestoreTaken": "Cannot restore: a player is already called \"{name}\".",
+  "playersOwnHint": "That is you: cannot be removed.",
+  "playersFriendHint": "Friend: remove them from your friends.",
+  "playersEmpty": "No players.",
   "accountSyncRetry": "Retry"
 }

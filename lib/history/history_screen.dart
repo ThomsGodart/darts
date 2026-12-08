@@ -132,7 +132,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
           title: Text(context.l10n.historyTitle),
           actions: [
             if (widget.account case final account? when widget.settings != null)
-              AccountMenuButton(account: account, settings: widget.settings!),
+              AccountMenuButton(
+                account: account,
+                settings: widget.settings!,
+                catalog: widget.launcher.catalog,
+              ),
             if (snapshot.data case final history? when history.isNotEmpty)
               PopupMenuButton<void>(
                 key: const Key('history-menu'),

@@ -3722,6 +3722,66 @@ abstract class AppLocalizations {
   /// **'Ouvrez le lien de l’email de confirmation, puis connectez-vous ici. Si un compte existe déjà avec cet email, vous ne recevrez rien : essayez de réinitialiser le mot de passe.'**
   String get accountSignUpNotice;
 
+  /// Settings: entry opening the players list, and title of that screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joueurs'**
+  String get settingsPlayers;
+
+  /// Players screen: bottom bar button removing the selected players.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer ({count})'**
+  String playersRemove(int count);
+
+  /// Players screen: title of the confirmation before removing the selected players.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{Retirer ce joueur ?} other{Retirer ces {count} joueurs ?}}'**
+  String playersRemoveTitle(int count);
+
+  /// Players screen: explains what removing does, in the confirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un joueur qui n’a jamais joué est supprimé. Un joueur qui a déjà joué est archivé : ses parties restent dans l’historique et les stats, et vous pouvez le restaurer.'**
+  String get playersRemoveBody;
+
+  /// Players screen: folded section of archived players.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivés ({count})'**
+  String playersArchivedTitle(int count);
+
+  /// Players screen: button bringing an archived player back.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurer'**
+  String get playersRestore;
+
+  /// Players screen: message when an archived player's name is now used by an active player.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de restaurer : un joueur s’appelle déjà « {name} ».'**
+  String playersRestoreTaken(String name);
+
+  /// Players screen: shown under the own player, who has no checkbox.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est vous : ne peut pas être retiré.'**
+  String get playersOwnHint;
+
+  /// Players screen: shown under an account friend, who cannot be removed from here.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ami : à retirer depuis vos amis.'**
+  String get playersFriendHint;
+
+  /// Players screen: shown when there is no active player.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun joueur.'**
+  String get playersEmpty;
+
   /// Account: button retrying a failed sync.
   ///
   /// In fr, this message translates to:

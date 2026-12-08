@@ -31,6 +31,9 @@ class SessionLauncher extends ChangeNotifier {
   final SessionRepository _repository;
   final PlayerCatalog _catalog;
 
+  /// The catalog the launcher opens sessions on.
+  PlayerCatalog get catalog => _catalog;
+
   /// What sessions are shared over; without it nothing is shared.
   final ShareTransport? _shareTransport;
 

@@ -162,7 +162,11 @@ class _HomeScreenState extends State<HomeScreen> {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) =>
-            SettingsScreen(settings: widget.settings, account: widget.account),
+            SettingsScreen(
+              settings: widget.settings,
+              account: widget.account,
+              catalog: widget.launcher.catalog,
+            ),
       ),
     );
     _checkResume();
@@ -304,6 +308,7 @@ class _HomeScreenState extends State<HomeScreen> {
             AccountMenuButton(
               account: account,
               settings: widget.settings,
+              catalog: widget.launcher.catalog,
               onSettingsClosed: _checkResume,
             )
           else

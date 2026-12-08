@@ -127,7 +127,11 @@ class _StatsScreenState extends State<StatsScreen> {
             title: Text(context.l10n.statsTitle),
             actions: [
               if (widget.account case final account?)
-                AccountMenuButton(account: account, settings: widget.settings),
+                AccountMenuButton(
+                  account: account,
+                  settings: widget.settings,
+                  catalog: widget.launcher.catalog,
+                ),
               if (games != null && games.isNotEmpty)
                 IconButton(
                   key: const Key('stats-players'),

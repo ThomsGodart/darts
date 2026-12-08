@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../session/player_catalog.dart' show PlayerCatalog;
 import '../settings/app_settings.dart';
 import '../settings/settings_screen.dart';
 import '../theme/darts_space.dart';
@@ -16,11 +17,15 @@ class AccountMenuButton extends StatelessWidget {
     super.key,
     required this.account,
     required this.settings,
+    this.catalog,
     this.onSettingsClosed,
   });
 
   final AccountController account;
   final AppSettings settings;
+
+  /// The catalog behind the Joueurs entry of the settings; no entry without it.
+  final PlayerCatalog? catalog;
 
   /// Called once the settings screen, opened from the menu, is left.
   final VoidCallback? onSettingsClosed;
@@ -32,7 +37,11 @@ class AccountMenuButton extends StatelessWidget {
   Future<void> _openSettings(BuildContext context) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => SettingsScreen(settings: settings, account: account),
+        builder: (_) => SettingsScreen(
+          settings: settings,
+          account: account,
+          catalog: catalog,
+        ),
       ),
     );
     onSettingsClosed?.call();

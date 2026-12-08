@@ -85,6 +85,17 @@ class DriftPlayerCatalog implements PlayerCatalog {
   });
 
   @override
+  Future<void> restore(Player player) => _db.transaction(() async {
+    final entries = await _entries();
+    final entry = entries.where((e) => e.player.id == player.id).firstOrNull;
+    if (entry == null || !entry.archived) return;
+    checkedPlayerName(entries, entry.player.name);
+    await _update(player).write(
+      const PlayersCompanion(archived: Value(false), dirty: Value(true)),
+    );
+  });
+
+  @override
   Future<void> setAvatar(Player player, {String? icon, String? color}) async {
     checkAvatarIds(icon, color);
     await _update(player).write(

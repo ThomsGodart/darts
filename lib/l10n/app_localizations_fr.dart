@@ -2317,5 +2317,50 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvrez le lien de l’email de confirmation, puis connectez-vous ici. Si un compte existe déjà avec cet email, vous ne recevrez rien : essayez de réinitialiser le mot de passe.';
 
   @override
+  String get settingsPlayers => 'Joueurs';
+
+  @override
+  String playersRemove(int count) {
+    return 'Retirer ($count)';
+  }
+
+  @override
+  String playersRemoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retirer ces $count joueurs ?',
+      one: 'Retirer ce joueur ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playersRemoveBody =>
+      'Un joueur qui n’a jamais joué est supprimé. Un joueur qui a déjà joué est archivé : ses parties restent dans l’historique et les stats, et vous pouvez le restaurer.';
+
+  @override
+  String playersArchivedTitle(int count) {
+    return 'Archivés ($count)';
+  }
+
+  @override
+  String get playersRestore => 'Restaurer';
+
+  @override
+  String playersRestoreTaken(String name) {
+    return 'Impossible de restaurer : un joueur s’appelle déjà « $name ».';
+  }
+
+  @override
+  String get playersOwnHint => 'C’est vous : ne peut pas être retiré.';
+
+  @override
+  String get playersFriendHint => 'Ami : à retirer depuis vos amis.';
+
+  @override
+  String get playersEmpty => 'Aucun joueur.';
+
+  @override
   String get accountSyncRetry => 'Réessayer';
 }

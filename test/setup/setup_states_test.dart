@@ -38,6 +38,9 @@ class _GatedCatalog implements PlayerCatalog {
   Future<void> remove(Player player) => _inner.remove(player);
 
   @override
+  Future<void> restore(Player player) => _inner.restore(player);
+
+  @override
   Future<void> markPlayed(Iterable<Player> players) =>
       _inner.markPlayed(players);
 
@@ -68,6 +71,9 @@ class _FailingCatalog implements PlayerCatalog {
 
   @override
   Future<void> remove(Player player) async {}
+
+  @override
+  Future<void> restore(Player player) async {}
 
   @override
   Future<void> markPlayed(Iterable<Player> players) async {}

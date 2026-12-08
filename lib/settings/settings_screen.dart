@@ -4,11 +4,13 @@ import 'package:flutter/services.dart';
 import '../account/account_controller.dart';
 import '../account/account_screen.dart';
 import '../l10n/l10n.dart';
+import '../session/player_catalog.dart' show PlayerCatalog;
 import '../theme/darts_space.dart';
 import '../app_version.dart';
 import '../session/game_config.dart' show CricketInput, GameKind, OutRule;
 import '../ui/game_labels.dart' show outRuleLabel;
 import 'app_settings.dart';
+import 'players_screen.dart';
 import 'visible_games_screen.dart';
 
 /// The app's settings, its account, its version and its privacy policy.
@@ -18,12 +20,16 @@ class SettingsScreen extends StatelessWidget {
     required this.settings,
     this.account,
     this.privacyAsset,
+    this.catalog,
   });
 
   final AppSettings settings;
 
   /// The account the app may sign in to; no account section without it.
   final AccountController? account;
+
+  /// The device's players; without it no Joueurs entry.
+  final PlayerCatalog? catalog;
 
   /// The privacy text to show; by default the one in the UI's language.
   final String? privacyAsset;
@@ -64,6 +70,24 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => AccountScreen(account: account),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: DartsSpace.xl),
+          ],
+          if (catalog case final catalog?) ...[
+            ListTile(
+              key: const Key('players-entry'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.group_outlined),
+              title: Text(context.l10n.settingsPlayers),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => PlayersScreen(
+                    catalog: catalog,
+                    ownPlayerId: account?.ownPlayer?.id,
                   ),
                 ),
               ),

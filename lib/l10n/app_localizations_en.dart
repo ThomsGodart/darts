@@ -2301,5 +2301,50 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open the link in the confirmation email, then sign in here. If an account already exists with this email, you won\'t receive anything: try resetting your password.';
 
   @override
+  String get settingsPlayers => 'Players';
+
+  @override
+  String playersRemove(int count) {
+    return 'Remove ($count)';
+  }
+
+  @override
+  String playersRemoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remove these $count players?',
+      one: 'Remove this player?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playersRemoveBody =>
+      'A player who never played is deleted. A player who has played is archived: their games stay in the history and the stats, and you can restore them.';
+
+  @override
+  String playersArchivedTitle(int count) {
+    return 'Archived ($count)';
+  }
+
+  @override
+  String get playersRestore => 'Restore';
+
+  @override
+  String playersRestoreTaken(String name) {
+    return 'Cannot restore: a player is already called \"$name\".';
+  }
+
+  @override
+  String get playersOwnHint => 'That is you: cannot be removed.';
+
+  @override
+  String get playersFriendHint => 'Friend: remove them from your friends.';
+
+  @override
+  String get playersEmpty => 'No players.';
+
+  @override
   String get accountSyncRetry => 'Retry';
 }
