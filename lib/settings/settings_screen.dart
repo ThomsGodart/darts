@@ -27,23 +27,28 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Réglages')),
+      appBar: AppBar(title: Text(context.l10n.settingsTitle)),
       body: ListView(
         padding: const EdgeInsets.all(DartsSpace.lg),
         children: [
           if (account case final account?) ...[
-            Text('Compte', style: textTheme.titleLarge),
+            Text(
+              context.l10n.settingsAccountTitle,
+              style: textTheme.titleLarge,
+            ),
             ListenableBuilder(
               listenable: account,
               builder: (context, _) => ListTile(
                 key: const Key('account-tile'),
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.account_circle_outlined),
-                title: Text(account.user?.email ?? 'Se connecter'),
+                title: Text(
+                  account.user?.email ?? context.l10n.settingsAccountSignIn,
+                ),
                 subtitle: Text(
                   account.user == null
-                      ? 'Historique et statistiques sur tous vos appareils'
-                      : 'Synchronisation, déconnexion',
+                      ? context.l10n.settingsAccountSignedOutHint
+                      : context.l10n.settingsAccountSignedInHint,
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
@@ -55,17 +60,17 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: DartsSpace.xl),
           ],
-          Text('Écran de jeu', style: textTheme.titleLarge),
+          Text(
+            context.l10n.settingsGameScreenTitle,
+            style: textTheme.titleLarge,
+          ),
           ListenableBuilder(
             listenable: settings,
             builder: (context, _) => SwitchListTile(
               key: const Key('portrait-lock'),
               contentPadding: EdgeInsets.zero,
-              title: const Text('Verrouiller en portrait'),
-              subtitle: const Text(
-                'L’écran de jeu ne passe plus en paysage quand le '
-                'téléphone tourne',
-              ),
+              title: Text(context.l10n.settingsPortraitLock),
+              subtitle: Text(context.l10n.settingsPortraitLockHint),
               value: settings.portraitLock,
               onChanged: settings.setPortraitLock,
             ),
@@ -97,7 +102,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: DartsSpace.xl),
-          Text('Version', style: textTheme.titleLarge),
+          Text(context.l10n.settingsVersionTitle, style: textTheme.titleLarge),
           const SizedBox(height: DartsSpace.xs),
           Text(
             appVersionName,
@@ -105,14 +110,14 @@ class SettingsScreen extends StatelessWidget {
             style: textTheme.bodyLarge,
           ),
           const SizedBox(height: DartsSpace.xl),
-          Text('Confidentialité', style: textTheme.titleLarge),
+          Text(context.l10n.settingsPrivacyTitle, style: textTheme.titleLarge),
           const SizedBox(height: DartsSpace.sm),
           FutureBuilder<String>(
             future: rootBundle.loadString(privacyAsset),
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return Text(
-                  'Impossible de charger la politique de confidentialité.',
+                  context.l10n.settingsPrivacyLoadFailed,
                   style: textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.error,
                   ),

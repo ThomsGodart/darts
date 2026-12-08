@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../theme/darts_space.dart';
 import '../ui/game_labels.dart';
@@ -9,14 +10,12 @@ import 'setup_controller.dart';
 /// Picks who plays, in which order, and the rules; pops a [GameSetup].
 /// Whoever creates [controller] disposes it.
 class SetupScreen extends StatefulWidget {
-  const SetupScreen({
-    super.key,
-    required this.controller,
-    this.title = 'Nouvelle session',
-  });
+  const SetupScreen({super.key, required this.controller, this.title});
 
   final SetupController controller;
-  final String title;
+
+  /// The screen's title; a new session's when not given.
+  final String? title;
 
   @override
   State<SetupScreen> createState() => _SetupScreenState();
@@ -26,7 +25,7 @@ class _SetupScreenState extends State<SetupScreen> {
   SetupController get setup => widget.controller;
 
   final _newName = TextEditingController();
-  String? _newNameError;
+  PlayerNameProblem? _newNameProblem;
 
   @override
   void initState() {
@@ -43,7 +42,7 @@ class _SetupScreenState extends State<SetupScreen> {
   Future<void> _addPlayer() async {
     final problem = await setup.addPlayer(_newName.text);
     if (!mounted) return;
-    setState(() => _newNameError = _describe(problem));
+    setState(() => _newNameProblem = problem);
     if (problem == null) _newName.clear();
   }
 
@@ -55,8 +54,9 @@ class _SetupScreenState extends State<SetupScreen> {
     if (name == null || !mounted) return;
     final problem = await setup.renamePlayer(player, name);
     if (problem != null && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(_describe(problem)!)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_describe(context.l10n, problem)!)),
+      );
     }
   }
 
@@ -64,18 +64,16 @@ class _SetupScreenState extends State<SetupScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Supprimer ${player.name} ?'),
-        content: const Text(
-          'S’il a déjà joué, il est archivé : ses parties restent lisibles.',
-        ),
+        title: Text(context.l10n.setupRemoveTitle(player.name)),
+        content: Text(context.l10n.setupRemoveBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Annuler'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Supprimer'),
+            child: Text(context.l10n.commonDelete),
           ),
         ],
       ),
@@ -88,12 +86,12 @@ class _SetupScreenState extends State<SetupScreen> {
     final average = await showDialog<int>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Niveau de l’adversaire'),
+        title: Text(context.l10n.setupBotLevelTitle),
         children: [
           for (final average in botAverages)
             SimpleDialogOption(
               onPressed: () => Navigator.of(context).pop(average),
-              child: Text('Moyenne $average'),
+              child: Text(context.l10n.setupBotAverage(average)),
             ),
         ],
       ),
@@ -106,14 +104,15 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(title: Text(widget.title ?? l10n.setupTitleNewSession)),
       body: ListenableBuilder(
         listenable: setup,
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(DartsSpace.lg),
           children: [
-            Text('Joueurs', style: textTheme.titleLarge),
+            Text(l10n.setupPlayersTitle, style: textTheme.titleLarge),
             if (setup.loading)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: DartsSpace.lg),
@@ -126,11 +125,11 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                 ),
               )
-            else if (setup.loadError != null)
+            else if (setup.loadFailed)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: DartsSpace.md),
                 child: Text(
-                  setup.loadError!,
+                  l10n.setupLoadFailed,
                   key: const Key('setup-catalog-error'),
                   style: textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.error,
@@ -141,7 +140,7 @@ class _SetupScreenState extends State<SetupScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: DartsSpace.md),
                 child: Text(
-                  'Aucun joueur — ajoutez-en un ci-dessous',
+                  l10n.setupNoPlayers,
                   key: const Key('setup-catalog-empty'),
                   style: textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -156,22 +155,24 @@ class _SetupScreenState extends State<SetupScreen> {
                       ? (_) => setup.toggle(player)
                       : null,
                   title: Text(
-                    setup.isOwn(player) ? '${player.name} (vous)' : player.name,
+                    setup.isOwn(player)
+                        ? l10n.setupPlayerYou(player.name)
+                        : player.name,
                   ),
                   controlAffinity: ListTileControlAffinity.leading,
                   secondary: PopupMenuButton<void Function()>(
-                    tooltip: 'Options de ${player.name}',
+                    tooltip: l10n.setupPlayerOptions(player.name),
                     onSelected: (action) => action(),
                     itemBuilder: (_) => [
                       PopupMenuItem(
                         value: () => _rename(player),
-                        child: const Text('Renommer'),
+                        child: Text(l10n.commonRename),
                       ),
                       // The account's own player stays: it is who plays.
                       if (!setup.isOwn(player))
                         PopupMenuItem(
                           value: () => _remove(player),
-                          child: const Text('Supprimer'),
+                          child: Text(l10n.commonDelete),
                         ),
                     ],
                   ),
@@ -180,10 +181,10 @@ class _SetupScreenState extends State<SetupScreen> {
               controller: _newName,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                labelText: 'Ajouter un joueur',
-                errorText: _newNameError,
+                labelText: l10n.setupAddPlayerLabel,
+                errorText: _describe(l10n, _newNameProblem),
                 suffixIcon: IconButton(
-                  tooltip: 'Ajouter',
+                  tooltip: l10n.setupAddTooltip,
                   icon: const Icon(Icons.person_add),
                   onPressed: _addPlayer,
                 ),
@@ -199,23 +200,22 @@ class _SetupScreenState extends State<SetupScreen> {
                   InputChip(
                     avatar: const Icon(Icons.smart_toy_outlined),
                     label: Text(bot.name),
-                    deleteButtonTooltipMessage: 'Retirer ${bot.name}',
+                    deleteButtonTooltipMessage: l10n.setupRemoveBot(bot.name),
                     onDeleted: () => setup.toggle(bot),
                   ),
                 ActionChip(
                   key: const Key('add-bot'),
                   avatar: const Icon(Icons.add),
-                  label: const Text('Adversaire virtuel'),
+                  label: Text(l10n.setupVirtualOpponent),
                   onPressed: _addBot,
                 ),
               ],
             ),
             if (setup.picked.length > 1) ...[
               const SizedBox(height: DartsSpace.xl),
-              Text('Ordre de jeu', style: textTheme.titleLarge),
+              Text(l10n.setupOrderTitle, style: textTheme.titleLarge),
               Text(
-                'Faites glisser la poignée, ou maintenez une ligne appuyée, '
-                'pour changer l’ordre',
+                l10n.setupOrderHint,
                 key: const Key('reorder-hint'),
                 style: textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -239,7 +239,7 @@ class _SetupScreenState extends State<SetupScreen> {
                         trailing: ReorderableDragStartListener(
                           index: i,
                           child: Tooltip(
-                            message: 'Déplacer ${player.name}',
+                            message: l10n.setupMovePlayer(player.name),
                             child: const SizedBox(
                               width: DartsSpace.tap,
                               height: DartsSpace.tap,
@@ -255,18 +255,18 @@ class _SetupScreenState extends State<SetupScreen> {
             // Two players are two sides already: teams start at three.
             if (setup.picked.length > 2) ...[
               const SizedBox(height: DartsSpace.xl),
-              Text('Équipes', style: textTheme.titleLarge),
+              Text(l10n.setupTeamsTitle, style: textTheme.titleLarge),
               const SizedBox(height: DartsSpace.sm),
               SegmentedButton<int>(
                 key: const Key('team-count'),
                 segments: [
-                  const ButtonSegment(value: 0, label: Text('Sans')),
+                  ButtonSegment(value: 0, label: Text(l10n.setupTeamsNone)),
                   for (final count in teamCounts)
                     // No more teams than there are players to fill them.
                     ButtonSegment(
                       value: count,
                       enabled: count <= setup.picked.length,
-                      label: Text('$count équipes'),
+                      label: Text(l10n.setupTeamCount(count)),
                     ),
                 ],
                 selected: {setup.teamCount},
@@ -284,7 +284,7 @@ class _SetupScreenState extends State<SetupScreen> {
                           ButtonSegment(
                             value: team,
                             label: Text('${team + 1}'),
-                            tooltip: 'Équipe ${team + 1}',
+                            tooltip: l10n.setupTeamName(team + 1),
                           ),
                       ],
                       selected: {setup.teamOf(player)},
@@ -297,7 +297,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   child: Text(
                     [
                       for (final (i, side) in setup.sides.indexed)
-                        'Équipe ${i + 1} : ${side.name}',
+                        l10n.setupTeamSummary(i + 1, side.name),
                     ].join('\n'),
                     key: const Key('teams-summary'),
                     style: textTheme.bodyMedium,
@@ -306,7 +306,7 @@ class _SetupScreenState extends State<SetupScreen> {
               ],
             ],
             const SizedBox(height: DartsSpace.xl),
-            Text('Partie', style: textTheme.titleLarge),
+            Text(l10n.setupGameTitle, style: textTheme.titleLarge),
             const SizedBox(height: DartsSpace.sm),
             Wrap(
               spacing: DartsSpace.sm,
@@ -321,10 +321,8 @@ class _SetupScreenState extends State<SetupScreen> {
                 ActionChip(
                   key: const Key('random-game'),
                   avatar: const Icon(Icons.casino_outlined),
-                  label: const Text('Aléatoire'),
-                  tooltip:
-                      'Une partie et des règles au hasard, '
-                      'jouables par les joueurs choisis',
+                  label: Text(l10n.setupRandom),
+                  tooltip: l10n.setupRandomTooltip,
                   onPressed: setup.canPickRandom ? setup.pickRandom : null,
                 ),
               ],
@@ -361,8 +359,8 @@ class _SetupScreenState extends State<SetupScreen> {
                     icon: const Icon(Icons.edit_outlined),
                     label: Text(
                       X01Config.offeredStartScores.contains(x01.startScore)
-                          ? 'Autre score…'
-                          : 'Score de départ : ${x01.startScore}',
+                          ? l10n.setupCustomScore
+                          : l10n.setupStartScoreValue(x01.startScore),
                     ),
                   ),
                 ),
@@ -381,19 +379,15 @@ class _SetupScreenState extends State<SetupScreen> {
                       setup.config = x01.copyWith(outRule: s.single),
                 ),
                 SwitchListTile(
-                  title: const Text('Double-in'),
-                  subtitle: const Text(
-                    'Rien ne compte avant le premier double',
-                  ),
+                  title: Text(l10n.setupDoubleIn),
+                  subtitle: Text(l10n.setupDoubleInHint),
                   value: x01.doubleIn,
                   onChanged: (value) =>
                       setup.config = x01.copyWith(doubleIn: value),
                 ),
                 SwitchListTile(
-                  title: const Text('Pourcentage de checkout'),
-                  subtitle: const Text(
-                    'Demande les fléchettes tirées sur un double',
-                  ),
+                  title: Text(l10n.setupCheckoutRate),
+                  subtitle: Text(l10n.setupCheckoutRateHint),
                   value: x01.trackDoubles,
                   onChanged: (value) =>
                       setup.config = x01.copyWith(trackDoubles: value),
@@ -404,7 +398,11 @@ class _SetupScreenState extends State<SetupScreen> {
                     for (final legs in X01Config.offeredLegsToWin)
                       ButtonSegment(
                         value: legs,
-                        label: Text(legs == 1 ? '1 manche' : '1er à $legs'),
+                        label: Text(
+                          legs == 1
+                              ? l10n.setupLegsOne
+                              : l10n.setupLegsFirstTo(legs),
+                        ),
                       ),
                   ],
                   selected: {x01.legsToWin},
@@ -423,7 +421,9 @@ class _SetupScreenState extends State<SetupScreen> {
                       for (final sets in X01Config.offeredSetsToWin)
                         ButtonSegment(
                           value: sets,
-                          label: Text(sets == 1 ? 'Sans sets' : '$sets sets'),
+                          label: Text(
+                            sets == 1 ? l10n.setupNoSets : l10n.setupSets(sets),
+                          ),
                         ),
                     ],
                     selected: {x01.setsToWin},
@@ -440,8 +440,9 @@ class _SetupScreenState extends State<SetupScreen> {
                       ButtonSegment(
                         value: variant,
                         label: Text(switch (variant) {
-                          CricketVariant.standard => 'Standard',
-                          CricketVariant.cutThroat => 'Cut-Throat',
+                          CricketVariant.standard => l10n.setupCricketStandard,
+                          CricketVariant.cutThroat =>
+                            l10n.setupCricketCutThroat,
                         }),
                       ),
                   ],
@@ -460,8 +461,8 @@ class _SetupScreenState extends State<SetupScreen> {
                       ButtonSegment(
                         value: input,
                         label: Text(switch (input) {
-                          CricketInput.board => 'Saisie sur le tableau',
-                          CricketInput.keypad => 'Clavier fléchettes',
+                          CricketInput.board => l10n.setupCricketBoard,
+                          CricketInput.keypad => l10n.setupCricketKeypad,
                         }),
                       ),
                   ],
@@ -494,7 +495,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   ),
                 ),
                 SwitchListTile(
-                  title: const Text('Shanghai instantané'),
+                  title: Text(l10n.setupShanghaiInstant),
                   value: instantShanghai,
                   onChanged: (value) => setup.config = ShanghaiConfig(
                     length: length,
@@ -506,7 +507,10 @@ class _SetupScreenState extends State<SetupScreen> {
                 SegmentedButton<int>(
                   segments: [
                     for (final lives in KillerConfig.livesOptions)
-                      ButtonSegment(value: lives, label: Text('$lives vies')),
+                      ButtonSegment(
+                        value: lives,
+                        label: Text(l10n.setupLives(lives)),
+                      ),
                   ],
                   selected: {lives},
                   showSelectedIcon: false,
@@ -521,9 +525,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     for (final doubles in KillerConfig.doublesToKillerOptions)
                       ButtonSegment(
                         value: doubles,
-                        label: Text(
-                          doubles == 1 ? '1 double' : '$doubles doubles',
-                        ),
+                        label: Text(l10n.setupDoubles(doubles)),
                       ),
                   ],
                   selected: {doublesToKiller},
@@ -539,7 +541,10 @@ class _SetupScreenState extends State<SetupScreen> {
                 SegmentedButton<int>(
                   segments: [
                     for (final holes in GolfConfig.holesOptions)
-                      ButtonSegment(value: holes, label: Text('$holes trous')),
+                      ButtonSegment(
+                        value: holes,
+                        label: Text(l10n.setupHoles(holes)),
+                      ),
                   ],
                   selected: {holes},
                   showSelectedIcon: false,
@@ -549,7 +554,7 @@ class _SetupScreenState extends State<SetupScreen> {
               ],
               AroundTheClockConfig(:final finishOnBull) => [
                 SwitchListTile(
-                  title: const Text('Finir par le bull'),
+                  title: Text(l10n.setupFinishOnBull),
                   value: finishOnBull,
                   onChanged: (value) =>
                       setup.config = AroundTheClockConfig(finishOnBull: value),
@@ -562,7 +567,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     for (final rounds in CountUpConfig.roundsOptions)
                       ButtonSegment(
                         value: rounds,
-                        label: Text('$rounds manches'),
+                        label: Text(l10n.setupRounds(rounds)),
                       ),
                   ],
                   selected: {rounds},
@@ -576,7 +581,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 _choice<int>(
                   options: HitAndBeatConfig.livesOptions,
                   selected: lives,
-                  label: (lives) => '$lives vies',
+                  label: l10n.setupLives,
                   onSelected: (lives) =>
                       setup.config = HitAndBeatConfig(lives: lives),
                 ),
@@ -594,7 +599,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 _choice<int>(
                   options: BeerTapConfig.roundsOptions,
                   selected: rounds,
-                  label: (rounds) => '$rounds manches',
+                  label: l10n.setupRounds,
                   onSelected: (rounds) =>
                       setup.config = BeerTapConfig(rounds: rounds),
                 ),
@@ -603,7 +608,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 _choice<int>(
                   options: MinigolfConfig.holesOptions,
                   selected: holes,
-                  label: (holes) => '$holes trous',
+                  label: l10n.setupHoles,
                   onSelected: (holes) =>
                       setup.config = MinigolfConfig(holes: holes),
                 ),
@@ -612,7 +617,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 _choice<int>(
                   options: FootballConfig.roundsOptions,
                   selected: rounds,
-                  label: (rounds) => '$rounds manches',
+                  label: l10n.setupRounds,
                   onSelected: (rounds) =>
                       setup.config = FootballConfig(rounds: rounds),
                 ),
@@ -621,7 +626,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 _choice<int>(
                   options: WarlordConfig.roundsOptions,
                   selected: rounds,
-                  label: (rounds) => '$rounds manches',
+                  label: l10n.setupRounds,
                   onSelected: (rounds) =>
                       setup.config = WarlordConfig(rounds: rounds),
                 ),
@@ -630,7 +635,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 _choice<int>(
                   options: HorsesConfig.piecesOptions,
                   selected: pieces,
-                  label: (pieces) => '$pieces pions',
+                  label: l10n.setupPieces,
                   onSelected: (pieces) =>
                       setup.config = HorsesConfig(pieces: pieces),
                 ),
@@ -639,7 +644,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 _choice<int>(
                   options: RadarConfig.roundsOptions,
                   selected: rounds,
-                  label: (rounds) => '$rounds manches',
+                  label: l10n.setupRounds,
                   onSelected: (rounds) =>
                       setup.config = RadarConfig(rounds: rounds),
                 ),
@@ -648,13 +653,13 @@ class _SetupScreenState extends State<SetupScreen> {
                 _choice<int>(
                   options: CombatConfig.livesOptions,
                   selected: lives,
-                  label: (lives) => '$lives vies',
+                  label: l10n.setupLives,
                   onSelected: (lives) =>
                       setup.config = CombatConfig(lives: lives),
                 ),
               ],
             },
-            if (_problemText(setup) case final text?)
+            if (_problemText(l10n, setup) case final text?)
               Padding(
                 padding: const EdgeInsets.only(top: DartsSpace.sm),
                 child: Text(
@@ -681,13 +686,13 @@ class _SetupScreenState extends State<SetupScreen> {
                   key: const Key('rules-button'),
                   onPressed: () => _showRules(context, setup.config),
                   icon: const Icon(Icons.menu_book_outlined),
-                  label: const Text('Règles'),
+                  label: Text(l10n.setupRulesButton),
                 ),
                 FilledButton(
                   onPressed: setup.canStart
                       ? () => Navigator.of(context).pop(setup.result)
                       : null,
-                  child: const Text('Lancer la partie'),
+                  child: Text(l10n.setupStart),
                 ),
               ],
             ),
@@ -700,27 +705,32 @@ class _SetupScreenState extends State<SetupScreen> {
 
 /// What to tell the players about a setup that cannot start; null when it
 /// can, or when the reason needs no words: nobody picked yet.
-String? _problemText(SetupController setup) => switch (setup.problem) {
-  null => null,
-  SetupProblem.emptyTeam => 'Chaque équipe doit avoir au moins un joueur',
-  SetupProblem.botCannotPlay =>
-    'L’adversaire virtuel ne joue qu’aux jeux saisis au total : X01, '
-        'Count-Up, Hit and Beat, Puissances de deux',
-  SetupProblem.tooFewSides when setup.config.minPlayers > 1 =>
-    '${kindLabel(setup.kind)} : au moins ${setup.config.minPlayers} '
-        '${setup.teamCount > 0 ? 'équipes' : 'joueurs'}',
-  SetupProblem.tooFewSides => null,
-  SetupProblem.tooManySides =>
-    '${kindLabel(setup.kind)} : ${setup.config.maxSides} '
-        '${setup.teamCount > 0 ? 'équipes' : 'joueurs'} au plus',
-  SetupProblem.refused => 'Ces règles ne peuvent pas être jouées',
-};
+String? _problemText(AppLocalizations l10n, SetupController setup) {
+  final game = kindLabel(setup.kind);
+  final inTeams = setup.teamCount > 0;
+  return switch (setup.problem) {
+    null => null,
+    SetupProblem.emptyTeam => l10n.setupProblemEmptyTeam,
+    SetupProblem.botCannotPlay => l10n.setupProblemBotCannotPlay,
+    SetupProblem.tooFewSides when setup.config.minPlayers > 1 =>
+      inTeams
+          ? l10n.setupProblemTooFewTeams(game, setup.config.minPlayers)
+          : l10n.setupProblemTooFewPlayers(game, setup.config.minPlayers),
+    SetupProblem.tooFewSides => null,
+    SetupProblem.tooManySides =>
+      inTeams
+          ? l10n.setupProblemTooManyTeams(game, setup.config.maxSides)
+          : l10n.setupProblemTooManyPlayers(game, setup.config.maxSides),
+    SetupProblem.refused => l10n.setupProblemRefused,
+  };
+}
 
-String? _describe(PlayerNameProblem? problem) => switch (problem) {
-  null => null,
-  PlayerNameProblem.empty => 'Le nom est vide',
-  PlayerNameProblem.taken => 'Ce nom est déjà pris',
-};
+String? _describe(AppLocalizations l10n, PlayerNameProblem? problem) =>
+    switch (problem) {
+      null => null,
+      PlayerNameProblem.empty => l10n.setupNameEmpty,
+      PlayerNameProblem.taken => l10n.setupNameTaken,
+    };
 
 class _RenameDialog extends StatefulWidget {
   const _RenameDialog({required this.initial});
@@ -743,7 +753,7 @@ class _RenameDialogState extends State<_RenameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Renommer'),
+      title: Text(context.l10n.commonRename),
       content: TextField(
         controller: _name,
         autofocus: true,
@@ -752,11 +762,11 @@ class _RenameDialogState extends State<_RenameDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Annuler'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(_name.text),
-          child: const Text('Renommer'),
+          child: Text(context.l10n.commonRename),
         ),
       ],
     );
@@ -770,23 +780,25 @@ Future<int?> _askStartScore(BuildContext context) async {
     builder: (context) {
       var text = '';
       return AlertDialog(
-        title: const Text('Score de départ'),
+        title: Text(context.l10n.setupStartScoreTitle),
         content: TextField(
           key: const Key('start-score-field'),
           autofocus: true,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(hintText: 'Par exemple 1001'),
+          decoration: InputDecoration(
+            hintText: context.l10n.setupStartScoreHint,
+          ),
           onChanged: (value) => text = value,
           onSubmitted: (value) => Navigator.of(context).pop(value),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Annuler'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(text),
-            child: const Text('Valider'),
+            child: Text(context.l10n.setupStartScoreConfirm),
           ),
         ],
       );
@@ -810,7 +822,7 @@ Future<void> _showRules(BuildContext context, GameConfig config) {
     context: context,
     builder: (context) => AlertDialog(
       key: const Key('rules-dialog'),
-      title: Text('Règles · ${configLabel(config)}'),
+      title: Text(context.l10n.setupRulesTitle(configLabel(config))),
       content: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -832,7 +844,7 @@ Future<void> _showRules(BuildContext context, GameConfig config) {
       actions: [
         FilledButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Compris'),
+          child: Text(context.l10n.setupRulesGotIt),
         ),
       ],
     ),

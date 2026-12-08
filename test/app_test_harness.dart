@@ -1,5 +1,6 @@
 import 'package:darts_points_counter/account/account_controller.dart';
 import 'package:darts_points_counter/app.dart';
+import 'package:darts_points_counter/l10n/l10n.dart';
 import 'package:darts_points_counter/session/session.dart';
 import 'package:darts_points_counter/settings/app_settings.dart';
 import 'package:darts_points_counter/share/share_transport.dart';
@@ -112,3 +113,11 @@ extension FrenchBackButton on WidgetTester {
   /// What [pageBack] does, for an app whose back button says "Retour".
   Future<void> goBack() => tap(find.byTooltip('Retour'));
 }
+
+/// [home] alone in an app speaking [locale], for tests of a single screen.
+Widget screenApp(Widget home, {String locale = 'fr'}) => MaterialApp(
+  locale: Locale(locale),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: home,
+);

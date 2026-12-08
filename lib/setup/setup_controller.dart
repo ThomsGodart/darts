@@ -75,7 +75,7 @@ class SetupController extends ChangeNotifier {
   List<Player> _players = const [];
   bool _disposed = false;
   bool _loading = true;
-  String? _loadError;
+  bool _loadFailed = false;
   final List<Player> _picked;
   GameKind _kind;
 
@@ -98,7 +98,7 @@ class SetupController extends ChangeNotifier {
   bool get loading => _loading;
 
   /// Set when [load] fails; cleared on the next successful load.
-  String? get loadError => _loadError;
+  bool get loadFailed => _loadFailed;
 
   /// Players picked for the game, in throwing order.
   List<Player> get picked => List.unmodifiable(_picked);
@@ -197,7 +197,7 @@ class SetupController extends ChangeNotifier {
 
   Future<void> load() async {
     _loading = true;
-    _loadError = null;
+    _loadFailed = false;
     _notify();
     try {
       _players = await _active();
@@ -218,7 +218,7 @@ class SetupController extends ChangeNotifier {
       }
       _ownOffered = true;
     } catch (_) {
-      _loadError = 'Impossible de charger les joueurs.';
+      _loadFailed = true;
     }
     _loading = false;
     _notify();

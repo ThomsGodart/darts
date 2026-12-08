@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../account/account_controller.dart';
 import '../game/game_screen.dart';
 import '../history/history_screen.dart';
+import '../l10n/l10n.dart';
 import '../settings/app_settings.dart';
 import '../settings/settings_screen.dart';
 import '../share/session_share.dart';
@@ -116,19 +117,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Une session est en cours'),
-        content: const Text(
-          'La terminer pour en commencer une nouvelle ? '
-          'Elle passera dans l’historique au lancement de la nouvelle partie.',
-        ),
+        title: Text(context.l10n.homeAbandonTitle),
+        content: Text(context.l10n.homeAbandonBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Annuler'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Terminer et commencer'),
+            child: Text(context.l10n.homeAbandonConfirm),
           ),
         ],
       ),
@@ -170,14 +168,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<bool> _changeSetup(
     SessionController controller, {
     GameSetup? from,
-    String title = 'Partie suivante',
+    String? title,
   }) async {
     if (_changingSetup) return false;
     _changingSetup = true;
     try {
       final setup = await _askSetup(
         from: from ?? controller.nextSetup,
-        title: title,
+        title: title ?? context.l10n.setupTitleNextGame,
       );
       if (setup == null || !mounted) return false;
       await widget.launcher.nextGame(controller, setup);
@@ -185,9 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Impossible de lancer la partie. Réessayez.'),
-          ),
+          SnackBar(content: Text(context.l10n.homeStartGameFailed)),
         );
       }
       return false;
@@ -229,9 +225,8 @@ class _HomeScreenState extends State<HomeScreen> {
       await launcher.keep(share, who);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Impossible de garder la session.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.homeKeepFailed)));
     }
     if (!mounted) return;
     final canResume = launcher.canResume();
@@ -254,7 +249,7 @@ class _HomeScreenState extends State<HomeScreen> {
           onCancelGame: (cancelled) => _changeSetup(
             controller,
             from: cancelled,
-            title: 'Nouvelle partie',
+            title: context.l10n.setupTitleNewGame,
           ),
         ),
       ),
@@ -278,7 +273,7 @@ class _HomeScreenState extends State<HomeScreen> {
           FullscreenButton(fullscreen: widget.fullscreen),
           IconButton(
             key: const Key('settings-button'),
-            tooltip: 'Réglages',
+            tooltip: context.l10n.homeSettingsTooltip,
             icon: const Icon(Icons.settings_outlined),
             onPressed: _openSettings,
           ),
@@ -300,7 +295,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('Darts', style: textTheme.displayMedium),
+                          Text(
+                            context.l10n.appTitle,
+                            style: textTheme.displayMedium,
+                          ),
                           const SizedBox(height: DartsSpace.xxl),
                           FutureBuilder(
                             future: _canResume,
@@ -325,7 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     bottom: DartsSpace.md,
                                   ),
                                   child: Text(
-                                    'Impossible de vérifier une session en cours.',
+                                    context.l10n.homeResumeCheckFailed,
                                     key: const Key('home-resume-error'),
                                     textAlign: TextAlign.center,
                                     style: textTheme.bodyMedium?.copyWith(
@@ -344,7 +342,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   child: FilledButton.icon(
                                     onPressed: _resume,
                                     icon: const Icon(Icons.play_arrow),
-                                    label: const Text('Reprendre la session'),
+                                    label: Text(context.l10n.homeResume),
                                   ),
                                 );
                               }
@@ -353,7 +351,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   bottom: DartsSpace.md,
                                 ),
                                 child: Text(
-                                  'Aucune session à reprendre',
+                                  context.l10n.homeNothingToResume,
                                   key: const Key('home-resume-empty'),
                                   style: textTheme.bodyMedium?.copyWith(
                                     color: Theme.of(context)
@@ -366,24 +364,24 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           FilledButton.tonal(
                             onPressed: _newGame,
-                            child: const Text('Nouvelle session'),
+                            child: Text(context.l10n.homeNewSession),
                           ),
                           const SizedBox(height: DartsSpace.md),
                           TextButton.icon(
                             onPressed: _openHistory,
                             icon: const Icon(Icons.history),
-                            label: const Text('Historique'),
+                            label: Text(context.l10n.homeHistory),
                           ),
                           TextButton.icon(
                             onPressed: _openStats,
                             icon: const Icon(Icons.bar_chart),
-                            label: const Text('Statistiques'),
+                            label: Text(context.l10n.homeStats),
                           ),
                           if (widget.launcher.canShare)
                             TextButton.icon(
                               onPressed: _join,
                               icon: const Icon(Icons.cast_connected),
-                              label: const Text('Rejoindre une session'),
+                              label: Text(context.l10n.homeJoin),
                             ),
                         ],
                       ),

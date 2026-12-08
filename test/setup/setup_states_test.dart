@@ -6,6 +6,8 @@ import 'package:darts_points_counter/session/session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../app_test_harness.dart';
+
 class _GatedCatalog implements PlayerCatalog {
   _GatedCatalog(this._inner);
 
@@ -71,9 +73,7 @@ Future<void> _pumpSetup(WidgetTester tester, SetupController controller) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(home: SetupScreen(controller: controller)),
-  );
+  await tester.pumpWidget(screenApp(SetupScreen(controller: controller)));
 }
 
 void main() {

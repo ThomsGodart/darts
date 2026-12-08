@@ -59,18 +59,11 @@ void main() {
   });
 
   testWidgets('Home shows a structured resume error', (tester) async {
-    final storage = await AppStorage.withTwoPlayers();
-    tester.view.physicalSize = const Size(1080, 2340);
-    tester.view.devicePixelRatio = 2.75;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(
-      DartsApp(
-        repository: _FailingResumeRepository(),
-        catalog: InMemoryPlayerCatalog(storage.players),
-      ),
+    await pumpApp(
+      tester,
+      await AppStorage.withTwoPlayers(),
+      repository: _FailingResumeRepository(),
     );
-    await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('home-resume-error')), findsOneWidget);
     expect(

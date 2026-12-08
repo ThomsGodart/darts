@@ -60,6 +60,10 @@ class AccountController extends ChangeNotifier {
   /// tables: its migration was not applied.
   bool serverNotReady = false;
 
+  /// What the own player is called when the account gives no name and no
+  /// email; the app sets it to the word of the language in use.
+  String ownNameFallback = 'Me';
+
   Player? _ownPlayer;
 
   /// The player who is the person signed in: listed first and picked by
@@ -130,7 +134,7 @@ class AccountController extends ChangeNotifier {
           return;
         }
       }
-      final name = user.suggestedName;
+      final name = user.suggestedName ?? ownNameFallback;
       final own =
           active
               .where((p) => p.name.toLowerCase() == name.toLowerCase())

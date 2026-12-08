@@ -14,12 +14,13 @@ class AccountUser {
   final String? name;
 
   /// The name its own player starts with: the account's, or the part of
-  /// the email before the @.
-  String get suggestedName {
+  /// the email before the @; null when it has neither (the UI then names
+  /// the player in the language in use).
+  String? get suggestedName {
     final given = name?.trim() ?? '';
     if (given.isNotEmpty) return given;
     final local = email?.split('@').first.trim() ?? '';
-    return local.isEmpty ? 'Moi' : local;
+    return local.isEmpty ? null : local;
   }
 }
 

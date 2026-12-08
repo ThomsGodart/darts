@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/darts_space.dart';
 import 'account_controller.dart';
 import 'account_screen.dart';
@@ -33,14 +34,13 @@ class WelcomeScreen extends StatelessWidget {
               header: [
                 const SizedBox(height: DartsSpace.xl),
                 Text(
-                  'Darts',
+                  context.l10n.appTitle,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.displaySmall,
                 ),
                 const SizedBox(height: DartsSpace.sm),
                 Text(
-                  'Connectez-vous pour retrouver votre historique et vos '
-                  'statistiques sur tous vos appareils.',
+                  context.l10n.welcomeIntro,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge,
                 ),
@@ -55,12 +55,11 @@ class WelcomeScreen extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(DartsSpace.tap),
                   ),
-                  child: const Text('Jouer hors ligne'),
+                  child: Text(context.l10n.welcomePlayOffline),
                 ),
                 const SizedBox(height: DartsSpace.xs),
                 Text(
-                  'Tout reste sur cet appareil. Vous pourrez créer un compte '
-                  'plus tard, dans les réglages.',
+                  context.l10n.welcomeOfflineNote,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall,
                 ),

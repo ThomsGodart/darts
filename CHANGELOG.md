@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Home, setup, settings, account and welcome screens are translated: every text of these screens is in `lib/l10n/*.arb` in French and English, with plurals and placeholders (ADR 0011). The account's own player falls back to "Me" or "Moi" by language.
+
 - The interface speaks French or English: it follows the phone (French, otherwise English), and Settings has a "Langue" choice (Système, Français, English) applied at once. Texts live in `lib/l10n/*.arb` (gen-l10n, ADR 0011); only the language setting and the app title are moved so far.
 
 - Only the games played while signed in go to the account; games played before stay on the device, and signing out keeps them.

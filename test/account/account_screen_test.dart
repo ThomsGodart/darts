@@ -6,15 +6,14 @@ import 'package:darts_points_counter/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../app_test_harness.dart';
 import 'fakes.dart';
 
 Future<void> pumpAccount(WidgetTester tester, AccountRig rig) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(home: AccountScreen(account: rig.controller)),
-  );
+  await tester.pumpWidget(screenApp(AccountScreen(account: rig.controller)));
 }
 
 Future<void> fill(WidgetTester tester, String email, String password) async {
@@ -207,8 +206,8 @@ void main() {
     rig.gateway.register('ana@example.com', 'secret-123');
     await rig.controller.signIn('ana@example.com', 'secret-123');
     await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
+      screenApp(
+        Builder(
           builder: (context) => TextButton(
             onPressed: () => showNewPasswordDialog(context, rig.controller),
             child: const Text('open'),

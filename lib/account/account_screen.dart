@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../theme/darts_space.dart';
 import 'account.dart';
@@ -7,27 +8,24 @@ import 'account_controller.dart';
 
 /// What to tell the person about [problem]; null when nothing should be
 /// said (they closed the Google window themselves).
-String? accountProblemText(AccountProblem problem) => switch (problem) {
-  AccountProblem.wrongCredentials => 'Email ou mot de passe incorrect.',
-  AccountProblem.emailNotConfirmed =>
-    'Confirmez d’abord votre adresse : ouvrez le lien reçu par email.',
-  AccountProblem.emailTaken =>
-    'Un compte existe déjà pour cette adresse. Connectez-vous.',
-  AccountProblem.weakPassword =>
-    'Mot de passe trop faible : au moins 8 caractères.',
-  AccountProblem.invalidEmail => 'Adresse email invalide.',
-  AccountProblem.tooManyEmails =>
-    'Trop de tentatives. Réessayez dans quelques minutes.',
-  AccountProblem.network => 'Connexion impossible. Vérifiez le réseau.',
-  AccountProblem.serverNotReady =>
-    'Le serveur des comptes n’est pas encore installé. Réessayez plus tard.',
-  AccountProblem.cancelled => null,
-  AccountProblem.unknown => 'Une erreur est survenue. Réessayez.',
-};
+String? accountProblemText(AppLocalizations l10n, AccountProblem problem) =>
+    switch (problem) {
+      AccountProblem.wrongCredentials => l10n.accountProblemWrongCredentials,
+      AccountProblem.emailNotConfirmed => l10n.accountProblemEmailNotConfirmed,
+      AccountProblem.emailTaken => l10n.accountProblemEmailTaken,
+      AccountProblem.weakPassword => l10n.accountProblemWeakPassword,
+      AccountProblem.invalidEmail => l10n.accountProblemInvalidEmail,
+      AccountProblem.tooManyEmails => l10n.accountProblemTooManyEmails,
+      AccountProblem.network => l10n.accountProblemNetwork,
+      AccountProblem.serverNotReady => l10n.accountProblemServerNotReady,
+      AccountProblem.cancelled => null,
+      AccountProblem.unknown => l10n.accountProblemUnknown,
+    };
 
-String? _problemOf(Object error) => error is AccountException
-    ? accountProblemText(error.problem)
-    : accountProblemText(AccountProblem.unknown);
+/// What went wrong with a request, to be told in the language in use
+/// when it is shown.
+AccountProblem _problemOf(Object error) =>
+    error is AccountException ? error.problem : AccountProblem.unknown;
 
 /// Signing in to an account, and what it does once signed in.
 class AccountScreen extends StatelessWidget {
@@ -37,7 +35,7 @@ class AccountScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Compte')),
+    appBar: AppBar(title: Text(context.l10n.accountTitle)),
     body: ListenableBuilder(
       listenable: account,
       builder: (context, _) => account.user == null
@@ -48,6 +46,9 @@ class AccountScreen extends StatelessWidget {
 }
 
 enum _Mode { signIn, signUp }
+
+/// What the sign-in form tells the person once a request went through.
+enum _Notice { confirmationSent, resetSent }
 
 /// Signing in or creating an account: email and password, or Google.
 class SignInPanel extends StatefulWidget {
@@ -77,8 +78,10 @@ class _SignInPanelState extends State<SignInPanel> {
   var _mode = _Mode.signIn;
   var _busy = false;
   var _hidePassword = true;
-  String? _error;
-  String? _notice;
+  AccountProblem? _problem;
+
+  /// What was said, and the address it was said about.
+  (_Notice, String)? _notice;
 
   @override
   void dispose() {
@@ -90,13 +93,13 @@ class _SignInPanelState extends State<SignInPanel> {
   Future<void> _run(Future<void> Function() request) async {
     setState(() {
       _busy = true;
-      _error = null;
+      _problem = null;
       _notice = null;
     });
     try {
       await request();
     } catch (error) {
-      if (mounted) setState(() => _error = _problemOf(error));
+      if (mounted) setState(() => _problem = _problemOf(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -115,9 +118,7 @@ class _SignInPanelState extends State<SignInPanel> {
       if (outcome == SignUpOutcome.confirmEmail && mounted) {
         setState(() {
           _mode = _Mode.signIn;
-          _notice =
-              'Un email de confirmation a été envoyé à $email. Ouvrez le '
-              'lien, puis connectez-vous ici.';
+          _notice = (_Notice.confirmationSent, email);
         });
       }
     });
@@ -132,11 +133,7 @@ class _SignInPanelState extends State<SignInPanel> {
     await _run(() async {
       await widget.account.sendPasswordReset(email);
       if (mounted) {
-        setState(
-          () => _notice =
-              'Si un compte existe pour $email, un lien pour choisir un '
-              'nouveau mot de passe vient de lui être envoyé.',
-        );
+        setState(() => _notice = (_Notice.resetSent, email));
       }
     });
   }
@@ -144,24 +141,27 @@ class _SignInPanelState extends State<SignInPanel> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final signingUp = _mode == _Mode.signUp;
+    final error = _problem == null ? null : accountProblemText(l10n, _problem!);
     return ListView(
       padding: const EdgeInsets.all(DartsSpace.lg),
       children: [
         if (widget.header.isNotEmpty)
           ...widget.header
         else
-          Text(
-            'Avec un compte, votre historique et vos statistiques vous '
-            'suivent sur tous vos appareils. Sans compte, tout reste sur cet '
-            'appareil.',
-            style: theme.textTheme.bodyLarge,
-          ),
+          Text(l10n.accountIntro, style: theme.textTheme.bodyLarge),
         const SizedBox(height: DartsSpace.xl),
         SegmentedButton<_Mode>(
-          segments: const [
-            ButtonSegment(value: _Mode.signIn, label: Text('Se connecter')),
-            ButtonSegment(value: _Mode.signUp, label: Text('Créer un compte')),
+          segments: [
+            ButtonSegment(
+              value: _Mode.signIn,
+              label: Text(l10n.accountModeSignIn),
+            ),
+            ButtonSegment(
+              value: _Mode.signUp,
+              label: Text(l10n.accountModeSignUp),
+            ),
           ],
           selected: {_mode},
           showSelectedIcon: false,
@@ -169,7 +169,7 @@ class _SignInPanelState extends State<SignInPanel> {
               ? null
               : (selected) => setState(() {
                   _mode = selected.single;
-                  _error = null;
+                  _problem = null;
                 }),
         ),
         const SizedBox(height: DartsSpace.lg),
@@ -186,15 +186,15 @@ class _SignInPanelState extends State<SignInPanel> {
                   autofillHints: const [AutofillHints.email],
                   autocorrect: false,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.accountEmailLabel,
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     final email = value?.trim() ?? '';
                     return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)
                         ? null
-                        : 'Saisissez une adresse email.';
+                        : l10n.accountEmailInvalid;
                   },
                 ),
                 const SizedBox(height: DartsSpace.md),
@@ -211,13 +211,13 @@ class _SignInPanelState extends State<SignInPanel> {
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),
                   decoration: InputDecoration(
-                    labelText: 'Mot de passe',
-                    helperText: signingUp ? 'Au moins 8 caractères' : null,
+                    labelText: l10n.accountPasswordLabel,
+                    helperText: signingUp ? l10n.accountPasswordHelper : null,
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
                       tooltip: _hidePassword
-                          ? 'Afficher le mot de passe'
-                          : 'Masquer le mot de passe',
+                          ? l10n.accountPasswordShow
+                          : l10n.accountPasswordHide,
                       icon: Icon(
                         _hidePassword
                             ? Icons.visibility_outlined
@@ -229,9 +229,9 @@ class _SignInPanelState extends State<SignInPanel> {
                   ),
                   validator: (value) {
                     final password = value ?? '';
-                    if (password.isEmpty) return 'Saisissez un mot de passe.';
+                    if (password.isEmpty) return l10n.accountPasswordEmpty;
                     if (signingUp && password.length < 8) {
-                      return 'Au moins 8 caractères.';
+                      return l10n.accountPasswordTooShort;
                     }
                     return null;
                   },
@@ -240,7 +240,7 @@ class _SignInPanelState extends State<SignInPanel> {
             ),
           ),
         ),
-        if (_error case final error?) ...[
+        if (error != null) ...[
           const SizedBox(height: DartsSpace.md),
           Text(
             error,
@@ -250,9 +250,12 @@ class _SignInPanelState extends State<SignInPanel> {
             ),
           ),
         ],
-        if (_notice case final notice?) ...[
+        if (_notice case (final kind, final email)) ...[
           const SizedBox(height: DartsSpace.md),
-          Text(notice, key: const Key('account-notice')),
+          Text(switch (kind) {
+            _Notice.confirmationSent => l10n.accountConfirmationSent(email),
+            _Notice.resetSent => l10n.accountResetSent(email),
+          }, key: const Key('account-notice')),
         ],
         const SizedBox(height: DartsSpace.lg),
         FilledButton(
@@ -266,13 +269,15 @@ class _SignInPanelState extends State<SignInPanel> {
                   dimension: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Text(signingUp ? 'Créer mon compte' : 'Se connecter'),
+              : Text(
+                  signingUp ? l10n.accountSubmitSignUp : l10n.accountModeSignIn,
+                ),
         ),
         if (!signingUp)
           Align(
             child: TextButton(
               onPressed: _busy ? null : _forgotPassword,
-              child: const Text('Mot de passe oublié ?'),
+              child: Text(l10n.accountForgotPassword),
             ),
           ),
         if (widget.account.offersGoogle) ...[
@@ -282,7 +287,7 @@ class _SignInPanelState extends State<SignInPanel> {
               const Expanded(child: Divider()),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DartsSpace.md),
-                child: Text('ou', style: theme.textTheme.bodyMedium),
+                child: Text(l10n.accountOr, style: theme.textTheme.bodyMedium),
               ),
               const Expanded(child: Divider()),
             ],
@@ -297,7 +302,7 @@ class _SignInPanelState extends State<SignInPanel> {
               minimumSize: const Size.fromHeight(DartsSpace.tap),
             ),
             icon: const Icon(Icons.account_circle_outlined),
-            label: const Text('Continuer avec Google'),
+            label: Text(l10n.accountGoogle),
           ),
         ],
         ...widget.footer,
@@ -333,7 +338,7 @@ class _ResetDialogState extends State<_ResetDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Mot de passe oublié'),
+    title: Text(context.l10n.accountResetTitle),
     content: Form(
       key: _form,
       child: TextFormField(
@@ -342,22 +347,25 @@ class _ResetDialogState extends State<_ResetDialog> {
         autofocus: true,
         keyboardType: TextInputType.emailAddress,
         autofillHints: const [AutofillHints.email],
-        decoration: const InputDecoration(
-          labelText: 'Email',
-          helperText: 'Vous recevrez un lien pour en choisir un nouveau.',
+        decoration: InputDecoration(
+          labelText: context.l10n.accountEmailLabel,
+          helperText: context.l10n.accountResetHelper,
         ),
         onFieldSubmitted: (_) => _send(),
         validator: (value) => (value?.contains('@') ?? false)
             ? null
-            : 'Saisissez une adresse email.',
+            : context.l10n.accountEmailInvalid,
       ),
     ),
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Annuler'),
+        child: Text(context.l10n.commonCancel),
       ),
-      FilledButton(onPressed: _send, child: const Text('Envoyer le lien')),
+      FilledButton(
+        onPressed: _send,
+        child: Text(context.l10n.accountResetSend),
+      ),
     ],
   );
 }
@@ -374,19 +382,19 @@ class _SignedIn extends StatefulWidget {
 
 class _SignedInState extends State<_SignedIn> {
   var _busy = false;
-  String? _error;
+  AccountProblem? _problem;
 
   AccountController get _account => widget.account;
 
   Future<void> _run(Future<void> Function() request) async {
     setState(() {
       _busy = true;
-      _error = null;
+      _problem = null;
     });
     try {
       await request();
     } catch (error) {
-      if (mounted) setState(() => _error = _problemOf(error));
+      if (mounted) setState(() => _problem = _problemOf(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -408,7 +416,7 @@ class _SignedInState extends State<_SignedIn> {
   Future<void> _signOut() async {
     setState(() {
       _busy = true;
-      _error = null;
+      _problem = null;
     });
     try {
       await _account.signOut();
@@ -417,20 +425,16 @@ class _SignedInState extends State<_SignedIn> {
       final losing = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Synchronisation impossible'),
-          content: const Text(
-            'Les dernières parties de cet appareil ne sont pas encore dans '
-            'votre compte. En vous déconnectant maintenant, elles seront '
-            'perdues.',
-          ),
+          title: Text(context.l10n.accountSignOutBlockedTitle),
+          content: Text(context.l10n.accountSignOutBlockedBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Rester connecté'),
+              child: Text(context.l10n.accountStaySignedIn),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Se déconnecter quand même'),
+              child: Text(context.l10n.accountSignOutAnyway),
             ),
           ],
         ),
@@ -439,7 +443,7 @@ class _SignedInState extends State<_SignedIn> {
         await _run(() => _account.signOut(losingChanges: true));
       }
     } catch (error) {
-      if (mounted) setState(() => _error = _problemOf(error));
+      if (mounted) setState(() => _problem = _problemOf(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -451,16 +455,12 @@ class _SignedInState extends State<_SignedIn> {
       builder: (context) {
         final colors = Theme.of(context).colorScheme;
         return AlertDialog(
-          title: const Text('Supprimer le compte ?'),
-          content: const Text(
-            'Votre compte, et l’historique et les statistiques qu’il garde, '
-            'seront effacés définitivement de nos serveurs. Cet appareil '
-            'garde sa copie.',
-          ),
+          title: Text(context.l10n.accountDeleteTitle),
+          content: Text(context.l10n.accountDeleteBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Annuler'),
+              child: Text(context.l10n.commonCancel),
             ),
             FilledButton(
               key: const Key('confirm-delete-account'),
@@ -469,7 +469,7 @@ class _SignedInState extends State<_SignedIn> {
                 foregroundColor: colors.onError,
               ),
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Supprimer'),
+              child: Text(context.l10n.commonDelete),
             ),
           ],
         );
@@ -478,30 +478,30 @@ class _SignedInState extends State<_SignedIn> {
     if (confirmed ?? false) await _run(_account.deleteAccount);
   }
 
-  String _syncLine() => switch (_account.status) {
-    SyncStatus.syncing => 'Synchronisation…',
+  String _syncLine(AppLocalizations l10n) => switch (_account.status) {
+    SyncStatus.syncing => l10n.accountSyncing,
     SyncStatus.failed when _account.serverNotReady =>
-      'Le serveur des comptes n’est pas encore installé : rien n’a pu être '
-          'synchronisé. Vos parties restent sur cet appareil.',
-    SyncStatus.failed =>
-      'Dernière synchronisation échouée. Vos parties restent sur cet '
-          'appareil et partiront à la prochaine.',
+      l10n.accountSyncServerNotReady,
+    SyncStatus.failed => l10n.accountSyncFailed,
     SyncStatus.idle => switch (_account.lastSynced) {
-      final at? =>
-        'Synchronisé à ${at.hour.toString().padLeft(2, '0')}:'
-            '${at.minute.toString().padLeft(2, '0')}',
-      null => 'Historique et statistiques synchronisés avec votre compte.',
+      final at? => l10n.accountSyncedAt(
+        '${at.hour.toString().padLeft(2, '0')}:'
+        '${at.minute.toString().padLeft(2, '0')}',
+      ),
+      null => l10n.accountSyncedAll,
     },
   };
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final syncing = _account.status == SyncStatus.syncing;
+    final error = _problem == null ? null : accountProblemText(l10n, _problem!);
     return ListView(
       padding: const EdgeInsets.all(DartsSpace.lg),
       children: [
-        Text('Connecté', style: theme.textTheme.titleLarge),
+        Text(l10n.accountSignedInTitle, style: theme.textTheme.titleLarge),
         const SizedBox(height: DartsSpace.xs),
         Text(
           widget.user.email ?? '',
@@ -509,33 +509,28 @@ class _SignedInState extends State<_SignedIn> {
           style: theme.textTheme.bodyLarge,
         ),
         const SizedBox(height: DartsSpace.xl),
-        Text('Votre joueur', style: theme.textTheme.titleLarge),
+        Text(l10n.accountOwnPlayerTitle, style: theme.textTheme.titleLarge),
         const SizedBox(height: DartsSpace.xs),
         ListTile(
           key: const Key('own-player'),
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.person_outline),
-          title: Text(
-            _account.ownPlayer?.name ?? 'En attente de synchronisation…',
-          ),
-          subtitle: const Text(
-            'Toujours dans la liste des joueurs, coché pour une nouvelle '
-            'session.',
-          ),
+          title: Text(_account.ownPlayer?.name ?? l10n.accountOwnPlayerWaiting),
+          subtitle: Text(l10n.accountOwnPlayerHint),
           trailing: _account.ownPlayer == null
               ? null
               : IconButton(
                   key: const Key('rename-own-player'),
-                  tooltip: 'Renommer',
+                  tooltip: l10n.commonRename,
                   icon: const Icon(Icons.edit_outlined),
                   onPressed: _busy ? null : _renameOwnPlayer,
                 ),
         ),
         const SizedBox(height: DartsSpace.xl),
-        Text('Synchronisation', style: theme.textTheme.titleLarge),
+        Text(l10n.accountSyncTitle, style: theme.textTheme.titleLarge),
         const SizedBox(height: DartsSpace.xs),
         Text(
-          _syncLine(),
+          _syncLine(l10n),
           key: const Key('sync-status'),
           style: _account.status == SyncStatus.failed
               ? theme.textTheme.bodyMedium?.copyWith(
@@ -551,9 +546,9 @@ class _SignedInState extends State<_SignedIn> {
             minimumSize: const Size.fromHeight(DartsSpace.tap),
           ),
           icon: const Icon(Icons.sync),
-          label: const Text('Synchroniser maintenant'),
+          label: Text(l10n.accountSyncNow),
         ),
-        if (_error case final error?) ...[
+        if (error != null) ...[
           const SizedBox(height: DartsSpace.md),
           Text(
             error,
@@ -570,20 +565,16 @@ class _SignedInState extends State<_SignedIn> {
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(DartsSpace.tap),
           ),
-          child: const Text('Se déconnecter'),
+          child: Text(l10n.accountSignOut),
         ),
         const SizedBox(height: DartsSpace.xs),
-        Text(
-          'Les parties jouées connecté restent dans votre compte et quittent '
-          'cet appareil. Celles jouées sans compte restent ici.',
-          style: theme.textTheme.bodySmall,
-        ),
+        Text(l10n.accountSignOutNote, style: theme.textTheme.bodySmall),
         const SizedBox(height: DartsSpace.xxl),
         TextButton(
           key: const Key('delete-account'),
           onPressed: _busy ? null : _delete,
           style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
-          child: const Text('Supprimer mon compte'),
+          child: Text(l10n.accountDelete),
         ),
       ],
     );
@@ -614,7 +605,7 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
   final _password = TextEditingController();
   final _form = GlobalKey<FormState>();
   var _busy = false;
-  String? _error;
+  AccountProblem? _problem;
 
   @override
   void dispose() {
@@ -626,13 +617,13 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
     if (!_form.currentState!.validate()) return;
     setState(() {
       _busy = true;
-      _error = null;
+      _problem = null;
     });
     try {
       await widget.account.setPassword(_password.text);
       if (mounted) Navigator.of(context).pop();
     } catch (error) {
-      if (mounted) setState(() => _error = _problemOf(error));
+      if (mounted) setState(() => _problem = _problemOf(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -641,8 +632,10 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final error = _problem == null ? null : accountProblemText(l10n, _problem!);
     return AlertDialog(
-      title: const Text('Nouveau mot de passe'),
+      title: Text(l10n.accountNewPasswordTitle),
       content: Form(
         key: _form,
         child: Column(
@@ -655,15 +648,16 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
               autofocus: true,
               obscureText: true,
               autofillHints: const [AutofillHints.newPassword],
-              decoration: const InputDecoration(
-                labelText: 'Mot de passe',
-                helperText: 'Au moins 8 caractères',
+              decoration: InputDecoration(
+                labelText: l10n.accountPasswordLabel,
+                helperText: l10n.accountPasswordHelper,
               ),
               onFieldSubmitted: (_) => _save(),
-              validator: (value) =>
-                  (value?.length ?? 0) >= 8 ? null : 'Au moins 8 caractères.',
+              validator: (value) => (value?.length ?? 0) >= 8
+                  ? null
+                  : l10n.accountPasswordTooShort,
             ),
-            if (_error case final error?) ...[
+            if (error != null) ...[
               const SizedBox(height: DartsSpace.md),
               Text(
                 error,
@@ -678,11 +672,11 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
       actions: [
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
-          child: const Text('Plus tard'),
+          child: Text(l10n.accountNewPasswordLater),
         ),
         FilledButton(
           onPressed: _busy ? null : _save,
-          child: const Text('Enregistrer'),
+          child: Text(l10n.accountNewPasswordSave),
         ),
       ],
     );
@@ -703,7 +697,7 @@ class _OwnNameDialogState extends State<_OwnNameDialog> {
   late final _name = TextEditingController(
     text: widget.account.ownPlayer?.name,
   );
-  String? _error;
+  PlayerNameProblem? _problem;
 
   @override
   void dispose() {
@@ -718,31 +712,32 @@ class _OwnNameDialogState extends State<_OwnNameDialog> {
       Navigator.of(context).pop();
       return;
     }
-    setState(
-      () => _error = switch (problem) {
-        PlayerNameProblem.empty => 'Saisissez un nom.',
-        PlayerNameProblem.taken => 'Un autre joueur porte déjà ce nom.',
-      },
-    );
+    setState(() => _problem = problem);
   }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Votre nom'),
+    title: Text(context.l10n.accountOwnNameTitle),
     content: TextField(
       key: const Key('own-player-name'),
       controller: _name,
       autofocus: true,
       textCapitalization: TextCapitalization.words,
-      decoration: InputDecoration(errorText: _error),
+      decoration: InputDecoration(
+        errorText: switch (_problem) {
+          null => null,
+          PlayerNameProblem.empty => context.l10n.accountOwnNameEmpty,
+          PlayerNameProblem.taken => context.l10n.accountOwnNameTaken,
+        },
+      ),
       onSubmitted: (_) => _save(),
     ),
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Annuler'),
+        child: Text(context.l10n.commonCancel),
       ),
-      FilledButton(onPressed: _save, child: const Text('Renommer')),
+      FilledButton(onPressed: _save, child: Text(context.l10n.commonRename)),
     ],
   );
 }

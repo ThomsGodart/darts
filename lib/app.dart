@@ -136,6 +136,7 @@ class _DartsAppState extends State<DartsApp> {
         listenable: Listenable.merge([_settings, ?widget.account]),
         builder: (context, _) {
           final account = widget.account;
+          account?.ownNameFallback = context.l10n.accountFallbackName;
           // Signed out, without having chosen to play offline: the welcome
           // screen. A build without accounts goes straight home.
           if (account != null && account.user == null) {
