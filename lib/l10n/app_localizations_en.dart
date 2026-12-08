@@ -2129,4 +2129,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareKeepYes => 'Keep';
+
+  @override
+  String get avatarTitle => 'Avatar';
+
+  @override
+  String get avatarIconHeading => 'Icon';
+
+  @override
+  String get avatarColorHeading => 'Colour';
+
+  @override
+  String get avatarOk => 'OK';
+
+  @override
+  String get avatarClose => 'Close';
+
+  @override
+  String get avatarMenuItem => 'Avatar…';
+
+  @override
+  String get avatarChange => 'Change avatar';
+
+  @override
+  String get avatarIconDart => 'Dart';
+
+  @override
+  String get avatarIconTarget => 'Target';
+
+  @override
+  String get avatarIconBullseye => 'Bullseye';
+
+  @override
+  String get avatarIconCrosshair => 'Crosshair';
+
+  @override
+  String get avatarIconTrophy => 'Trophy';
+
+  @override
+  String get avatarIconMedal => 'Medal';
+
+  @override
+  String get avatarIconFlame => 'Flame';
+
+  @override
+  String get avatarIconBolt => 'Lightning bolt';
+
+  @override
+  String get avatarIconStar => 'Star';
+
+  @override
+  String get avatarIconDiamond => 'Diamond';
+
+  @override
+  String get avatarIconBeer => 'Beer';
+
+  @override
+  String get avatarIconRocket => 'Rocket';
+
+  @override
+  String get avatarColorRed => 'Red';
+
+  @override
+  String get avatarColorPink => 'Pink';
+
+  @override
+  String get avatarColorPurple => 'Purple';
+
+  @override
+  String get avatarColorIndigo => 'Indigo';
+
+  @override
+  String get avatarColorBlue => 'Blue';
+
+  @override
+  String get avatarColorTeal => 'Teal';
+
+  @override
+  String get avatarColorGreen => 'Green';
+
+  @override
+  String get avatarColorOrange => 'Orange';
+
+  @override
+  String get avatarColorBrown => 'Brown';
+
+  @override
+  String get avatarColorSlate => 'Slate';
 }

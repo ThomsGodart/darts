@@ -13,6 +13,7 @@ import 'session_launcher.dart';
 import 'settings/app_settings.dart';
 import 'share/share_transport.dart';
 import 'theme/app_themes.dart';
+import 'ui/avatar_book.dart';
 import 'ui/app_fullscreen.dart';
 
 class DartsApp extends StatefulWidget {
@@ -66,10 +67,17 @@ class _DartsAppState extends State<DartsApp> {
 
   late final AppFullscreen _fullscreen = widget.fullscreen ?? AppFullscreen();
 
+  /// The avatars of the catalog's players, for the screens that only know a
+  /// player by id; read again whenever the account does something (a sync
+  /// may bring avatars).
+  late final AvatarBook _avatars = AvatarBook(widget.catalog);
+
   @override
   void initState() {
     super.initState();
     _settings.load();
+    unawaited(_avatars.load());
+    widget.account?.addListener(_avatarsMayHaveChanged);
     _signedIn = widget.account?.user != null;
     widget.account?.addListener(_accountChanged);
     _recovery = widget.account?.passwordRecovery.listen((_) {
@@ -86,6 +94,8 @@ class _DartsAppState extends State<DartsApp> {
 
   bool _signedIn = false;
 
+  void _avatarsMayHaveChanged() => unawaited(_avatars.load());
+
   /// Signing out (or deleting the account) leads back to the welcome
   /// screen, over whatever screen it was done from.
   void _accountChanged() {
@@ -100,6 +110,8 @@ class _DartsAppState extends State<DartsApp> {
   @override
   void dispose() {
     widget.account?.removeListener(_accountChanged);
+    widget.account?.removeListener(_avatarsMayHaveChanged);
+    _avatars.dispose();
     if (widget.fullscreen == null) _fullscreen.dispose();
     _settings.dispose();
     _launcher.dispose();
@@ -120,6 +132,8 @@ class _DartsAppState extends State<DartsApp> {
     return MaterialApp(
       navigatorKey: _navigator,
       debugShowCheckedModeBanner: false,
+      builder: (context, child) =>
+          AvatarBookScope(book: _avatars, child: child!),
       onGenerateTitle: (context) => context.l10n.appTitle,
       // The setting overrides the phone's language; the system choice
       // leaves it to the resolution below.

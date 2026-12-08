@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../theme/darts_space.dart';
+import '../ui/avatar_book.dart';
+import '../ui/avatar_picker.dart';
 import '../ui/game_labels.dart';
 import '../ui/game_rules.dart';
+import '../ui/player_avatar.dart';
 import 'setup_controller.dart';
 
 /// Picks who plays, in which order, and the rules; pops a [GameSetup].
@@ -58,6 +63,13 @@ class _SetupScreenState extends State<SetupScreen> {
         SnackBar(content: Text(_describe(context.l10n, problem)!)),
       );
     }
+  }
+
+  Future<void> _pickAvatar(Player player) async {
+    final choice = await showAvatarPicker(context, player);
+    if (choice == null || !mounted) return;
+    await setup.setAvatar(player, icon: choice.icon, color: choice.color);
+    if (mounted) unawaited(AvatarBookScope.maybeOf(context)?.load());
   }
 
   Future<void> _remove(Player player) async {
@@ -154,10 +166,18 @@ class _SetupScreenState extends State<SetupScreen> {
                   onChanged: setup.canPick(player)
                       ? (_) => setup.toggle(player)
                       : null,
-                  title: Text(
-                    setup.isOwn(player)
-                        ? l10n.setupPlayerYou(player.name)
-                        : player.name,
+                  title: Row(
+                    children: [
+                      PlayerAvatar(player: player, size: 24),
+                      const SizedBox(width: DartsSpace.sm),
+                      Flexible(
+                        child: Text(
+                          setup.isOwn(player)
+                              ? l10n.setupPlayerYou(player.name)
+                              : player.name,
+                        ),
+                      ),
+                    ],
                   ),
                   controlAffinity: ListTileControlAffinity.leading,
                   secondary: PopupMenuButton<void Function()>(
@@ -167,6 +187,10 @@ class _SetupScreenState extends State<SetupScreen> {
                       PopupMenuItem(
                         value: () => _rename(player),
                         child: Text(l10n.commonRename),
+                      ),
+                      PopupMenuItem(
+                        value: () => _pickAvatar(player),
+                        child: Text(l10n.avatarMenuItem),
                       ),
                       // The account's own player stays: it is who plays.
                       if (!setup.isOwn(player))

@@ -312,6 +312,20 @@ class SetupController extends ChangeNotifier {
     return null;
   }
 
+  /// Gives [player] the avatar of icon id [icon] and colour id [color].
+  Future<void> setAvatar(
+    Player player, {
+    required String icon,
+    required String color,
+  }) async {
+    await _catalog.setAvatar(player, icon: icon, color: color);
+    _players = await _active();
+    final changed = _players.where((p) => p.id == player.id).firstOrNull;
+    final index = _picked.indexWhere((p) => p.id == player.id);
+    if (changed != null && index != -1) _picked[index] = changed;
+    _notify();
+  }
+
   Future<void> removePlayer(Player player) async {
     await _catalog.remove(player);
     _picked.removeWhere((p) => p.id == player.id);

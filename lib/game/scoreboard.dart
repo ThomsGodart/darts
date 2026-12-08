@@ -5,6 +5,7 @@ import '../theme/darts_space.dart';
 import '../session/session.dart';
 import '../theme/darts_tokens.dart';
 import '../ui/average_label.dart';
+import '../ui/player_avatar.dart';
 
 /// Scoreboard-first view: the active player and their remaining score in
 /// very large type, readable from the oche, always at the top; everyone
@@ -195,14 +196,24 @@ class _ActivePlayer extends StatelessWidget {
         child: Column(
           children: [
             if (!isTeam)
-              Text(
-                score.player.name,
-                key: const Key('active-name'),
-                style: TextStyle(
-                  fontSize: tokens.playerNameFontSize,
-                  color: tokens.onActivePlayer,
-                  fontWeight: FontWeight.w600,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  PlayerAvatar(
+                    player: score.player,
+                    size: tokens.playerNameFontSize * 1.2,
+                  ),
+                  const SizedBox(width: DartsSpace.sm),
+                  Text(
+                    score.player.name,
+                    key: const Key('active-name'),
+                    style: TextStyle(
+                      fontSize: tokens.playerNameFontSize,
+                      color: tokens.onActivePlayer,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             if (lastVisit == null)
               remaining
@@ -292,6 +303,9 @@ class _WaitingPlayer extends StatelessWidget {
     return ListTile(
       tileColor: busted ? tokens.bust : null,
       textColor: foreground,
+      leading: score.player.isTeam
+          ? null
+          : PlayerAvatar(player: score.player, size: 24),
       title: Text(
         score.player.name,
         maxLines: 1,

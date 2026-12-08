@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Avatars: every player is drawn as a coloured circle with an icon (10 colours, 12 icons, the dart painted) in the setup list and on the scoreboard. "Avatar…" in a player's menu, and a button by the own player on the account screen, open a picker with a preview. Until chosen, an avatar comes from the player's id, the same on every device.
+
 - Settings has a "Thème" choice (Sombre, Clair, Système), applied at once; Sombre stays the default. The light theme has its own scoreboard colours, held to the same contrast tests as the dark one.
 
 - Local database v7 and avatars on players: players keep an avatar (icon and colour ids, none meaning the default) that syncs between an account's devices; the columns for friends and their sessions are added, unused yet. Until the server has the friends migration, pushing a chosen avatar reports "server not ready".

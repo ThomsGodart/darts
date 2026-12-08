@@ -158,6 +158,18 @@ class AccountController extends ChangeNotifier {
   }
 
   /// Renames the own player; says why not when the name cannot be used.
+  /// Gives the own player the avatar of icon id [icon] and colour id
+  /// [color].
+  Future<void> setOwnAvatar(String icon, String color) async {
+    final players = _players;
+    final own = _ownPlayer;
+    if (players == null || own == null) return;
+    await players.setAvatar(own, icon: icon, color: color);
+    _ownPlayer = (await players.active()).firstWhere((p) => p.id == own.id);
+    notifyListeners();
+    _syncInBackground();
+  }
+
   Future<PlayerNameProblem?> renameOwnPlayer(String name) async {
     final players = _players;
     final own = _ownPlayer;

@@ -3397,6 +3397,180 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Garder'**
   String get shareKeepYes;
+
+  /// Avatar picker: title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avatar'**
+  String get avatarTitle;
+
+  /// Avatar picker: heading of the icon choices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Icône'**
+  String get avatarIconHeading;
+
+  /// Avatar picker: heading of the colour choices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur'**
+  String get avatarColorHeading;
+
+  /// Avatar picker: confirm button.
+  ///
+  /// In fr, this message translates to:
+  /// **'OK'**
+  String get avatarOk;
+
+  /// Avatar picker: tooltip of the close button.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get avatarClose;
+
+  /// Setup: menu item opening the avatar picker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avatar…'**
+  String get avatarMenuItem;
+
+  /// Tooltip of the button opening the avatar picker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer l’avatar'**
+  String get avatarChange;
+
+  /// Avatar picker: name of the dart icon, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fléchette'**
+  String get avatarIconDart;
+
+  /// Avatar picker: name of the target icon, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cible'**
+  String get avatarIconTarget;
+
+  /// Avatar picker: name of the bullseye icon, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mouche'**
+  String get avatarIconBullseye;
+
+  /// Avatar picker: name of the crosshair icon, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Viseur'**
+  String get avatarIconCrosshair;
+
+  /// Avatar picker: name of the trophy icon, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trophée'**
+  String get avatarIconTrophy;
+
+  /// Avatar picker: name of the medal icon, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Médaille'**
+  String get avatarIconMedal;
+
+  /// Avatar picker: name of the flame icon, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Flamme'**
+  String get avatarIconFlame;
+
+  /// Avatar picker: name of the lightning bolt icon, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Éclair'**
+  String get avatarIconBolt;
+
+  /// Avatar picker: name of the star icon, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étoile'**
+  String get avatarIconStar;
+
+  /// Avatar picker: name of the diamond icon, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Diamant'**
+  String get avatarIconDiamond;
+
+  /// Avatar picker: name of the beer icon, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bière'**
+  String get avatarIconBeer;
+
+  /// Avatar picker: name of the rocket icon, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fusée'**
+  String get avatarIconRocket;
+
+  /// Avatar picker: name of the red colour, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rouge'**
+  String get avatarColorRed;
+
+  /// Avatar picker: name of the pink colour, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rose'**
+  String get avatarColorPink;
+
+  /// Avatar picker: name of the purple colour, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Violet'**
+  String get avatarColorPurple;
+
+  /// Avatar picker: name of the indigo colour, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indigo'**
+  String get avatarColorIndigo;
+
+  /// Avatar picker: name of the blue colour, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bleu'**
+  String get avatarColorBlue;
+
+  /// Avatar picker: name of the teal colour, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sarcelle'**
+  String get avatarColorTeal;
+
+  /// Avatar picker: name of the green colour, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vert'**
+  String get avatarColorGreen;
+
+  /// Avatar picker: name of the orange colour, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Orange'**
+  String get avatarColorOrange;
+
+  /// Avatar picker: name of the brown colour, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marron'**
+  String get avatarColorBrown;
+
+  /// Avatar picker: name of the slate colour, read by screen readers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ardoise'**
+  String get avatarColorSlate;
 }
 
 class _AppLocalizationsDelegate

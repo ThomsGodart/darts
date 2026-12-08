@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../theme/darts_space.dart';
+import '../ui/avatar_picker.dart';
+import '../ui/player_avatar.dart';
 import 'account.dart';
 import 'account_controller.dart';
 
@@ -413,6 +415,14 @@ class _SignedInState extends State<_SignedIn> {
     builder: (_) => _OwnNameDialog(account: _account),
   );
 
+  Future<void> _pickOwnAvatar() async {
+    final own = _account.ownPlayer;
+    if (own == null) return;
+    final choice = await showAvatarPicker(context, own);
+    if (choice == null) return;
+    await _account.setOwnAvatar(choice.icon, choice.color);
+  }
+
   Future<void> _signOut() async {
     setState(() {
       _busy = true;
@@ -514,16 +524,29 @@ class _SignedInState extends State<_SignedIn> {
         ListTile(
           key: const Key('own-player'),
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.person_outline),
+          leading: _account.ownPlayer == null
+              ? const Icon(Icons.person_outline)
+              : PlayerAvatar(player: _account.ownPlayer!, size: 32),
           title: Text(_account.ownPlayer?.name ?? l10n.accountOwnPlayerWaiting),
           subtitle: Text(l10n.accountOwnPlayerHint),
           trailing: _account.ownPlayer == null
               ? null
-              : IconButton(
-                  key: const Key('rename-own-player'),
-                  tooltip: l10n.commonRename,
-                  icon: const Icon(Icons.edit_outlined),
-                  onPressed: _busy ? null : _renameOwnPlayer,
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      key: const Key('avatar-own-player'),
+                      tooltip: l10n.avatarChange,
+                      icon: const Icon(Icons.palette_outlined),
+                      onPressed: _busy ? null : _pickOwnAvatar,
+                    ),
+                    IconButton(
+                      key: const Key('rename-own-player'),
+                      tooltip: l10n.commonRename,
+                      icon: const Icon(Icons.edit_outlined),
+                      onPressed: _busy ? null : _renameOwnPlayer,
+                    ),
+                  ],
                 ),
         ),
         const SizedBox(height: DartsSpace.xl),

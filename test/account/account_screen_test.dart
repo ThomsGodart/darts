@@ -3,6 +3,7 @@ import 'package:darts_points_counter/account/account_screen.dart';
 import 'package:darts_points_counter/l10n/l10n.dart';
 import 'package:darts_points_counter/settings/app_settings.dart';
 import 'package:darts_points_counter/settings/settings_screen.dart';
+import 'package:darts_points_counter/ui/player_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -274,6 +275,33 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Renommer'));
     await tester.pumpAndSettle();
     expect(find.text('Annie'), findsOneWidget);
+  });
+
+  testWidgets('the own player picks an avatar from the account screen', (
+    tester,
+  ) async {
+    final rig = AccountRig();
+    rig.gateway.register('ana@example.com', 'secret-123');
+    await rig.controller.signIn('ana@example.com', 'secret-123');
+    await pumpAccount(tester, rig);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('avatar-own-player')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('avatar-icon-rocket')));
+    await tester.tap(find.byKey(const Key('avatar-color-teal')));
+    await tester.tap(find.byKey(const Key('avatar-ok')));
+    await tester.pumpAndSettle();
+
+    final own = rig.controller.ownPlayer!;
+    expect((own.avatarIcon, own.avatarColor), ('rocket', 'teal'));
+    final badge = tester.widget<AvatarBadge>(
+      find.descendant(
+        of: find.byKey(const Key('own-player')),
+        matching: find.byType(AvatarBadge),
+      ),
+    );
+    expect((badge.icon, badge.color), ('rocket', 'teal'));
   });
 
   testWidgets('a server without the accounts\' tables is said plainly', (
