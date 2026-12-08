@@ -1,4 +1,5 @@
-# GitLab Pages uses this file. The build image is ghcr.io/cirruslabs/flutter:3.47.6.
+# GitLab Pages uses this file. The build image is ghcr.io/project516/flutter:3.47.6
+# (Cirrus never published a 3.47.6 tag; this image continues that one and includes the Android SDK).
 # In Deploy > Pages, turn off "Use unique domain" so the site is served under /darts/.
 
 stages: [test, build, deploy]
@@ -12,7 +13,7 @@ variables:
   PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
 
 .flutter:
-  image: ghcr.io/cirruslabs/flutter:3.47.6
+  image: ghcr.io/project516/flutter:3.47.6
   cache:
     key: flutter
     paths:
