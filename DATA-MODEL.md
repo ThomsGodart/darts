@@ -1,6 +1,6 @@
 # Modèle de données : darts
 
-> État au 2026-12-07. Les types exacts sont dans `lib/storage/app_database.dart` et `supabase/migrations/` ; le contenu JSON des événements est défini dans `lib/session/`.
+> État au commit `cde9629` (branche v1.6). Les types exacts sont dans `lib/storage/app_database.dart` et `supabase/migrations/` ; le contenu JSON des événements est défini dans `lib/session/`.
 
 ## Entités locales
 
@@ -87,7 +87,7 @@ auth.users 1 ──── n public.sessions   (owner_id)
 
 ## Amis et sessions partagées (v1.6)
 
-> Le **serveur** est écrit (`supabase/migrations/20261215000000_friends.sql`, relu, **pas encore appliqué au projet distant**) et le serveur en mémoire des tests l'imite (`lib/sync/in_memory_server.dart`). Le joueur propre lié au serveur (`claim_own_player`, id jamais changé par une fusion) est dans l'appli. **Planned** : les écrans, la synchro des sessions d'amis, « Lier à un ami » et le retrait d'un ami (tickets 18 à 20). Les colonnes locales des avatars et des amis sont dans la base v7. Décisions : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md) (amis), [ADR 0013](docs/adr/0013-avatars-are-ids-on-players.md) (avatars). Colonnes : [SCHEMA.md](SCHEMA.md), section « Prévu (v1.6) ».
+> Le **serveur** est écrit (`supabase/migrations/20261215000000_friends.sql`, relu, **pas encore appliqué au projet distant**, ticket 17) et le serveur en mémoire des tests l'imite (`lib/sync/in_memory_server.dart`). Le client est fait : joueur propre lié au serveur (`claim_own_player`, id jamais changé par une fusion), écran Amis, synchro des sessions d'amis, « Lier à un ami », retrait d'un ami. Les colonnes locales sont dans la base v7. Décisions : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md) (amis), [ADR 0013](docs/adr/0013-avatars-are-ids-on-players.md) (avatars). Colonnes : [SCHEMA.md](SCHEMA.md), section « Avatars, amis, sessions partagées (v1.6) ».
 
 ### Entités nouvelles ou changées
 
@@ -128,7 +128,7 @@ players    clé (owner_id, id) : le même id peut exister chez plusieurs comptes
 | Nom et avatar du joueur propre | Supabase (`players`) | Mes amis ; celui à qui j'envoie une demande | Me reconnaître dans leurs joueurs | Exécution du service | Tant que le compte existe |
 | Sessions jouées ensemble (noms tels que tapés par celui qui a enregistré, dont le sien ; scores) | Supabase ; appareils de l'ami | Chaque ami qui y joue | Son historique et ses stats | Exécution du service (pour l'ami) ; garder l'historique de l'ami après la suppression du compte de celui qui a enregistré : intérêt légitime de l'ami (ses propres parties), à confirmer par la revue juridique | Jusqu'à suppression de la session par celui qui l'a enregistrée. Reste chez l'ami après un retrait d'amitié **et après la suppression du compte de celui qui l'a enregistrée** (son nom tel que tapé et ses scores y restent) ; disparaît quand plus aucun ami ne la lit |
 | Code d'ami | Supabase | Qui reçoit le code | Ajouter un ami | Exécution du service | Tant que le compte existe, ou jusqu'à « Changer de code » |
-| Codes faux saisis (compte, instant) | Supabase | Personne (serveur) | Freiner la recherche de codes | Intérêt légitime (sécurité) | 1 jour |
+| Essais de code d'ami : un enregistrement (compte, instant) par code faux saisi et par demande envoyée (`friend_code_attempts`) | Supabase | Personne (serveur) | Freiner la recherche de codes (10 par heure) | Intérêt légitime (sécurité) | Les lignes de plus d'un jour sont supprimées à chaque appel de `request_friend` par ce compte (pas de purge planifiée : sans nouvel appel, elles restent jusqu'à la suppression du compte, qui les efface par cascade) |
 
 L'email n'est jamais montré à un ami. Une personne sans compte jouée par un ami (nom tapé sur son téléphone) apparaît chez les autres amis de la session : c'est déjà le cas sur les écrans pendant la partie ; la politique de confidentialité doit le dire.
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Darts — Politique de confidentialité / Privacy policy</title>
-  <meta name="description" content="Politique de confidentialité de l'application Darts, compteur de fléchettes : aucun compte, scores sur l'appareil.">
+  <meta name="description" content="Politique de confidentialité de l'application Darts, compteur de fléchettes : compte facultatif, scores sur l'appareil.">
   <link rel="canonical" href="https://thomsgodart.github.io/darts/privacy.html">
   <link rel="icon" type="image/png" href="favicon.png">
   <style>
@@ -30,14 +30,25 @@
       <li>Dans les versions de production pour mobile, l'application peut transmettre des rapports de plantage techniques (Firebase Crashlytics, Google) pour corriger des bugs. Pas d'analyse de comportement, pas de profilage.</li>
     </ul>
 
+    <h2 id="amis">Amis (facultatif, avec un compte)</h2>
+    <ul>
+      <li>Code d'ami : chaque compte reçoit un code permanent (de la forme DART-XXXX-XXXX) que vous pouvez donner à une personne pour qu'elle vous ajoute. Il reste le même jusqu'à ce que vous choisissiez « Changer de code » : l'ancien code cesse alors de fonctionner.</li>
+      <li>Demandes et amitiés : nous conservons qui a demandé qui en ami (jusqu'à la réponse) et la liste de vos amis (jusqu'à ce que l'un des deux retire l'autre ou supprime son compte). Quand vous envoyez une demande, la personne reçoit le nom et l'avatar de votre joueur ; saisir un code ne révèle jamais à qui il appartient avant l'acceptation. Votre adresse email n'est jamais montrée à un ami.</li>
+      <li>Profil : vos amis voient le nom et l'avatar (icône et couleur) de votre joueur, et son identifiant interne.</li>
+      <li>Sessions jouées avec un ami : quand vous enregistrez une session dans laquelle joue le joueur d'un de vos amis, et que vous étiez déjà amis à ce moment-là, cette session (tous les noms tels que vous les avez saisis, y compris ceux de personnes sans compte, et les scores) devient visible de cet ami, dans son historique et ses statistiques, en lecture seule. Une session enregistrée avant l'amitié n'est pas partagée, sauf si elle est modifiée après. Inversement, vous voyez les sessions enregistrées par vos amis où votre joueur figure. Vous pouvez masquer une session d'un ami : elle disparaît de votre historique et de vos statistiques, sans que l'ami n'en soit informé ni qu'elle soit modifiée.</li>
+      <li>Retirer un ami arrête le partage des prochaines sessions ; celles déjà partagées restent visibles des deux côtés.</li>
+      <li>Si vous supprimez votre compte, les sessions que vous avez enregistrées avec des amis restent lisibles par ces amis, en lecture seule et sans propriétaire, avec les noms et les scores saisis ; elles sont effacées quand plus aucun ami ne peut les lire (par exemple quand le dernier a supprimé son compte). Vos autres données (joueurs, profil, code d'ami, demandes, amitiés, sessions que personne d'autre ne lit) sont effacées.</li>
+      <li>Limitation des essais : à chaque code erroné saisi et à chaque demande envoyée, nous enregistrons l'identifiant de votre compte et l'instant, pour limiter à dix essais par heure et freiner la recherche de codes. Personne n'y a accès. Les enregistrements de plus d'un jour sont supprimés au prochain essai de votre compte ; sinon ils sont effacés avec le compte.</li>
+    </ul>
+
     <h2>Vos droits</h2>
-    <p>Vos données locales restent sous votre contrôle : l'historique se supprime depuis l'application (session par session ou en entier), et désinstaller l'application efface tout ce qu'elle stocke sur l'appareil. Si vous avez créé un compte, « Supprimer mon compte » (Réglages &gt; Compte) l'efface définitivement de nos serveurs avec toutes ses données ; vous pouvez aussi demander l'accès à vos données ou leur rectification. Pour toute question ou demande relative à vos données (RGPD), ouvrez une demande sur <a href="https://github.com/ThomsGodart/darts/issues">https://github.com/ThomsGodart/darts/issues</a>.</p>
+    <p>Vos données locales restent sous votre contrôle : l'historique se supprime depuis l'application (session par session ou en entier), et désinstaller l'application efface tout ce qu'elle stocke sur l'appareil. Si vous avez créé un compte, « Supprimer mon compte » (Réglages &gt; Compte) l'efface définitivement de nos serveurs avec ses données, à l'exception des sessions jouées avec des amis (voir « Amis ») ; vous pouvez aussi demander l'accès à vos données ou leur rectification. Pour toute question ou demande relative à vos données (RGPD), ouvrez une demande sur <a href="https://github.com/ThomsGodart/darts/issues">https://github.com/ThomsGodart/darts/issues</a>.</p>
 
     <h2 id="suppression">Supprimer votre compte</h2>
-    <p>Dans l'application : Réglages &gt; Compte &gt; Supprimer mon compte. Le compte, l'historique et les joueurs qu'il garde sont effacés définitivement et immédiatement de nos serveurs ; l'appareil garde sa copie locale. Si vous n'avez plus accès à l'application, écrivez à l'adresse de contact de la fiche de l'application sur le store, depuis l'adresse du compte (ne la publiez pas dans une demande GitHub, qui est publique) : la suppression est faite sous 30 jours.</p>
+    <p>Dans l'application : Réglages &gt; Compte &gt; Supprimer mon compte. Le compte, l'historique et les joueurs qu'il garde sont effacés définitivement et immédiatement de nos serveurs ; l'appareil garde sa copie locale. Exception : les sessions que vous avez enregistrées avec des amis restent visibles de ces amis, en lecture seule (voir « Amis »). Si vous n'avez plus accès à l'application, écrivez à l'adresse de contact de la fiche de l'application sur le store, depuis l'adresse du compte (ne la publiez pas dans une demande GitHub, qui est publique) : la suppression est faite sous 30 jours.</p>
 
     <h2>Partage</h2>
-    <p>Vos données ne sont pas vendues. Une session partagée est relayée par Supabase, qui héberge aussi les comptes ; la connexion avec Google passe par Google ; les rapports de plantage, lorsqu'ils sont activés, sont traités par Google Firebase, chacun selon sa propre politique.</p>
+    <p>Vos données ne sont pas vendues. Les données ne vont d'un utilisateur à un autre qu'entre deux comptes qui ont accepté d'être amis. Une session partagée est relayée par Supabase, qui héberge aussi les comptes ; la connexion avec Google passe par Google ; les rapports de plantage, lorsqu'ils sont activés, sont traités par Google Firebase, chacun selon sa propre politique.</p>
 
     <p><small>Dernière mise à jour : décembre 2026.</small></p>
   </main>
@@ -57,14 +68,25 @@
       <li>In production mobile builds, the app may send technical crash reports (Firebase Crashlytics, Google) so bugs can be fixed. No behavioural analytics, no profiling.</li>
     </ul>
 
+    <h2 id="friends">Friends (optional, with an account)</h2>
+    <ul>
+      <li>Friend code: each account gets a permanent code (shaped DART-XXXX-XXXX) that you can give to someone so they can add you. It stays the same until you choose "Changer de code" (change code): the old code then stops working.</li>
+      <li>Requests and friendships: we keep who asked whom to be friends (until answered) and the list of your friends (until either of you removes the other or deletes their account). When you send a request, the person receives your player's name and avatar; entering a code never reveals whose it is before it is accepted. Your email address is never shown to a friend.</li>
+      <li>Profile: your friends see the name and avatar (icon and colour) of your player, and its internal identifier.</li>
+      <li>Sessions played with a friend: when you record a session in which a friend's player takes part, and you were already friends when it was saved, that session (all names as you typed them, including people without an account, and the scores) becomes visible to that friend, in their history and statistics, read-only. A session saved before the friendship is not shared, unless it is changed afterwards. Likewise you see the sessions your friends recorded in which your player appears. You can hide a friend's session: it disappears from your history and statistics, without the friend being told and without the session being changed.</li>
+      <li>Removing a friend stops sharing future sessions; those already shared stay visible on both sides.</li>
+      <li>If you delete your account, the sessions you recorded with friends stay readable by those friends, read-only and with no owner, with the names and scores entered; they are erased once no friend can read them any more (for example when the last one deletes their account). Your other data (players, profile, friend code, requests, friendships, sessions nobody else reads) is erased.</li>
+      <li>Attempt limiting: for each wrong code entered and each request sent, we record your account identifier and the time, to limit attempts to ten per hour and slow down code guessing. Nobody has access to it. Records older than one day are deleted at your account's next attempt; otherwise they are erased with the account.</li>
+    </ul>
+
     <h2>Your rights</h2>
-    <p>Your local data stays under your control: history can be deleted in the app (one session at a time or all of it), and uninstalling the app erases everything it stores on the device. If you created an account, "Supprimer mon compte" (Settings &gt; Account) erases it for good from our servers with all its data; you may also ask for access to your data or its correction. For any question or request about your data (GDPR), open an issue at <a href="https://github.com/ThomsGodart/darts/issues">https://github.com/ThomsGodart/darts/issues</a>.</p>
+    <p>Your local data stays under your control: history can be deleted in the app (one session at a time or all of it), and uninstalling the app erases everything it stores on the device. If you created an account, "Supprimer mon compte" (Settings &gt; Account) erases it for good from our servers with its data, except sessions played with friends (see "Friends"); you may also ask for access to your data or its correction. For any question or request about your data (GDPR), open an issue at <a href="https://github.com/ThomsGodart/darts/issues">https://github.com/ThomsGodart/darts/issues</a>.</p>
 
     <h2 id="delete-account">Delete your account</h2>
-    <p>In the app: Réglages &gt; Compte &gt; Supprimer mon compte (Settings &gt; Account &gt; Delete my account). The account, and the history and players it keeps, are erased for good and at once from our servers; the device keeps its local copy. If you no longer have the app, write to the contact address on the app's store listing, from the account's address (do not post it in a GitHub issue, which is public): the deletion is done within 30 days.</p>
+    <p>In the app: Réglages &gt; Compte &gt; Supprimer mon compte (Settings &gt; Account &gt; Delete my account). The account, and the history and players it keeps, are erased for good and at once from our servers; the device keeps its local copy. Exception: the sessions you recorded with friends stay visible to those friends, read-only (see "Friends"). If you no longer have the app, write to the contact address on the app's store listing, from the account's address (do not post it in a GitHub issue, which is public): the deletion is done within 30 days.</p>
 
     <h2>Sharing</h2>
-    <p>Your data is not sold. A shared session is relayed by Supabase, which also hosts accounts; Google sign-in goes through Google; crash reports, when enabled, are processed by Google Firebase, each under its own policy.</p>
+    <p>Your data is not sold. Data only goes from one user to another between two accounts that agreed to be friends. A shared session is relayed by Supabase, which also hosts accounts; Google sign-in goes through Google; crash reports, when enabled, are processed by Google Firebase, each under its own policy.</p>
 
     <p><small>Last updated: December 2026.</small></p>
   </main>

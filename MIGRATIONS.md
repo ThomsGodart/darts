@@ -1,6 +1,6 @@
 # Migrations : darts
 
-> État au 2026-12-08.
+> État au commit `cde9629` (branche v1.6). Migration Supabase des amis : écrite, **pas appliquée** au projet hébergé (ticket 17).
 
 ## Base locale (Drift, fichier `darts`)
 

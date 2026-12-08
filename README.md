@@ -1,10 +1,10 @@
 # Darts
 
-Une application Flutter pour compter les points aux **fléchettes** : une **session** enchaîne des parties de X01, de Cricket et de huit autres jeux, sur un téléphone posé près de la cible — ou sur deux, l'un qui affiche, l'autre qui saisit.
+Une application Flutter pour compter les points aux **fléchettes** : une **session** enchaîne des parties de X01, de Cricket et de dix-sept autres jeux, sur un téléphone posé près de la cible — ou sur deux, l'un qui affiche, l'autre qui saisit.
 
 **Version web : https://thomsgodart.github.io/darts/**
 
-> Projet personnel. Gratuit, sans publicité, sans compte : tout fonctionne hors ligne, et les scores restent sur l'appareil.
+> Projet personnel. Gratuit, sans publicité. Tout fonctionne hors ligne et les scores restent sur l'appareil ; un compte est facultatif (historique sur plusieurs appareils, amis). Interface en français et en anglais.
 
 ## Sommaire
 
@@ -24,21 +24,29 @@ Une application Flutter pour compter les points aux **fléchettes** : une **sess
 
 ### Compter
 
-- **Dix jeux** : X01, Cricket, Shanghai, Killer, Halve-It, Golf, Tour de l'horloge, Bob's 27, Count-Up et Baseball, dans n'importe quel ordre au fil d'une session.
+- **Dix-neuf jeux** (`GameKind`, `lib/session/game_config.dart`) : X01, Cricket, Shanghai, Killer, Halve-It, Golf, Tour de l'horloge, Bob's 27, Count-Up, Baseball, Hit and Beat, Puissances de deux, Tireuse à bière, Combat, Radar, Minigolf, Football, Warlord et Petits chevaux, dans n'importe quel ordre au fil d'une session. « Aléatoire » en tire un que les joueurs peuvent jouer ; les Réglages choisissent les jeux proposés.
 - **X01** : départ à 170, 301, 501 ou 701 ; fin simple, double-out ou master-out ; double-in ; matchs en manches et en sets ; suggestions de checkout ; pourcentage de checkout.
 - **Cricket** : standard ou cut-throat, saisi au clavier de fléchettes ou directement sur le tableau des marques.
 - **Deux façons de saisir** : le total de la volée, ou fléchette par fléchette. Une volée saisie fléchette par fléchette reste affichée jusqu'à « Fin de tour ».
-- **1 à 8 joueurs**, seuls ou en **équipes** (de tailles inégales si on veut), avec un **adversaire virtuel** au niveau choisi pour le X01 et le Count-Up.
+- **1 à 8 joueurs**, seuls ou en **équipes** (de tailles inégales si on veut), avec un **adversaire virtuel** au niveau choisi pour les jeux saisis au total de la volée (X01, Count-Up, Hit and Beat, Puissances de deux).
 - **Annuler** revient en arrière saisie par saisie, même après la fléchette gagnante.
 
 ### Autour de la partie
 
 - **Session reprise** depuis l'accueil : elle est enregistrée à chaque saisie.
-- **Rejouer** en un appui, avec l'ordre de jeu qui tourne, ou changer de joueurs et de jeu entre deux parties.
+- **Revanche** en un appui, avec l'ordre de jeu qui tourne, ou **Autre jeu** avec les mêmes joueurs.
 - **Historique** des sessions, avec le détail de chacune ; il se supprime session par session ou en entier.
 - **Statistiques** par joueur et par jeu, sur la période choisie.
 - **Portrait ou paysage** : en paysage, le score à gauche et la saisie à droite. L'écran reste allumé pendant une partie.
 - **Mode écran** : le clavier se masque, le score prend tout l'écran.
+
+### Compte et amis (facultatifs, v1.6)
+
+- **Compte** (email et mot de passe, ou Google sur Android, iOS et web) : l'historique, les joueurs et les statistiques suivent d'un appareil à l'autre. Seules les parties jouées connecté vont au compte (celles d'avant restent sur l'appareil) ; se déconnecter retire du téléphone celles du compte. Le compte se supprime depuis l'appli (`docs/adr/0008-accounts-sync-whole-journals-through-supabase.md`).
+- **Amis** (« Mon compte > Amis ») : chaque compte a un code permanent `DART-XXXX-XXXX` (copie, QR code, lien). On ajoute un ami en tapant son code ; il accepte ; les parties jouées ensemble (l'ami est un joueur de la session, après l'amitié) arrivent dans son historique et ses stats, en lecture seule, et il peut les **masquer**. « Retirer » un ami garde les parties déjà partagées. « Lier à un ami » rattache un joueur local archivé à un ami (`docs/adr/0012-friends-read-the-sessions-they-played-in.md`).
+- **Avatars** (icône et couleur par joueur), **thème** Sombre, Clair ou Système, **langue** française ou anglaise (ADR 0011), jeux affichés et saisie réglables dans les Réglages.
+- **Navigation** : barre du bas Jouer, Historique, Stats ; nouvelle session en trois étapes (Joueurs, Jeu, Règles) ; après une partie, Revanche, Autre jeu ou Terminer la session (ADR 0014).
+- **Le serveur des amis n'est pas encore en place.** La migration `supabase/migrations/20261215000000_friends.sql` n'est **pas appliquée** au projet Supabase hébergé (ticket 17, à la main du propriétaire) : tant qu'elle ne l'est pas, les amis, les avatars synchronisés et « Lier à un ami » répondent « serveur pas prêt ». Les comptes (première migration) sont en place.
 
 ### À deux téléphones
 
@@ -60,7 +68,7 @@ flutter run
 
 `flutter run` propose les appareils disponibles : téléphone Android branché, bureau Linux, Chrome.
 
-L'appli n'a besoin d'aucune configuration. Seule la session partagée demande Internet.
+L'appli n'a besoin d'aucune configuration. La session partagée, le compte et les amis demandent Internet ; le reste marche hors ligne.
 
 ## Commandes utiles
 
@@ -81,25 +89,30 @@ L'APK est écrit dans `build/app/outputs/flutter-apk/app-release.apk`. La signat
 
 ```
 lib/
-  session/    Le domaine, en Dart pur : événements, règles des dix jeux, état, stats
-  storage/    Base locale (drift / SQLite) : sessions, joueurs, réglages
-  share/      Session partagée : protocole, synchronisation, transport Supabase
+  session/    Le domaine, en Dart pur : événements, règles des dix-neuf jeux, état, stats
+  storage/    Base locale (drift / SQLite, version 7) : sessions, joueurs, réglages
+  share/      Session partagée en direct : protocole, synchronisation, transport Supabase
+  sync/       Synchronisation compte <-> appareil (SyncEngine, CloudStore)
+  account/    Connexion, joueur propre, écrans de compte
+  friends/    Code d'ami, demandes, liste d'amis (FriendsGateway)
+  shell/      Barre du bas (MainShell)
   setup/      Choix des joueurs, du jeu et de ses règles
   game/       L'écran de partie : tableaux de score, claviers, adversaire virtuel
-  home/       Accueil
+  home/       Accueil (Jouer)
   history/    Historique et détail d'une session
   stats/      Statistiques
-  settings/   Réglages, version, confidentialité
-  ui/         Libellés, règles affichées et tableaux partagés entre écrans
-  theme/      Couleurs, espacements, thème
+  settings/   Réglages, joueurs, jeux affichés, version, confidentialité
+  l10n/       Textes français et anglais (fichiers ARB, générés par gen-l10n)
+  ui/         Libellés, règles affichées, avatars et tableaux partagés entre écrans
+  theme/      Couleurs, espacements, thème clair et sombre
 test/         Les tests, rangés comme lib/
-web/          Page d'accueil du site et fichiers SQLite pour le navigateur
-supabase/     Configuration du projet Supabase (aucune table)
+web/          Page d'accueil du site, confidentialité et fichiers SQLite pour le navigateur
+supabase/     Migrations Postgres (comptes, amis) et script de retour arrière
 docs/         Décisions d'architecture, publication, idées
 .scratch/     Spécifications et tickets, en markdown
 ```
 
-Le code est en anglais, l'interface en français. Le vocabulaire du domaine est dans `CONTEXT.md`.
+Le code est en anglais, l'interface en français et en anglais. Le vocabulaire du domaine est dans `CONTEXT.md`.
 
 ## Comment ça marche
 
@@ -113,7 +126,7 @@ Les écrans ne touchent ni au domaine ni au stockage : ils passent par `SessionL
 
 ### Le stockage
 
-Les journaux, les joueurs et les réglages sont dans une base SQLite locale, par [drift](https://drift.simonbinder.eu/). Le schéma est dans `lib/storage/app_database.dart` ; après l'avoir modifié, il faut régénérer le code et ajouter une migration avec un nouveau `schemaVersion`.
+Les journaux, les joueurs et les réglages sont dans une base SQLite locale, par [drift](https://drift.simonbinder.eu/). Le schéma (`schemaVersion` 7) est dans `lib/storage/app_database.dart` ; après l'avoir modifié, il faut régénérer le code et ajouter une migration avec un nouveau `schemaVersion`. Les tables, les migrations et les règles d'accès du serveur sont dans `SCHEMA.md`, `MIGRATIONS.md` et `RLS-POLICIES.md`.
 
 ### Deux choses faciles à casser
 
@@ -122,7 +135,7 @@ Les journaux, les joueurs et les réglages sont dans une base SQLite locale, par
 
 ## Session partagée entre téléphones
 
-Puisqu'une session n'est que son journal, la partager revient à faire tenir le même journal par plusieurs téléphones. Ils se l'échangent par les canaux temps réel d'un projet [Supabase](https://supabase.com/), sur un canal nommé d'après le code. Il n'y a ni table, ni compte, ni serveur de jeu.
+Puisqu'une session n'est que son journal, la partager revient à faire tenir le même journal par plusieurs téléphones. Ils se l'échangent par les canaux temps réel d'un projet [Supabase](https://supabase.com/), sur un canal nommé d'après le code. Le partage en direct n'utilise ni table, ni compte, ni serveur de jeu (à ne pas confondre avec les sessions partagées avec des amis, qui passent par le compte).
 
 - Chaque changement du journal porte une version. Un téléphone envoie ce qui a changé ; celui qui a manqué une version redemande le journal entier, par exemple après une coupure de réseau.
 - Deux saisies au même instant sur deux téléphones : une seule est gardée, l'autre disparaît de tous les écrans.
@@ -160,19 +173,23 @@ Les données du site sont gardées par le navigateur, séparément de celles de 
 
 `flutter test` lance toute la suite. Elle couvre :
 
-- **les règles** des dix jeux : busts et checkouts, marques du Cricket, vies du Killer, matchs, équipes, adversaire virtuel, avec des tests de propriétés sur les totaux possibles ;
+- **les règles** des dix-neuf jeux : busts et checkouts, marques du Cricket, vies du Killer, matchs, équipes, adversaire virtuel, avec des tests de propriétés sur les totaux possibles ;
 - **le journal** : chaque événement s'écrit et se relit, y compris ceux des anciennes versions ;
 - **le stockage** : les mêmes tests de contrat passent sur la base en mémoire et sur SQLite ;
 - **le partage** : deux téléphones sur un réseau simulé, avec coupures, saisies simultanées, messages malformés et versions incompatibles ;
-- **les écrans** : des sessions entières jouées à travers l'interface, en portrait et en paysage.
+- **les écrans** : des sessions entières jouées à travers l'interface, en portrait et en paysage ; une matrice qui dessine chaque écran et chaque jeu en plusieurs tailles, tailles de texte, langues et thèmes et échoue au moindre débordement (`test/ui/overflow_matrix_test.dart`) ;
+- **les comptes et les amis** : un serveur multi-comptes en mémoire (`lib/sync/in_memory_server.dart`) joue la synchronisation, les codes, les demandes et les sessions partagées avec les amis ;
+- **les textes** : aucun texte visible hors des fichiers ARB (`test/l10n/no_hardcoded_text_test.dart`).
 
-Le test du partage à travers le vrai projet Supabase n'est lancé que sur demande (voir [Commandes utiles](#commandes-utiles)).
+Le test du partage à travers le vrai projet Supabase n'est lancé que sur demande (voir [Commandes utiles](#commandes-utiles)). Aucun test ne parle encore au vrai serveur pour les amis : la migration n'y est pas appliquée (ticket 17) ; le SQL a été rejoué dans un Postgres en mémoire (`.scratch/v1.6-comptes-amis/friends-sql-check.mjs`).
 
 ## Documentation du projet
 
 | Fichier | Contenu |
 |---|---|
 | `CONTEXT.md` | Le vocabulaire du domaine : termes du code et de l'interface. |
+| `ARCHITECTURE.md`, `DESIGN.md` | Les modules et les flux ; les jetons et les écrans. |
+| `SCHEMA.md`, `DATA-MODEL.md`, `MIGRATIONS.md`, `RLS-POLICIES.md` | Les données : base locale et Supabase, modèle, migrations, règles d'accès. |
 | `docs/adr/` | Les décisions difficiles à défaire, avec leur raison. |
 | `docs/release/` | Fiches Play Store (fr, en) et App Store, formulaire Data safety, étapes de publication Android, liste de ce qui reste à faire pour publier. |
 | `CHANGELOG.md` | Ce qui change d'une version à l'autre. |
@@ -182,8 +199,9 @@ Le test du partage à travers le vrai projet Supabase n'est lancé que sur deman
 ## Limites connues
 
 - **Session partagée** : couverte par les tests automatiques et essayée entre deux clients à travers Supabase, mais pas encore éprouvée sur deux vrais téléphones pendant une soirée. La liste de ce qu'il reste à vérifier est dans `.scratch/shared-session/issues/02-device-validation.md`.
-- **Pas d'identité commune entre appareils** : un joueur n'existe que dans le catalogue de son téléphone. La copie gardée par le téléphone qui rejoint rapproche les joueurs par leur nom.
-- **Version web** : compilée et ouverte dans Chrome ; pas essayée sur d'autres navigateurs ni sur une partie entière.
+- **Amis : serveur pas encore en place.** La migration `20261215000000_friends.sql` n'est pas appliquée au projet Supabase hébergé (ticket 17) ; les chemins Supabase des amis n'ont jamais été essayés contre un vrai serveur (seulement contre le serveur en mémoire des tests et un Postgres en mémoire pour le SQL). Les points ouverts de la v1.6 sont dans `.scratch/v1.6-comptes-amis/issues/25-follow-ups.md`.
+- **Pas d'identité commune entre comptes sans amitié** : hors amis, un joueur n'existe que dans le catalogue de son compte ou de son téléphone. La copie gardée par le téléphone qui rejoint une session en direct rapproche les joueurs par leur nom.
+- **Amis : pas de lien d'appli ni de scanner** : le QR code et le lien ouvrent l'appli web ; sur mobile le code se tape. Le lien se copie, il n'y a pas de feuille de partage.- **Version web** : compilée et ouverte dans Chrome ; pas essayée sur d'autres navigateurs ni sur une partie entière.
 - **Rapports de plantage** : le code est prêt (Crashlytics, en production seulement), mais aucun projet Firebase n'est branché.
 - **iOS, macOS, Windows, Linux** : les projets existent, mais seul Android est visé.
 

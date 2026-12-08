@@ -16,7 +16,8 @@ Données collectées
   demandez en créant le compte. Elles sont conservées tant que le compte
   existe.
 - Supprimer votre compte (Réglages > Compte > Supprimer mon compte) efface
-  définitivement le compte et ses données de nos serveurs.
+  définitivement le compte et ses données de nos serveurs, à l’exception des
+  sessions jouées avec des amis (voir « Amis »).
 - Si vous partagez une session avec un autre appareil, ou en rejoignez une, le
   contenu de cette session (noms des joueurs, réglages et scores) transite par
   un service de messagerie en temps réel (Supabase) jusqu’aux appareils qui
@@ -30,8 +31,45 @@ Données collectées
   rapports concernent uniquement les crashes : pas d’analytics comportementaux,
   pas de suivi publicitaire, pas de profilage.
 
+Amis (facultatif, avec un compte)
+- Code d’ami : chaque compte reçoit un code permanent (DART-XXXX-XXXX) à
+  donner pour être ajouté. Il reste le même jusqu’à « Changer de code » :
+  l’ancien code cesse alors de fonctionner.
+- Demandes et amitiés : nous conservons qui a demandé qui en ami (jusqu’à la
+  réponse) et la liste de vos amis (jusqu’à ce que l’un des deux retire
+  l’autre ou supprime son compte). Quand vous envoyez une demande, la
+  personne reçoit le nom et l’avatar de votre joueur ; saisir un code ne
+  révèle jamais à qui il appartient avant l’acceptation. Votre adresse email
+  n’est jamais montrée à un ami.
+- Profil : vos amis voient le nom et l’avatar (icône et couleur) de votre
+  joueur, et son identifiant interne.
+- Sessions jouées avec un ami : quand vous enregistrez une session où figure
+  le joueur d’un de vos amis, et que vous étiez déjà amis à ce moment-là,
+  cette session (tous les noms tels que vous les avez saisis, y compris ceux
+  de personnes sans compte, et les scores) devient visible de cet ami, en
+  lecture seule, dans son historique et ses statistiques. Une session
+  enregistrée avant l’amitié n’est pas partagée, sauf si elle est modifiée
+  après. Vous voyez de même les sessions de vos amis où figure votre joueur.
+  Vous pouvez masquer la session d’un ami : elle disparaît de votre
+  historique et de vos statistiques, sans que l’ami n’en soit informé.
+- Retirer un ami arrête le partage des prochaines sessions ; celles déjà
+  partagées restent visibles des deux côtés.
+- Si vous supprimez votre compte, les sessions que vous avez enregistrées
+  avec des amis restent lisibles par eux, en lecture seule et sans
+  propriétaire, avec les noms et les scores saisis ; elles sont effacées quand
+  plus aucun ami ne peut les lire. Vos autres données (joueurs, profil, code
+  d’ami, demandes, amitiés, sessions que personne d’autre ne lit) sont
+  effacées.
+- Limitation des essais : à chaque code erroné saisi et à chaque demande
+  envoyée, nous enregistrons l’identifiant de votre compte et l’instant, pour
+  limiter à dix essais par heure. Personne n’y a accès. Les enregistrements de
+  plus d’un jour sont supprimés au prochain essai de votre compte ; sinon ils
+  sont effacés avec le compte.
+
 Partage
 - Nous ne vendons pas vos données.
+- Les données ne vont d’un utilisateur à un autre qu’entre deux comptes qui
+  ont accepté d’être amis.
 - Pas de publicité ni d’achats intégrés dans l’application.
 - Une session partagée est relayée par Supabase, qui héberge aussi les comptes,
   selon sa politique respective.

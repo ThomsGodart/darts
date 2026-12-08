@@ -13,7 +13,8 @@ Data collected
   providing the service you ask for by creating the account. It is kept as long
   as the account exists.
 - Deleting your account (Settings > Account > Delete my account) permanently
-  erases the account and its data from our servers.
+  erases the account and its data from our servers, except sessions played
+  with friends (see "Friends").
 - If you share a session with another device, or join one, the content of that
   session (player names, settings and scores) passes through a real-time
   messaging service (Supabase) to the devices that entered its code. Nothing is
@@ -25,8 +26,41 @@ Data collected
   Crashlytics) so that bugs can be fixed. These reports cover crashes only: no
   behavioural analytics, no advertising tracking, no profiling.
 
+Friends (optional, with an account)
+- Friend code: each account gets a permanent code (DART-XXXX-XXXX) to give
+  out so you can be added. It stays the same until "Changer de code" (change
+  code): the old code then stops working.
+- Requests and friendships: we keep who asked whom to be friends (until
+  answered) and the list of your friends (until either of you removes the
+  other or deletes their account). When you send a request, the person
+  receives your player's name and avatar; entering a code never reveals whose
+  it is before it is accepted. Your email address is never shown to a friend.
+- Profile: your friends see the name and avatar (icon and colour) of your
+  player, and its internal identifier.
+- Sessions played with a friend: when you record a session in which a
+  friend's player takes part, and you were already friends when it was saved,
+  that session (all names as you typed them, including people without an
+  account, and the scores) becomes visible to that friend, read-only, in their
+  history and statistics. A session saved before the friendship is not
+  shared, unless it is changed afterwards. Likewise you see your friends'
+  sessions in which your player appears. You can hide a friend's session: it
+  disappears from your history and statistics, without the friend being told.
+- Removing a friend stops sharing future sessions; those already shared stay
+  visible on both sides.
+- If you delete your account, the sessions you recorded with friends stay
+  readable by those friends, read-only and with no owner, with the names and
+  scores entered; they are erased once no friend can read them any more. Your
+  other data (players, profile, friend code, requests, friendships, sessions
+  nobody else reads) is erased.
+- Attempt limiting: for each wrong code entered and each request sent, we
+  record your account identifier and the time, to limit attempts to ten per
+  hour. Nobody has access to it. Records older than one day are deleted at
+  your account's next attempt; otherwise they are erased with the account.
+
 Sharing
 - We do not sell your data.
+- Data only goes from one user to another between two accounts that agreed to
+  be friends.
 - No ads and no in-app purchases in the app.
 - A shared session is relayed by Supabase, which also hosts the accounts, under
   its own policy.

@@ -1,6 +1,6 @@
 # Schéma : darts
 
-> État au 2026-12-07, d'après le dépôt. Sources de vérité : `lib/storage/app_database.dart` (Drift), `supabase/migrations/` et `supabase/config.toml`.
+> État au commit `cde9629` (branche v1.6), d'après le dépôt. Sources de vérité : `lib/storage/app_database.dart` (Drift), `supabase/migrations/` et `supabase/config.toml`.
 
 ## Vue d'ensemble
 
@@ -25,7 +25,7 @@ Synchronisation entre l'appareil et le compte : [docs/adr/0008](docs/adr/0008-ac
 
 `sessions` et `players` portent aussi `dirty` : modifié depuis le dernier envoi au compte. `sessions.in_account` : session du compte connecté (envoyée ou reçue) ; une partie jouée avant la connexion reste sur l’appareil. Réglage `sync.since.<compte>` : instant de connexion de l’appareil au compte. Index uniques : `sessions_uid`, `players_uid`.
 
-Colonnes de la v7 (v1.6) : le code les pose et les migre ; les avatars, les amis (ticket 18) et les sessions d'amis (ticket 19) servent ; « Lier à un ami » attend son ticket.
+Colonnes de la v7 (v1.6) : toutes servent (avatars, amis, sessions d'amis, « Lier à un ami »).
 
 | Table | Colonne | Type | Rôle |
 |---|---|---|---|
@@ -62,7 +62,7 @@ Le fichier SQLite s'appelle `darts`. Sur le web, il passe par un worker WebAssem
 
 ## Tables Supabase (`public`)
 
-Migration : `supabase/migrations/20261207000000_accounts.sql`.
+Migration : `supabase/migrations/20261207000000_accounts.sql` (appliquée). Les tables ci-dessous sont décrites **avant** la migration des amis : celle-ci change la clé de `players` en `(owner_id, id)`, rend `sessions.owner_id` nullable et ajoute des colonnes et des tables (voir « Avatars, amis, sessions partagées »).
 
 ### `players`
 
@@ -107,7 +107,7 @@ Source : `lib/share/supabase_share_transport.dart`.
 
 ## Avatars, amis, sessions partagées (v1.6) : migration écrite, pas encore appliquée
 
-> **Écrite et relue (ticket 16), pas encore appliquée au projet distant** (ticket 17) : `supabase/migrations/20261215000000_friends.sql`. Côté appareil, seuls les avatars et la clé `(owner_id, id)` sont utilisés ; les écrans et la synchro des amis suivent (tickets 18 à 20). Décisions : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md), [ADR 0013](docs/adr/0013-avatars-are-ids-on-players.md).
+> **Écrite et relue (ticket 16), pas encore appliquée au projet distant** (ticket 17) : `supabase/migrations/20261215000000_friends.sql`. Le client (avatars, clé `(owner_id, id)`, amis, sessions d'amis, « Lier à un ami ») l'utilise déjà et répond « serveur pas prêt » tant qu'elle manque. Décisions : [ADR 0012](docs/adr/0012-friends-read-the-sessions-they-played-in.md), [ADR 0013](docs/adr/0013-avatars-are-ids-on-players.md).
 
 ### Base locale
 
@@ -124,10 +124,10 @@ Le réglage `hiddenGames` (jeux cachés) est livré : voir « Base locale (Drift
 | Table | Clé | Colonnes | Rôle |
 |---|---|---|---|
 | `profiles` | `user_id` | `player_id uuid` unique, `created_at` ; clé étrangère `(user_id, player_id)` → `players (owner_id, id)`, **sans cascade** (la ligne liée ne peut pas être supprimée pour de bon) | Joueur propre du compte, lié côté serveur, une fois pour toutes ; les comptes existants sont liés par la migration (joueur nommé par leur métadonnée) |
-| `friend_codes` | `user_id` | `code text` unique (8 caractères base32 de Crockford), `created_at` | Code d'ami du compte, permanent ; remplacé par « Changer de code »
+| `friend_codes` | `user_id` | `code text` unique (8 caractères base32 de Crockford), `created_at` | Code d'ami du compte, permanent ; remplacé par « Changer de code » |
 | `friend_requests` | `(from_user, to_user)` | `created_at` | Demande d'amitié en attente |
 | `friendships` | `(user_low, user_high)` | `created_at` ; `user_low < user_high` | Une amitié, une ligne par paire |
-| `friend_code_attempts` | — | `user_id`, `at` | Codes faux saisis, pour freiner les essais |
+| `friend_code_attempts` | — (pas de clé primaire) | `user_id`, `at` | Un enregistrement par code faux saisi **et** par demande envoyée, pour freiner les essais (10 par heure). Les lignes de plus d'un jour de l'appelant sont supprimées à chacun de ses appels de `request_friend` ; elles partent aussi avec le compte (cascade) |
 | `session_shares` | `(session_id, user_id)` | `hidden boolean`, `created_at` | Session partagée avec un ami qui y joue |
 
 Toutes les clés `user_id`, `from_user`, `to_user`, `user_low`, `user_high` référencent `auth.users(id)` avec `on delete cascade` ; `session_shares.session_id` référence `sessions(id)` avec `on delete cascade`.

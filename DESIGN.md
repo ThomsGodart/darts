@@ -151,14 +151,14 @@ En portrait, le pavé de saisie (ou ce panneau) laisse au moins 120 de hauteur a
 
 ```
 │ ←  Amis                      │
-│ Votre code : DART-7K3Q-M2XA ⧉│  copy; [QR] [Partager le lien]; app bar ⋮: Changer de code
+│ Votre code : DART-7K3Q-M2XA ⧉│  copy; [QR] [Copier le lien] (no share sheet); app bar ⋮: Changer de code
 │ [ Ajouter un ami ]           │  dialog: code field (no in-app scanner; the QR opens the web app)
 │ Demandes (1)                 │
 │ (E) Emma   [Refuser][Accepter]│
 │ Vos amis                     │
 │ (B) Bob                    ⋮ │  ⋮: Retirer
 ```
-States: no friend ("Partagez votre code pour jouer avec vos amis"); offline ("Connexion nécessaire pour ajouter un ami", actions disabled); wrong or replaced code ("Code inconnu"). Codes never expire; "Changer de code" asks for confirmation ("L'ancien code ne marchera plus").
+States: no friend ("Partagez votre code pour jouer avec vos amis"); offline or server unreachable ("Connexion impossible. Vérifiez le réseau, puis réessayez.", actions disabled, Réessayer); wrong or replaced code ("Code inconnu"). Codes never expire; "Changer de code" asks for confirmation ("L'ancien code ne marchera plus").
 
 ### Réglages
 
