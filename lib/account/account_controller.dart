@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../friends/friends_gateway.dart';
 import '../session/session.dart';
 import '../sync/cloud.dart';
 import '../sync/sync_engine.dart';
@@ -25,6 +26,7 @@ class AccountController extends ChangeNotifier {
     this._gateway,
     this._sync, {
     this._players,
+    this.friends,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now {
     _user = _gateway.user;
@@ -37,6 +39,10 @@ class AccountController extends ChangeNotifier {
   final SyncEngine _sync;
   final PlayerCatalog? _players;
   final DateTime Function() _now;
+
+  /// The friend codes and requests of the account; without it there is no
+  /// Amis screen.
+  final FriendsGateway? friends;
 
   /// How long a sync may take before it counts as failed: a request
   /// that never answers must not keep the account screen waiting.

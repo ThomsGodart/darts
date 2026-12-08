@@ -236,8 +236,7 @@ void main() {
       expect(find.text('ana@example.com'), findsOneWidget);
       expect(find.byKey(const Key('sync-status')), findsOneWidget);
       expect(find.byKey(const Key('sign-out')), findsOneWidget);
-      // Amis comes with ticket 18; no dead row until then.
-      expect(find.text('Amis'), findsNothing);
+      expect(find.text('Amis'), findsOneWidget);
 
       final delete = tester.widget<TextButton>(
         find.byKey(const Key('delete-account')),

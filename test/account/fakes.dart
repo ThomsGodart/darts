@@ -1,5 +1,6 @@
 import 'package:darts_points_counter/account/account.dart';
 import 'package:darts_points_counter/account/account_controller.dart';
+import 'package:darts_points_counter/friends/in_memory_friends_gateway.dart';
 import 'package:darts_points_counter/session/session.dart';
 import 'package:darts_points_counter/sync/cloud.dart';
 import 'package:darts_points_counter/sync/in_memory_server.dart';
@@ -23,6 +24,9 @@ class FakeSyncLocal implements SyncLocal {
 
   @override
   Future<void> forgetDeletions(LocalChanges changes) async {}
+
+  @override
+  Future<void> applyFriends(List<CloudFriend> friends) async {}
 
   @override
   Future<void> applyPlayers(
@@ -66,6 +70,7 @@ class AccountRig {
       gateway,
       SyncEngine(local, cloud),
       players: players,
+      friends: InMemoryFriendsGateway(cloud),
       now: () => DateTime(2026, 12, 7, 18, 5),
     );
   }

@@ -28,6 +28,9 @@ class SupabaseCloudStore implements CloudStore {
     }
   }
 
+  /// [_call], for the friends gateway.
+  static Future<T> guarded<T>(Future<T> Function() request) => _call(request);
+
   final SupabaseClient _client;
 
   /// The most rows one request returns (`max_rows` in the API settings).

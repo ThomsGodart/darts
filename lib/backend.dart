@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'account/account_controller.dart';
 import 'account/supabase_account_gateway.dart';
+import 'friends/supabase_friends_gateway.dart';
 import 'session/session.dart';
 import 'share/share_transport.dart';
 import 'share/supabase_share_transport.dart';
@@ -70,6 +71,7 @@ Future<AccountController?> accountController(
         beforeSync: beforeSync,
       ),
       players: players,
+      friends: SupabaseFriendsGateway(client),
     );
   } catch (error) {
     debugPrint('Accounts unavailable: $error');

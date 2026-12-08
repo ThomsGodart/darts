@@ -3799,6 +3799,174 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réessayer'**
   String get accountSyncRetry;
+
+  /// Account menu and screen: title of the friends screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amis'**
+  String get friendsTitle;
+
+  /// Friends: the account's own friend code, DART-XXXX-XXXX.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre code : {code}'**
+  String friendsYourCode(String code);
+
+  /// Friends: tooltip of the button copying the code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le code'**
+  String get friendsCopyCode;
+
+  /// Friends: snackbar after copying the code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code copié'**
+  String get friendsCodeCopied;
+
+  /// Friends: button showing the code as a QR code.
+  ///
+  /// In fr, this message translates to:
+  /// **'QR code'**
+  String get friendsShowQr;
+
+  /// Friends: title of the dialog with the QR code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre code d’ami'**
+  String get friendsQrTitle;
+
+  /// Friends: help under the QR code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scannez-le avec l’appareil photo : le lien ouvre l’application web. Dans l’application, saisissez le code.'**
+  String get friendsQrHint;
+
+  /// Friends: button copying the link that opens the web app with the code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le lien'**
+  String get friendsCopyLink;
+
+  /// Friends: snackbar after copying the link.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien copié'**
+  String get friendsLinkCopied;
+
+  /// Friends: button, and title of the dialog asking for a code.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un ami'**
+  String get friendsAdd;
+
+  /// Friends: label of the code field.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code d’ami'**
+  String get friendsCodeLabel;
+
+  /// Friends: button sending the request in the add dialog.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer la demande'**
+  String get friendsSend;
+
+  /// Friends: heading of the requests waiting for an answer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes ({count})'**
+  String friendsRequestsHeading(int count);
+
+  /// Friends: button refusing a request.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get friendsRefuse;
+
+  /// Friends: button accepting a request.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter'**
+  String get friendsAccept;
+
+  /// Friends: heading of the friends list.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos amis'**
+  String get friendsListHeading;
+
+  /// Friends: shown when there is no friend yet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partagez votre code pour jouer avec vos amis'**
+  String get friendsEmpty;
+
+  /// Friends: shown when the server cannot be reached; the actions are disabled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion nécessaire pour ajouter un ami'**
+  String get friendsOffline;
+
+  /// Friends: menu entry drawing a new code, and title of its confirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de code'**
+  String get friendsChangeCode;
+
+  /// Friends: confirmation of a code change.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’ancien code ne marchera plus.'**
+  String get friendsChangeCodeBody;
+
+  /// Friends: confirm button of a code change.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get friendsChangeCodeConfirm;
+
+  /// Friends: snackbar once the request reached the code's owner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée'**
+  String get friendsRequestSent;
+
+  /// Friends: snackbar when the owner had asked first.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes maintenant amis.'**
+  String get friendsNowFriends;
+
+  /// Friends: the code is wrong or was replaced; never says whose it was.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code inconnu'**
+  String get friendsCodeUnknown;
+
+  /// Friends: the code is a friend's.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes déjà amis.'**
+  String get friendsAlreadyFriends;
+
+  /// Friends: the code entered is the account's own.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est votre propre code.'**
+  String get friendsOwnCode;
+
+  /// Friends: ten wrong codes in an hour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop d’essais. Réessayez dans une heure.'**
+  String get friendsRateLimited;
+
+  /// Friends: the own player is not bound on the server yet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre profil n’est pas encore prêt. Synchronisez, puis réessayez.'**
+  String get friendsNoOwnPlayer;
 }
 
 class _AppLocalizationsDelegate

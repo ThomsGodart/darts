@@ -25,6 +25,7 @@ class DartsApp extends StatefulWidget {
     this.shareTransport,
     this.fullscreen,
     this.account,
+    this.friendCode,
     this.themeId = defaultThemeId,
   });
 
@@ -46,6 +47,10 @@ class DartsApp extends StatefulWidget {
 
   /// The account the app may sign in to; none when not given.
   final AccountController? account;
+
+  /// A friend code the page address carried (the web app opened from a
+  /// friend's link): once signed in, the Amis screen offers to add it.
+  final String? friendCode;
   final String themeId;
 
   @override
@@ -79,6 +84,8 @@ class _DartsAppState extends State<DartsApp> {
     unawaited(_avatars.load());
     widget.account?.addListener(_avatarsMayHaveChanged);
     _signedIn = widget.account?.user != null;
+    _pendingFriendCode = widget.friendCode;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openFriendCode());
     widget.account?.addListener(_accountChanged);
     _recovery = widget.account?.passwordRecovery.listen((_) {
       final navigator = _navigator.currentState;
@@ -93,6 +100,23 @@ class _DartsAppState extends State<DartsApp> {
   StreamSubscription<void>? _recovery;
 
   bool _signedIn = false;
+  String? _pendingFriendCode;
+
+  /// Opens the Amis screen on the code of a friend's link, once signed in.
+  void _openFriendCode() {
+    final account = widget.account;
+    final navigator = _navigator.currentState;
+    final code = _pendingFriendCode;
+    if (code == null ||
+        account?.user == null ||
+        account?.friends == null ||
+        navigator == null ||
+        !navigator.mounted) {
+      return;
+    }
+    _pendingFriendCode = null;
+    unawaited(openFriends(navigator.context, account!, code: code));
+  }
 
   void _avatarsMayHaveChanged() => unawaited(_avatars.load());
 
@@ -105,6 +129,9 @@ class _DartsAppState extends State<DartsApp> {
       _navigator.currentState?.popUntil((route) => route.isFirst);
     }
     _signedIn = signedIn;
+    if (signedIn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openFriendCode());
+    }
   }
 
   @override

@@ -29,6 +29,12 @@ abstract interface class SyncLocal {
   /// Forgets the deletions of [changes]: the account was told.
   Future<void> forgetDeletions(LocalChanges changes);
 
+  /// Takes the account's friends: each one's own player is a catalog
+  /// player, marked as that friend's, with the name and avatar the friend
+  /// gave it. Runs before [applyPlayers], so that a pulled row with a
+  /// friend's id updates the friend row (docs/adr/0012).
+  Future<void> applyFriends(List<CloudFriend> friends);
+
   /// Takes the players changed in the account. A player still changed
   /// here is kept as it is: it is pushed next. [ownPlayerId] is the
   /// account's own player, when known: its id never changes, so a player
@@ -71,6 +77,7 @@ class SyncEngine {
     await _push(accountId);
     final cursor = await _local.readCursor(accountId);
     final changes = await _cloud.changesSince(cursor);
+    await _local.applyFriends(await _cloud.friends());
     await _local.applyPlayers(changes.players, ownPlayerId: ownPlayerId);
     await _local.applySessions(changes.sessions);
     if (changes.cursor case final next?) {

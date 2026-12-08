@@ -1,0 +1,483 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import '../l10n/l10n.dart';
+import '../session/session.dart';
+import '../sync/cloud.dart';
+import '../theme/darts_space.dart';
+import '../ui/player_avatar.dart';
+import 'friend_code.dart';
+import 'friends_gateway.dart';
+
+/// Why the server could not be asked.
+enum _Problem { offline, notReady, noOwnPlayer }
+
+_Problem _problemOf(Object error) => switch (error) {
+  CloudNotReady() => _Problem.notReady,
+  CloudRefused() => _Problem.noOwnPlayer,
+  _ => _Problem.offline,
+};
+
+/// What the screen shows once the server answered.
+class _Data {
+  const _Data(this.code, this.requests, this.friends);
+
+  final String code;
+  final List<FriendRequest> requests;
+  final List<CloudFriend> friends;
+}
+
+/// The account's friend code, the requests waiting, and the friends.
+class FriendsScreen extends StatefulWidget {
+  const FriendsScreen({
+    super.key,
+    required this.friends,
+    required this.onFriendsChanged,
+    this.initialCode,
+  });
+
+  final FriendsGateway friends;
+
+  /// Called when the friends may have changed, so that the device brings
+  /// them into its players (a sync).
+  final Future<void> Function() onFriendsChanged;
+
+  /// A code the page address carried: opens the add dialog with it.
+  final String? initialCode;
+
+  @override
+  State<FriendsScreen> createState() => _FriendsScreenState();
+}
+
+class _FriendsScreenState extends State<FriendsScreen> {
+  _Data? _data;
+  _Problem? _problem;
+  var _loaded = false;
+
+  FriendsGateway get _gateway => widget.friends;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load().then((_) => _firstLoad()));
+  }
+
+  /// Asks the server for everything the screen shows. Without an own
+  /// player bound there yet, a sync binds it: tried again once after it.
+  Future<void> _load({bool retry = true}) async {
+    try {
+      final data = _Data(
+        await _gateway.myCode(),
+        await _gateway.requests(),
+        await _gateway.friends(),
+      );
+      if (mounted) {
+        setState(() {
+          _data = data;
+          _problem = null;
+          _loaded = true;
+        });
+      }
+    } catch (error) {
+      if (error is CloudRefused && retry && mounted) {
+        await _friendsChanged();
+        return _load(retry: false);
+      }
+      if (mounted) {
+        setState(() {
+          _problem = _problemOf(error);
+          _loaded = true;
+        });
+      }
+    }
+  }
+
+  Future<void> _friendsChanged() async {
+    try {
+      await widget.onFriendsChanged();
+    } catch (_) {
+      // The next sync brings them.
+    }
+  }
+
+  /// Brings in friends accepted since the last sync, and opens the add
+  /// dialog for a code the page address carried.
+  void _firstLoad() {
+    if (!mounted || _data == null) return;
+    unawaited(_friendsChanged());
+    if (widget.initialCode != null) unawaited(_add(widget.initialCode));
+  }
+
+  void _say(String text) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _copy(String text, String done) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    if (mounted) _say(done);
+  }
+
+  Future<void> _showQr(String code) => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(context.l10n.friendsQrTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox.square(
+            dimension: 220,
+            child: QrImageView(
+              data: friendLink(code),
+              backgroundColor: Colors.white,
+            ),
+          ),
+          const SizedBox(height: DartsSpace.md),
+          Text(
+            formatFriendCode(code),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: DartsSpace.sm),
+          Text(context.l10n.friendsQrHint),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+        ),
+      ],
+    ),
+  );
+
+  Future<void> _add([String? code]) async {
+    final outcome = await showDialog<FriendRequestOutcome>(
+      context: context,
+      builder: (_) =>
+          _AddFriendDialog(send: _gateway.request, initialCode: code),
+    );
+    if (outcome == null || !mounted) return;
+    _say(
+      outcome == FriendRequestOutcome.friends
+          ? context.l10n.friendsNowFriends
+          : context.l10n.friendsRequestSent,
+    );
+    await _load();
+    if (outcome == FriendRequestOutcome.friends) await _friendsChanged();
+  }
+
+  Future<void> _answer(FriendRequest request, {required bool accept}) async {
+    try {
+      await _gateway.answer(request.fromUser, accept: accept);
+    } catch (error) {
+      if (mounted) setState(() => _problem = _problemOf(error));
+      return;
+    }
+    await _load();
+    if (accept) await _friendsChanged();
+  }
+
+  Future<void> _changeCode() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.friendsChangeCode),
+        content: Text(context.l10n.friendsChangeCodeBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(context.l10n.commonCancel),
+          ),
+          FilledButton(
+            key: const Key('confirm-change-code'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(context.l10n.friendsChangeCodeConfirm),
+          ),
+        ],
+      ),
+    );
+    if (!(confirmed ?? false)) return;
+    try {
+      await _gateway.changeCode();
+    } catch (error) {
+      if (mounted) setState(() => _problem = _problemOf(error));
+      return;
+    }
+    await _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final data = _data;
+    final online = _problem == null;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.friendsTitle),
+        actions: [
+          PopupMenuButton<void>(
+            key: const Key('friends-menu'),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                key: const Key('friends-change-code'),
+                enabled: online && data != null,
+                onTap: _changeCode,
+                child: Text(l10n.friendsChangeCode),
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: !_loaded
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.all(DartsSpace.lg),
+              children: [
+                if (_problem case final problem?)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: DartsSpace.md),
+                    child: Text(
+                      switch (problem) {
+                        _Problem.offline => l10n.friendsOffline,
+                        _Problem.notReady => l10n.accountProblemServerNotReady,
+                        _Problem.noOwnPlayer => l10n.friendsNoOwnPlayer,
+                      },
+                      key: const Key('friends-problem'),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                  ),
+                if (data != null) ..._codeRow(context, data.code),
+                FilledButton.icon(
+                  key: const Key('friends-add'),
+                  onPressed: online ? _add : null,
+                  icon: const Icon(Icons.person_add_alt_1),
+                  label: Text(l10n.friendsAdd),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(DartsSpace.tap),
+                  ),
+                ),
+                if (data != null) ..._lists(context, data),
+              ],
+            ),
+    );
+  }
+
+  List<Widget> _codeRow(BuildContext context, String code) {
+    final l10n = context.l10n;
+    return [
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.friendsYourCode(formatFriendCode(code)),
+              key: const Key('friends-code'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          IconButton(
+            key: const Key('friends-copy-code'),
+            tooltip: l10n.friendsCopyCode,
+            icon: const Icon(Icons.copy),
+            onPressed: () =>
+                _copy(formatFriendCode(code), l10n.friendsCodeCopied),
+          ),
+        ],
+      ),
+      Wrap(
+        spacing: DartsSpace.sm,
+        children: [
+          OutlinedButton.icon(
+            key: const Key('friends-qr'),
+            onPressed: () => _showQr(code),
+            icon: const Icon(Icons.qr_code_2),
+            label: Text(l10n.friendsShowQr),
+          ),
+          OutlinedButton.icon(
+            key: const Key('friends-copy-link'),
+            onPressed: () => _copy(friendLink(code), l10n.friendsLinkCopied),
+            icon: const Icon(Icons.link),
+            label: Text(l10n.friendsCopyLink),
+          ),
+        ],
+      ),
+      const SizedBox(height: DartsSpace.lg),
+    ];
+  }
+
+  List<Widget> _lists(BuildContext context, _Data data) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final online = _problem == null;
+    Player player(String id, String name, String? icon, String? color) =>
+        Player(id: id, name: name, avatarIcon: icon, avatarColor: color);
+    return [
+      if (data.requests.isNotEmpty) ...[
+        const SizedBox(height: DartsSpace.lg),
+        Text(
+          l10n.friendsRequestsHeading(data.requests.length),
+          style: theme.textTheme.titleMedium,
+        ),
+        for (final request in data.requests) ...[
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: PlayerAvatar(
+              player: player(
+                request.fromUser,
+                request.name,
+                request.avatarIcon,
+                request.avatarColor,
+              ),
+              size: 40,
+            ),
+            title: Text(request.name),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Wrap(
+              spacing: DartsSpace.sm,
+              children: [
+                TextButton(
+                  key: Key('friend-refuse-${request.fromUser}'),
+                  onPressed: online
+                      ? () => _answer(request, accept: false)
+                      : null,
+                  child: Text(l10n.friendsRefuse),
+                ),
+                FilledButton(
+                  key: Key('friend-accept-${request.fromUser}'),
+                  onPressed: online
+                      ? () => _answer(request, accept: true)
+                      : null,
+                  child: Text(l10n.friendsAccept),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+      if (data.friends.isEmpty && data.requests.isEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: DartsSpace.lg),
+          child: Text(l10n.friendsEmpty, style: theme.textTheme.bodyMedium),
+        ),
+      if (data.friends.isNotEmpty) ...[
+        const SizedBox(height: DartsSpace.lg),
+        Text(l10n.friendsListHeading, style: theme.textTheme.titleMedium),
+        for (final friend in data.friends)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: PlayerAvatar(
+              player: player(
+                friend.playerId,
+                friend.name,
+                friend.avatarIcon,
+                friend.avatarColor,
+              ),
+              size: 40,
+            ),
+            title: Text(friend.name),
+            // "Retirer" comes with ticket 20.
+          ),
+      ],
+    ];
+  }
+}
+
+/// Asks for a code and sends the request, the answer told under the field;
+/// pops the outcome once the owner was asked or the friendship made.
+class _AddFriendDialog extends StatefulWidget {
+  const _AddFriendDialog({required this.send, this.initialCode});
+
+  final Future<FriendRequestOutcome> Function(String code) send;
+  final String? initialCode;
+
+  @override
+  State<_AddFriendDialog> createState() => _AddFriendDialogState();
+}
+
+class _AddFriendDialogState extends State<_AddFriendDialog> {
+  late final _code = TextEditingController(text: widget.initialCode);
+  var _busy = false;
+
+  /// What was said about the last code, as a text for the language in use.
+  String Function(AppLocalizations)? _error;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    if (_code.text.trim().isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    String Function(AppLocalizations)? error;
+    try {
+      final outcome = await widget.send(_code.text);
+      switch (outcome) {
+        case FriendRequestOutcome.sent || FriendRequestOutcome.friends:
+          if (mounted) Navigator.of(context).pop(outcome);
+          return;
+        case FriendRequestOutcome.alreadyFriends:
+          error = (l10n) => l10n.friendsAlreadyFriends;
+        case FriendRequestOutcome.own:
+          error = (l10n) => l10n.friendsOwnCode;
+        case FriendRequestOutcome.unknown:
+          error = (l10n) => l10n.friendsCodeUnknown;
+        case FriendRequestOutcome.rateLimited:
+          error = (l10n) => l10n.friendsRateLimited;
+        case FriendRequestOutcome.noOwnPlayer:
+          error = (l10n) => l10n.friendsNoOwnPlayer;
+      }
+    } catch (e) {
+      error = e is CloudNotReady
+          ? (l10n) => l10n.accountProblemServerNotReady
+          : (l10n) => l10n.friendsOffline;
+    }
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _error = error;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.friendsAdd),
+      content: TextField(
+        key: const Key('friend-code-field'),
+        controller: _code,
+        autofocus: true,
+        enabled: !_busy,
+        autocorrect: false,
+        textCapitalization: TextCapitalization.characters,
+        decoration: InputDecoration(
+          labelText: l10n.friendsCodeLabel,
+          errorText: _error?.call(l10n),
+        ),
+        onSubmitted: (_) => _send(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          key: const Key('friend-code-send'),
+          onPressed: _busy ? null : _send,
+          child: Text(l10n.friendsSend),
+        ),
+      ],
+    );
+  }
+}

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../friends/friends_screen.dart';
 import '../l10n/l10n.dart';
 import '../session/session.dart';
 import '../theme/darts_space.dart';
@@ -59,6 +60,22 @@ Future<void> signOutAsking(
     if (losing ?? false) await account.signOut(losingChanges: true);
   }
 }
+
+/// Opens the Amis screen of [account], which must have a friends gateway.
+/// [code] is a friend code to offer to add, from a link.
+Future<void> openFriends(
+  BuildContext context,
+  AccountController account, {
+  String? code,
+}) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    builder: (_) => FriendsScreen(
+      friends: account.friends!,
+      onFriendsChanged: account.sync,
+      initialCode: code,
+    ),
+  ),
+);
 
 /// Signing in to an account, and what it does once signed in.
 class AccountScreen extends StatelessWidget {
@@ -529,8 +546,6 @@ class _SignedInState extends State<_SignedIn> {
     return ListView(
       padding: const EdgeInsets.all(DartsSpace.lg),
       children: [
-        // Amis (ticket 18) is left out until it exists, rather than shown
-        // as a dead row.
         Center(
           child: Semantics(
             button: own != null,
@@ -628,6 +643,15 @@ class _SignedInState extends State<_SignedIn> {
           ),
         ],
         const Divider(height: DartsSpace.xl),
+        if (_account.friends != null)
+          ListTile(
+            key: const Key('friends-row'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.group_outlined),
+            title: Text(l10n.friendsTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => openFriends(context, _account),
+          ),
         ListTile(
           key: const Key('sign-out'),
           contentPadding: EdgeInsets.zero,

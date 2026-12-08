@@ -2372,4 +2372,94 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountSyncRetry => 'Réessayer';
+
+  @override
+  String get friendsTitle => 'Amis';
+
+  @override
+  String friendsYourCode(String code) {
+    return 'Votre code : $code';
+  }
+
+  @override
+  String get friendsCopyCode => 'Copier le code';
+
+  @override
+  String get friendsCodeCopied => 'Code copié';
+
+  @override
+  String get friendsShowQr => 'QR code';
+
+  @override
+  String get friendsQrTitle => 'Votre code d’ami';
+
+  @override
+  String get friendsQrHint =>
+      'Scannez-le avec l’appareil photo : le lien ouvre l’application web. Dans l’application, saisissez le code.';
+
+  @override
+  String get friendsCopyLink => 'Copier le lien';
+
+  @override
+  String get friendsLinkCopied => 'Lien copié';
+
+  @override
+  String get friendsAdd => 'Ajouter un ami';
+
+  @override
+  String get friendsCodeLabel => 'Code d’ami';
+
+  @override
+  String get friendsSend => 'Envoyer la demande';
+
+  @override
+  String friendsRequestsHeading(int count) {
+    return 'Demandes ($count)';
+  }
+
+  @override
+  String get friendsRefuse => 'Refuser';
+
+  @override
+  String get friendsAccept => 'Accepter';
+
+  @override
+  String get friendsListHeading => 'Vos amis';
+
+  @override
+  String get friendsEmpty => 'Partagez votre code pour jouer avec vos amis';
+
+  @override
+  String get friendsOffline => 'Connexion nécessaire pour ajouter un ami';
+
+  @override
+  String get friendsChangeCode => 'Changer de code';
+
+  @override
+  String get friendsChangeCodeBody => 'L’ancien code ne marchera plus.';
+
+  @override
+  String get friendsChangeCodeConfirm => 'Changer';
+
+  @override
+  String get friendsRequestSent => 'Demande envoyée';
+
+  @override
+  String get friendsNowFriends => 'Vous êtes maintenant amis.';
+
+  @override
+  String get friendsCodeUnknown => 'Code inconnu';
+
+  @override
+  String get friendsAlreadyFriends => 'Vous êtes déjà amis.';
+
+  @override
+  String get friendsOwnCode => 'C’est votre propre code.';
+
+  @override
+  String get friendsRateLimited => 'Trop d’essais. Réessayez dans une heure.';
+
+  @override
+  String get friendsNoOwnPlayer =>
+      'Votre profil n’est pas encore prêt. Synchronisez, puis réessayez.';
 }

@@ -106,6 +106,34 @@ class DriftSyncStore implements SyncLocal {
           .go();
 
   @override
+  Future<void> applyFriends(List<CloudFriend> friends) =>
+      _db.transaction(() async {
+        for (final friend in friends) {
+          final row = PlayersCompanion(
+            name: Value(friend.name),
+            avatarIcon: Value(friend.avatarIcon),
+            avatarColor: Value(friend.avatarColor),
+            friendAccount: Value(friend.userId),
+          );
+          final changed = await (_db.update(
+            _db.players,
+          )..where((p) => p.uid.equals(friend.playerId))).write(row);
+          // Not pushed: the friend's own account holds that row; a change
+          // made here (archiving) is pushed under this account.
+          if (changed == 0) {
+            await _db
+                .into(_db.players)
+                .insert(
+                  row.copyWith(
+                    uid: Value(friend.playerId),
+                    dirty: const Value(false),
+                  ),
+                );
+          }
+        }
+      });
+
+  @override
   Future<void> applyPlayers(List<CloudPlayer> players, {String? ownPlayerId}) =>
       _db.transaction(() async {
         for (final remote in players) {

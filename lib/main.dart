@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'account/account_controller.dart';
 import 'app.dart';
 import 'backend.dart';
+import 'friends/friend_code.dart';
 import 'crash_reporting.dart';
 import 'storage/app_database.dart';
 import 'storage/drift_player_catalog.dart';
@@ -31,6 +33,7 @@ Future<void> main() async {
       settingsStore: DriftSettingsStore(database),
       shareTransport: shareTransport(),
       account: account,
+      friendCode: kIsWeb ? friendCodeFromUri(Uri.base) : null,
     ),
   );
 }
