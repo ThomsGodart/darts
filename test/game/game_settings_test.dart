@@ -67,27 +67,25 @@ List<String> hapticsAsked(WidgetTester tester) {
 
 void main() {
   group('Saisie X01', () {
-    testWidgets('by total by default; the switch does not change it', (
+    testWidgets('dart by dart by default; the switch does not change it', (
       tester,
     ) async {
       final settings = AppSettings(InMemorySettingsStore());
       await pumpGame(tester, x01(), settings);
-      expect(find.byKey(const Key('typed-total')), findsOneWidget);
-
-      await tester.tap(find.text('Fléchettes'));
-      await tester.pump();
       expect(find.byKey(const Key('darts-in-visit')), findsOneWidget);
-      expect(settings.x01Entry, X01Entry.total);
+
+      await tester.tap(find.text('Total'));
+      await tester.pump();
+      expect(find.byKey(const Key('typed-total')), findsOneWidget);
+      expect(settings.x01Entry, X01Entry.darts);
     });
 
-    testWidgets('dart by dart when the setting says so, at once', (
-      tester,
-    ) async {
+    testWidgets('by total when the setting says so, at once', (tester) async {
       final settings = AppSettings(InMemorySettingsStore());
-      await settings.setX01Entry(X01Entry.darts);
+      await settings.setX01Entry(X01Entry.total);
       await pumpGame(tester, x01(), settings);
-      expect(find.byKey(const Key('darts-in-visit')), findsOneWidget);
-      expect(find.byKey(const Key('typed-total')), findsNothing);
+      expect(find.byKey(const Key('typed-total')), findsOneWidget);
+      expect(find.byKey(const Key('darts-in-visit')), findsNothing);
     });
   });
 
@@ -174,7 +172,9 @@ void main() {
   group('Vibration', () {
     testWidgets('each entry vibrates by default', (tester) async {
       final asked = hapticsAsked(tester);
-      await pumpGame(tester, x01(), AppSettings(InMemorySettingsStore()));
+      final settings = AppSettings(InMemorySettingsStore());
+      await settings.setX01Entry(X01Entry.total);
+      await pumpGame(tester, x01(), settings);
       await tester.tap(find.widgetWithText(FilledButton, '60'));
       await tester.pump();
       expect(asked, contains('HapticFeedbackType.lightImpact'));
@@ -194,6 +194,7 @@ void main() {
       final asked = hapticsAsked(tester);
       final settings = AppSettings(InMemorySettingsStore());
       await settings.setHapticOnThrow(false);
+      await settings.setX01Entry(X01Entry.total);
       await pumpGame(tester, x01(), settings);
       await tester.tap(find.widgetWithText(FilledButton, '60'));
       await tester.pump();

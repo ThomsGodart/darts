@@ -481,47 +481,6 @@ class _SetupScreenState extends State<SetupScreen> {
             ),
           ],
         ),
-        if (setup.picked.length > 1) ...[
-          SectionTitle(l10n.setupOrderTitle),
-          Text(
-            l10n.setupOrderHint,
-            key: const Key('reorder-hint'),
-            style: textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: DartsSpace.itemGap),
-          ReorderableListView(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            // The handle moves a row at once; the rest of the row moves
-            // it after a hold, so that sliding over it still scrolls.
-            buildDefaultDragHandles: false,
-            onReorderItem: setup.reorder,
-            children: [
-              for (final (i, player) in setup.picked.indexed)
-                ReorderableDelayedDragStartListener(
-                  key: ValueKey(player.id),
-                  index: i,
-                  child: ListTile(
-                    leading: Text('${i + 1}', style: textTheme.titleMedium),
-                    title: Text(player.name),
-                    trailing: ReorderableDragStartListener(
-                      index: i,
-                      child: Tooltip(
-                        message: l10n.setupMovePlayer(player.name),
-                        child: const SizedBox(
-                          width: DartsSpace.tap,
-                          height: DartsSpace.tap,
-                          child: Icon(Icons.drag_handle),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ],
         // Two players are two sides already: teams start at three.
         if (setup.picked.length > 2) ...[
           SectionTitle(l10n.setupTeamsTitle),
@@ -696,6 +655,47 @@ class _SetupScreenState extends State<SetupScreen> {
         ),
         const SizedBox(height: DartsSpace.fieldGap),
         RulesForm(setup: setup),
+        if (setup.picked.length > 1) ...[
+          SectionTitle(l10n.setupOrderTitle),
+          Text(
+            l10n.setupOrderHint,
+            key: const Key('reorder-hint'),
+            style: textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: DartsSpace.itemGap),
+          ReorderableListView(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            // The handle moves a row at once; the rest of the row moves
+            // it after a hold, so that sliding over it still scrolls.
+            buildDefaultDragHandles: false,
+            onReorderItem: setup.reorder,
+            children: [
+              for (final (i, player) in setup.picked.indexed)
+                ReorderableDelayedDragStartListener(
+                  key: ValueKey(player.id),
+                  index: i,
+                  child: ListTile(
+                    leading: Text('${i + 1}', style: textTheme.titleMedium),
+                    title: Text(player.name),
+                    trailing: ReorderableDragStartListener(
+                      index: i,
+                      child: Tooltip(
+                        message: l10n.setupMovePlayer(player.name),
+                        child: const SizedBox(
+                          width: DartsSpace.tap,
+                          height: DartsSpace.tap,
+                          child: Icon(Icons.drag_handle),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
         if (_problemText(l10n, setup, setup.kind, setup.problem)
             case final text?)
           Padding(

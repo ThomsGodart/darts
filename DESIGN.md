@@ -108,7 +108,7 @@ A game the sides cannot play (Football with 3 players) is shown disabled with it
 
 ### Nouvelle session: 3. Règles
 
-The current rules form of the chosen game, prefilled with the last choice, with ⓘ Règles du jeu, and [Commencer].
+The current rules form of the chosen game, prefilled with the last choice, then the Ordre de jeu (drag handle, or hold a row; two players or more), with ⓘ Règles du jeu, and [Commencer]. The order sits here, not on step 1 (v1.6.1), so a next game of the session, which opens on step 2, reaches it too.
 
 ### After a game (bottom sheet over the result)
 
@@ -164,7 +164,9 @@ States: no friend ("Partagez votre code pour jouer avec vos amis"); offline or s
 
 ### Réglages
 
-Grouped list: Général (Langue, Thème, Écran toujours allumé, Verrouiller en portrait); Partie (Saisie X01, Saisie Cricket, Règles X01 par défaut, Suggestions de sortie, Vibration, Confirmer avant de finir, Saisie sur la cible (off par défaut : propose « Cible » dans le choix de saisie en partie), Côté des boutons); Jeux affichés ▸; Joueurs ▸; À propos.
+Grouped list: Général (Langue, Thème, Écran toujours allumé, Verrouiller en portrait); Partie (Saisie X01 : Fléchettes (défaut) puis Total ; Saisie Cricket : Clavier (défaut, touches à côté de chaque numéro) puis Fléchettes ; Règles X01 par défaut, Suggestions de sortie, Vibration, Confirmer avant de finir, Saisie sur la cible (off par défaut : propose « Cible » / « Target » dans le choix de saisie en partie), Côté des boutons); Jeux affichés ▸; Joueurs ▸; Aide (Signaler un bug, Proposer une fonctionnalité : ouvrent une nouvelle issue GitHub dans le navigateur, un message si le lien ne s’ouvre pas ; Confidentialité : la politique dans un dialogue qui défile); Version.
+
+En partie, le choix de saisie n’apparaît que s’il propose au moins deux saisies : seule, la saisie n’affiche pas son nom.
 
 Côté des boutons (gaucher) : seul l'écran de jeu partagé en deux (paysage, ou tablette large) change. « Gauche » met le pavé de saisie à gauche et le score à droite, « Droite » (défaut) l'inverse ; en portrait le pavé reste sous le score et rien ne bascule. Les rangées de touches ne sont pas inversées (les chiffres gardent leur ordre) ; le pavé reste d'un seul bloc, déplacé d'un côté à l'autre. Le réglage s'applique à la partie suivante ouverte, sans redémarrer.
 

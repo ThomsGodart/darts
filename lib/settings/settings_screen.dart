@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../account/account_controller.dart';
 import '../account/account_screen.dart';
@@ -161,38 +162,110 @@ class SettingsScreen extends StatelessWidget {
             listenable: settings,
             builder: (context, _) => _PlaySettings(settings: settings),
           ),
+          SectionTitle(context.l10n.settingsHelpTitle),
+          ListTile(
+            key: const Key('report-bug'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.bug_report_outlined),
+            title: Text(context.l10n.settingsReportBug),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: () => _open(context, _bugReportUrl),
+          ),
+          ListTile(
+            key: const Key('request-feature'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.lightbulb_outline),
+            title: Text(context.l10n.settingsRequestFeature),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: () => _open(context, _featureRequestUrl),
+          ),
+          ListTile(
+            key: const Key('privacy-entry'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: Text(context.l10n.settingsPrivacyTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => showDialog<void>(
+              context: context,
+              builder: (_) => _PrivacyDialog(
+                asset: privacyAsset ?? _privacyAssetFor(context),
+              ),
+            ),
+          ),
           SectionTitle(context.l10n.settingsVersionTitle),
           Text(
             appVersionName,
             key: const Key('app-version'),
             style: textTheme.bodyLarge,
           ),
-          SectionTitle(context.l10n.settingsPrivacyTitle),
-          FutureBuilder<String>(
-            future: rootBundle.loadString(
-              privacyAsset ?? _privacyAssetFor(context),
-            ),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Text(
-                  context.l10n.settingsPrivacyLoadFailed,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                );
-              }
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              return Text(
-                snapshot.data!,
-                key: const Key('privacy-policy'),
-                style: textTheme.bodyMedium,
-              );
-            },
-          ),
         ],
       ),
+    );
+  }
+
+  static final _bugReportUrl = Uri.parse(
+    'https://github.com/ThomsGodart/darts/issues/new?labels=bug',
+  );
+  static final _featureRequestUrl = Uri.parse(
+    'https://github.com/ThomsGodart/darts/issues/new?labels=enhancement',
+  );
+
+  /// Opens [url] in the browser, and says so when it cannot.
+  static Future<void> _open(BuildContext context, Uri url) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.settingsLinkFailed('$url');
+    final opened = await launchUrl(
+      url,
+      mode: LaunchMode.externalApplication,
+    ).catchError((_) => false);
+    if (!opened) messenger.showSnackBar(SnackBar(content: Text(failed)));
+  }
+}
+
+/// The privacy policy, read from [asset], in a scrolling dialog.
+class _PrivacyDialog extends StatelessWidget {
+  const _PrivacyDialog({required this.asset});
+
+  final String asset;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return AlertDialog(
+      title: Text(context.l10n.settingsPrivacyTitle),
+      content: FutureBuilder<String>(
+        future: rootBundle.loadString(asset),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Text(
+              context.l10n.settingsPrivacyLoadFailed,
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
+            );
+          }
+          if (!snapshot.hasData) {
+            return const SizedBox(
+              height: DartsSpace.tap,
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          return SingleChildScrollView(
+            child: Text(
+              snapshot.data!,
+              key: const Key('privacy-policy'),
+              style: textTheme.bodyMedium,
+            ),
+          );
+        },
+      ),
+      actions: [
+        TextButton(
+          key: const Key('privacy-close'),
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+        ),
+      ],
     );
   }
 }
@@ -232,8 +305,8 @@ class _PlaySettings extends StatelessWidget {
           hint: l10n.settingsX01EntryHint,
           choiceKey: const Key('x01-entry'),
           values: {
-            X01Entry.total: l10n.boardEntryTotal,
             X01Entry.darts: l10n.boardEntryDarts,
+            X01Entry.total: l10n.boardEntryTotal,
           },
           selected: settings.x01Entry,
           onChanged: settings.setX01Entry,
@@ -242,8 +315,8 @@ class _PlaySettings extends StatelessWidget {
           title: l10n.settingsCricketEntry,
           choiceKey: const Key('cricket-entry'),
           values: {
-            CricketInput.board: l10n.boardEntryTarget,
-            CricketInput.keypad: l10n.settingsCricketEntryKeypad,
+            CricketInput.board: l10n.settingsCricketEntryKeyboard,
+            CricketInput.keypad: l10n.boardEntryDarts,
           },
           selected: settings.cricketEntry,
           onChanged: settings.setCricketEntry,

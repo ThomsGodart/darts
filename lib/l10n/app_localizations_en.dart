@@ -443,7 +443,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCricketEntry => 'Cricket entry';
 
   @override
-  String get settingsCricketEntryKeypad => 'Keypad';
+  String get settingsCricketEntryKeyboard => 'Keyboard';
 
   @override
   String get settingsX01Defaults => 'Default X01 rules';
@@ -462,11 +462,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsKeepScreenOn => 'Keep screen on';
 
   @override
-  String get settingsBoardEntry => 'Board entry';
+  String get settingsBoardEntry => 'Target entry';
 
   @override
   String get settingsBoardEntryHint =>
-      'Adds “Cible” (the drawn board) to the entry choice in a game';
+      'Adds “Target” (the drawn board) to the entry choice in a game';
 
   @override
   String get settingsConfirmGameEnd => 'Confirm before ending the session';
@@ -498,6 +498,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersionTitle => 'Version';
+
+  @override
+  String get settingsHelpTitle => 'Help';
+
+  @override
+  String get settingsReportBug => 'Report a bug';
+
+  @override
+  String get settingsRequestFeature => 'Request a feature';
+
+  @override
+  String settingsLinkFailed(String url) {
+    return 'Could not open $url';
+  }
 
   @override
   String get settingsPrivacyTitle => 'Privacy';
@@ -1001,13 +1015,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get boardDartboardHint => 'Board: tap where the dart landed';
+  String get boardDartboardHint => 'Target: tap where the dart landed';
 
   @override
   String get boardEntryDarts => 'Darts';
 
   @override
-  String get boardEntryTarget => 'Board';
+  String get boardEntryTarget => 'Target';
 
   @override
   String get boardEntryTotal => 'Total';

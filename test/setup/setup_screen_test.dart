@@ -181,6 +181,14 @@ void main() {
       await tester.pump();
     }
 
+    // The order sits with the rules, on the last step.
+    expect(find.byKey(const Key('reorder-hint')), findsNothing);
+    await chooseRules(tester);
+    await tester.scrollUntilVisible(
+      find.byTooltip('Déplacer Joueur 2'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byKey(const Key('reorder-hint')), findsOneWidget);
     expect(find.byIcon(Icons.drag_handle), findsNWidgets(2));
 
@@ -195,7 +203,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await chooseRules(tester);
     await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();
     expect(
@@ -215,7 +222,12 @@ void main() {
       await tester.pump();
     }
 
-    // The name in the order list, not its checkbox above.
+    await chooseRules(tester);
+    await tester.scrollUntilVisible(
+      find.byTooltip('Déplacer Joueur 2'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     final row = find.descendant(
       of: find.byType(ReorderableListView),
       matching: find.text('Joueur 1'),
@@ -231,7 +243,6 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
 
-    await chooseRules(tester);
     await tester.tap(find.text('Commencer'));
     await tester.pumpAndSettle();
     expect(

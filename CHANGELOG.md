@@ -8,6 +8,9 @@ Owner feedback on 1.6.
 - Two players may have the same name (local, friend or own). The refusal of a used name (add, rename, restore, link, own player) is gone, and so is the merge by name of two devices' players: two "Bob" stay two players, ids decide. A former friend keeps its name (no "Bob 2"); a kept copy of a joined session adds a new player under the name given. Signing in adopts a player by the account's name only when exactly one non-friend player has it, else makes a new own player. ADR 0008 and 0012 amended. An empty name is still refused.
 - The account button is always the last action of the top bar (Historique and Stats had it first).
 - "Saisie sur la cible" (Réglages > Partie, off by default): without it the in-game entry choice offers Fléchettes and Total only; with it, "Cible" comes back. Cricket on the board is unchanged.
+- Nouvelle session: the playing order moved from the players step to the rules step (last step), so a next game of the session reaches it too.
+- Entry: in English the drawn-board entry is "Target" (was "Board"). In a game, an entry choice with a single way to enter is no longer shown. Réglages > Partie: Saisie X01 offers Fléchettes first and by default (was Total; a stored choice is kept); Saisie Cricket offers Clavier (the keys next to each number, default) then Fléchettes, with no "Cible" label any more.
+- Réglages: a new Aide section with "Signaler un bug" and "Proposer une fonctionnalité" (open a new GitHub issue, labelled bug or enhancement, through `url_launcher`) and Confidentialité, now a dialog instead of the full policy in the page. Version comes last.
 - Nouvelle session, players: friends and the own player show an account badge; "Ajouter un ami" in the pick (signed in, online) opens the Amis dialog and refreshes the list.
 
 ## Unreleased

@@ -764,11 +764,11 @@ abstract class AppLocalizations {
   /// **'Saisie au Cricket'**
   String get settingsCricketEntry;
 
-  /// Settings: cricket entry on a keypad.
+  /// Settings: cricket entry on the keys next to each number of the board.
   ///
   /// In fr, this message translates to:
   /// **'Clavier'**
-  String get settingsCricketEntryKeypad;
+  String get settingsCricketEntryKeyboard;
 
   /// Settings: start score and out rule a new X01 game opens on.
   ///
@@ -865,6 +865,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Version'**
   String get settingsVersionTitle;
+
+  /// Settings: heading of the bug report, feature request and privacy entries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide'**
+  String get settingsHelpTitle;
+
+  /// Settings: opens a new bug report on the project tracker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un bug'**
+  String get settingsReportBug;
+
+  /// Settings: opens a new feature request on the project tracker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer une fonctionnalité'**
+  String get settingsRequestFeature;
+
+  /// Settings: a link could not be opened.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d’ouvrir {url}'**
+  String settingsLinkFailed(String url);
 
   /// Settings: heading of the privacy policy.
   ///

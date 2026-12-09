@@ -47,7 +47,7 @@ Une ligne par clé ; clés stockées, jamais renommées. Une valeur inconnue vau
 |---|---|---|
 | `locale` | `system`, `fr`, `en` | `system` |
 | `themeMode` | `dark`, `light`, `system` | `dark` |
-| `x01Entry` | `total`, `darts` : saisie d'une volée X01 à l'ouverture ; le choix fait en partie ne le change pas | `total` |
+| `x01Entry` | `total`, `darts` : saisie d'une volée X01 à l'ouverture ; le choix fait en partie ne le change pas | `darts` |
 | `cricketEntry` | `CricketInput.name` : `board`, `keypad` ; sert aux nouvelles parties, une revanche garde sa configuration | `board` |
 | `x01StartScore` | `301`, `501`, `701` ; préremplit une nouvelle partie X01, pas une revanche | `501` |
 | `x01OutRule` | `OutRule.name` : `straight`, `double` (le réglage n'offre pas `master`) | `double` |

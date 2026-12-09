@@ -4,6 +4,9 @@ import 'package:darts_points_counter/settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:url_launcher_platform_interface/link.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import '../app_test_harness.dart';
 
@@ -26,16 +29,46 @@ void main() {
     expect(find.text(appVersionName), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.byKey(const Key('privacy-policy')),
+      find.byKey(const Key('privacy-entry')),
       300,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.tap(find.byKey(const Key('privacy-entry')));
     await tester.pumpAndSettle();
     expect(find.text('Réglages'), findsOneWidget);
     expect(find.byKey(const Key('privacy-policy')), findsOneWidget);
     expect(find.textContaining('local-first'), findsOneWidget);
     expect(find.textContaining('Crashlytics'), findsOneWidget);
     expect(find.textContaining('analytics comportementaux'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('privacy-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('privacy-policy')), findsNothing);
+  });
+
+  testWidgets('Aide: opens the tracker, and says when it cannot', (
+    tester,
+  ) async {
+    final launcher = _FailingLauncher();
+    final before = UrlLauncherPlatform.instance;
+    UrlLauncherPlatform.instance = launcher;
+    addTearDown(() => UrlLauncherPlatform.instance = before);
+    await pumpApp(tester, await AppStorage.withTwoPlayers());
+    await tester.tap(find.byKey(const Key('settings-button')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('request-feature')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Signaler un bug'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('request-feature')));
+    await tester.pumpAndSettle();
+    expect(launcher.asked, [
+      'https://github.com/ThomsGodart/darts/issues/new?labels=enhancement',
+    ]);
+    expect(find.textContaining('Impossible d’ouvrir'), findsOneWidget);
   });
 
   testWidgets('English UI shows the English privacy policy', (tester) async {
@@ -45,10 +78,11 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.byKey(const Key('privacy-policy')),
+      find.byKey(const Key('privacy-entry')),
       300,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.tap(find.byKey(const Key('privacy-entry')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('privacy-policy')), findsOneWidget);
     expect(find.textContaining('Privacy policy'), findsWidgets);
@@ -253,20 +287,20 @@ void main() {
     testWidgets('saisie X01: applies to the next game, the in-game switch '
         'leaves it alone', (tester) async {
       final store = await openSettings(tester);
-      await choose(tester, 'x01-entry', 'Fléchettes');
-      expect(await store.readString('x01Entry'), 'darts');
+      await choose(tester, 'x01-entry', 'Total');
+      expect(await store.readString('x01Entry'), 'total');
       await back(tester);
 
       await launchGame(tester, const ['Joueur 1', 'Joueur 2'], null, [], false);
-      expect(find.byKey(const Key('darts-in-visit')), findsOneWidget);
-      await tester.tap(find.text('Total'));
+      expect(find.byKey(const Key('typed-total')), findsOneWidget);
+      await tester.tap(find.text('Fléchettes'));
       await tester.pump();
-      expect(await store.readString('x01Entry'), 'darts');
+      expect(await store.readString('x01Entry'), 'total');
     });
 
     testWidgets('saisie Cricket is stored and shown again', (tester) async {
       final store = await openSettings(tester);
-      await choose(tester, 'cricket-entry', 'Clavier');
+      await choose(tester, 'cricket-entry', 'Fléchettes');
       expect(await store.readString('cricketEntry'), 'keypad');
       await tester.pumpWidget(const SizedBox());
       await pumpApp(
@@ -390,4 +424,19 @@ void main() {
       expect(find.text('Score entry (X01)'), findsOneWidget);
     });
   });
+}
+
+/// A launcher with no browser: it records each link and opens none.
+class _FailingLauncher extends UrlLauncherPlatform
+    with MockPlatformInterfaceMixin {
+  final asked = <String>[];
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    asked.add(url);
+    return false;
+  }
 }

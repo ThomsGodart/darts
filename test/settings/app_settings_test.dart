@@ -140,7 +140,7 @@ void main() {
 
     test('defaults when nothing is stored', () async {
       final s = await relaunch(InMemorySettingsStore());
-      expect(s.x01Entry, X01Entry.total);
+      expect(s.x01Entry, X01Entry.darts);
       expect(s.cricketEntry, CricketInput.board);
       expect(s.x01StartScore, 501);
       expect(s.x01OutRule, OutRule.double);

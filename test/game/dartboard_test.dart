@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:darts_points_counter/game/dartboard_geometry.dart';
+import 'package:darts_points_counter/game/visit_input.dart' show VisitEntry;
 import 'package:darts_points_counter/settings/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,6 +56,20 @@ void main() {
     expect(find.text('Fléchettes'), findsOneWidget);
     expect(find.text('Total'), findsOneWidget);
     expect(find.text('Cible'), findsNothing);
+  });
+
+  testWidgets('a single way to enter shows no switch', (tester) async {
+    await pumpApp(tester, await AppStorage.withTwoPlayers());
+    await launchGame(
+      tester,
+      const ['Joueur 1', 'Joueur 2'],
+      'Cricket',
+      ['Clavier fléchettes'],
+      false,
+    );
+    expect(find.byKey(const Key('darts-in-visit')), findsOneWidget);
+    expect(find.text('Fléchettes'), findsNothing);
+    expect(find.byType(SegmentedButton<VisitEntry>), findsNothing);
   });
 
   testWidgets('with the setting on, the Cible entry is offered', (

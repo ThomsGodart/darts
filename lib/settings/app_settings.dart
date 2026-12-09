@@ -105,9 +105,9 @@ class AppSettings extends ChangeNotifier {
   /// The look of the UI: dark by default, light, or the phone's.
   ThemeMode get themeMode => _themeMode;
 
-  X01Entry _x01Entry = X01Entry.total;
+  X01Entry _x01Entry = X01Entry.darts;
 
-  /// How an X01 visit opens: as a total by default. The switch in the game
+  /// How an X01 visit opens: dart by dart by default. The switch in the game
   /// changes the visit, not this.
   X01Entry get x01Entry => _x01Entry;
 
@@ -215,7 +215,7 @@ class AppSettings extends ChangeNotifier {
       _x01Entry = _named(
         X01Entry.values,
         await _store.readString(_x01EntryKey),
-        X01Entry.total,
+        X01Entry.darts,
       );
     });
     await each(_cricketEntryKey, () async {

@@ -106,21 +106,25 @@ class _VisitInputState extends State<VisitInput> {
 
   @override
   Widget build(BuildContext context) {
+    final offered = [
+      VisitEntry.keypad,
+      if (widget.allowTarget) VisitEntry.target,
+      if (_takesTotals) VisitEntry.total,
+    ];
     return InputPane(
-      header: _EntrySwitch(
-        entry: _entry,
-        // Once a dart is in, the visit is finished dart by dart.
-        offered: [
-          VisitEntry.keypad,
-          if (widget.allowTarget) VisitEntry.target,
-          if (_takesTotals) VisitEntry.total,
-        ],
-        totalsAllowed: _totalsAllowed,
-        onChanged: (entry) {
-          setState(() => _chosen = entry);
-          widget.onEntryChanged?.call(entry);
-        },
-      ),
+      // A single way to enter needs no switch, nor its name.
+      header: offered.length < 2
+          ? null
+          : _EntrySwitch(
+              entry: _entry,
+              // Once a dart is in, the visit is finished dart by dart.
+              offered: offered,
+              totalsAllowed: _totalsAllowed,
+              onChanged: (entry) {
+                setState(() => _chosen = entry);
+                widget.onEntryChanged?.call(entry);
+              },
+            ),
       dartsInVisit: _inDartMode ? widget.dartsInVisit : null,
       visitIsOver: _inDartMode ? widget.visitIsOver : false,
       onUndo: widget.onUndo,

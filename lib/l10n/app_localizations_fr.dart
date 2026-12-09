@@ -446,7 +446,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsCricketEntry => 'Saisie au Cricket';
 
   @override
-  String get settingsCricketEntryKeypad => 'Clavier';
+  String get settingsCricketEntryKeyboard => 'Clavier';
 
   @override
   String get settingsX01Defaults => 'Règles X01 par défaut';
@@ -501,6 +501,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsVersionTitle => 'Version';
+
+  @override
+  String get settingsHelpTitle => 'Aide';
+
+  @override
+  String get settingsReportBug => 'Signaler un bug';
+
+  @override
+  String get settingsRequestFeature => 'Proposer une fonctionnalité';
+
+  @override
+  String settingsLinkFailed(String url) {
+    return 'Impossible d’ouvrir $url';
+  }
 
   @override
   String get settingsPrivacyTitle => 'Confidentialité';
