@@ -1,6 +1,6 @@
 # GitLab Pages uses this file. The build image is ghcr.io/project516/flutter:3.47.6
 # (Cirrus never published a 3.47.6 tag; this image continues that one and includes the Android SDK).
-# In Deploy > Pages, turn off "Use unique domain" so the site is served under /darts/.
+# The base href follows $CI_PAGES_URL: /<project>/ under <user>.gitlab.io, / on a unique domain.
 
 stages: [test, build, deploy]
 
@@ -57,7 +57,9 @@ pages:
   resource_group: pages
   script:
     - flutter pub get
-    - flutter build web --release --base-href "/${CI_PROJECT_NAME}/"
+    - BASE_HREF="$(echo "$CI_PAGES_URL" | sed -E 's|^https?://[^/]+||; s|/*$|/|')"
+    - echo "Pages URL $CI_PAGES_URL, base href $BASE_HREF"
+    - flutter build web --release --base-href "$BASE_HREF"
     - rm -rf public
     - mkdir public
     - cp -r build/web/. public/
