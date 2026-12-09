@@ -12,6 +12,8 @@ Owner feedback on 1.6.
 - Entry: in English the drawn-board entry is "Target" (was "Board"). In a game, an entry choice with a single way to enter is no longer shown. Réglages > Partie: Saisie X01 offers Fléchettes first and by default (was Total; a stored choice is kept); Saisie Cricket offers Clavier (the keys next to each number, default) then Fléchettes, with no "Cible" label any more.
 - Réglages: a new Aide section with "Signaler un bug" and "Proposer une fonctionnalité" (open a new GitHub issue, labelled bug or enhancement, through `url_launcher`) and Confidentialité, now a dialog instead of the full policy in the page. Version comes last.
 - Nouvelle session, players: friends and the own player show an account badge; "Ajouter un ami" in the pick (signed in, online) opens the Amis dialog and refreshes the list.
+- Passwords: a new password (sign up, reset link) needs 8 characters with a lowercase letter, an uppercase letter, a digit and a symbol, as the server now requires (`password_requirements` in `supabase/config.toml`); the helper and the errors say so in full. During a request the fields go read-only instead of disabled, so after an error the phone keyboard comes back. "Mot de passe oublié" shows its hint above the field instead of cutting it off.
+- Cricket board: each player's MPR so far under their name.
 
 ## Unreleased
 

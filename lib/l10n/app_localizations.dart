@@ -1754,6 +1754,12 @@ abstract class AppLocalizations {
   /// **'Cible : touchez l’endroit où la fléchette est arrivée'**
   String get boardDartboardHint;
 
+  /// Cricket board: a player's marks per round so far, under their name.
+  ///
+  /// In fr, this message translates to:
+  /// **'MPR {mpr}'**
+  String boardCricketMpr(String mpr);
+
   /// Visit entry switch: dart by dart on keys.
   ///
   /// In fr, this message translates to:

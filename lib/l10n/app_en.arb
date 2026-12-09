@@ -276,6 +276,7 @@
   "boardClosed": "closed",
   "boardCricketRound": "Round {number}",
   "boardDartboardHint": "Target: tap where the dart landed",
+  "boardCricketMpr": "MPR {mpr}",
   "boardEntryDarts": "Darts",
   "boardEntryTarget": "Target",
   "boardEntryTotal": "Total",

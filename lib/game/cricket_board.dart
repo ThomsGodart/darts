@@ -4,6 +4,7 @@ import '../l10n/l10n.dart';
 import '../theme/darts_space.dart';
 import '../session/session.dart';
 import '../theme/darts_tokens.dart';
+import '../ui/average_label.dart';
 import 'input_pane.dart';
 
 /// "/", "X" or "Ⓧ" for 1, 2 or 3 marks; empty for none. The board draws
@@ -127,6 +128,30 @@ class CricketBoard extends StatelessWidget {
                                         ? TextDecoration.underline
                                         : null,
                                   ),
+                        ),
+                      ),
+                    ),
+                    _row(
+                      tokens: tokens,
+                      grid: grid,
+                      marksWidth: marksWidth,
+                      label: const SizedBox.shrink(),
+                      cellOf: (score, {required active}) => FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          context.l10n.boardCricketMpr(
+                            mprLabel(
+                              game.marksPerRound(score.player),
+                              context.l10n,
+                            ),
+                          ),
+                          key: ValueKey('cricket-mpr-${score.player.id}'),
+                          maxLines: 1,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),

@@ -1028,6 +1028,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cible : touchez l’endroit où la fléchette est arrivée';
 
   @override
+  String boardCricketMpr(String mpr) {
+    return 'MPR $mpr';
+  }
+
+  @override
   String get boardEntryDarts => 'Fléchettes';
 
   @override

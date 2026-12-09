@@ -552,6 +552,8 @@
   "@boardCricketRound": { "description": "Cricket: the round being played.", "placeholders": { "number": { "type": "int" } } },
   "boardDartboardHint": "Cible : touchez l’endroit où la fléchette est arrivée",
   "@boardDartboardHint": { "description": "Spoken label of the drawn dartboard." },
+  "boardCricketMpr": "MPR {mpr}",
+  "@boardCricketMpr": { "description": "Cricket board: a player's marks per round so far, under their name.", "placeholders": { "mpr": { "type": "String" } } },
   "boardEntryDarts": "Fléchettes",
   "@boardEntryDarts": { "description": "Visit entry switch: dart by dart on keys." },
   "boardEntryTarget": "Cible",

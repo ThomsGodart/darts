@@ -1020,6 +1020,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boardDartboardHint => 'Target: tap where the dart landed';
 
   @override
+  String boardCricketMpr(String mpr) {
+    return 'MPR $mpr';
+  }
+
+  @override
   String get boardEntryDarts => 'Darts';
 
   @override

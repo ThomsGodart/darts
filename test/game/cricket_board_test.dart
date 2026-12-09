@@ -42,6 +42,15 @@ Future<void> pumpBoard(
 }
 
 void main() {
+  testWidgets('each player shows their MPR under the name', (tester) async {
+    await pumpBoard(tester, gameWith(2));
+    String mpr(String id) =>
+        tester.widget<Text>(find.byKey(ValueKey('cricket-mpr-$id'))).data!;
+    // Treble 20, double 19 and the inner bull in the first round: 7 marks.
+    expect(mpr('1'), 'MPR 7,00');
+    expect(mpr('2'), 'MPR –');
+  });
+
   testWidgets('eight players fit a phone without overflow', (tester) async {
     await pumpBoard(tester, gameWith(maxPlayers));
     // A RenderFlex overflow would have failed the test already.
