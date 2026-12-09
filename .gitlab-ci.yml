@@ -1,0 +1,68 @@
+# GitLab Pages uses this file. The build image is ghcr.io/project516/flutter:3.47.6
+# (Cirrus never published a 3.47.6 tag; this image continues that one and includes the Android SDK).
+# In Deploy > Pages, turn off "Use unique domain" so the site is served under /darts/.
+
+stages: [test, build, deploy]
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+variables:
+  PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
+
+.flutter:
+  image: ghcr.io/project516/flutter:3.47.6
+  cache:
+    key: flutter
+    paths:
+      - .pub-cache/
+  before_script:
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+
+check:
+  extends: .flutter
+  stage: test
+  script:
+    - flutter pub get
+    - dart format --output=none --set-exit-if-changed lib test
+    - flutter analyze
+    - flutter test --coverage
+
+secrets:
+  stage: test
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: [""]
+  script:
+    - gitleaks dir . --config .gitleaks.toml --redact --no-banner
+
+android:
+  extends: .flutter
+  stage: build
+  needs: [check]
+  script:
+    - flutter pub get
+    - flutter build appbundle --release
+  artifacts:
+    paths:
+      - build/app/outputs/bundle/release/*.aab
+    expire_in: 7 days
+
+pages:
+  extends: .flutter
+  stage: deploy
+  needs: [check, secrets]
+  resource_group: pages
+  script:
+    - flutter pub get
+    - flutter build web --release --base-href "/${CI_PROJECT_NAME}/"
+    - rm -rf public
+    - mkdir public
+    - cp -r build/web/. public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
