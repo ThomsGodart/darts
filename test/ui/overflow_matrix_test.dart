@@ -315,10 +315,10 @@ void main() {
 
       testWidgets('Mon compte, signed in', (tester) async {
         final rig = AccountRig();
-        rig.gateway.register('alexandre.longnom@example.com', 'secret-123');
+        rig.gateway.register('alexandre.longnom@example.com', 'Secret-123');
         await rig.controller.signIn(
           'alexandre.longnom@example.com',
-          'secret-123',
+          'Secret-123',
         );
         await pumpScreen(tester, env, AccountScreen(account: rig.controller));
         expectFits(tester, 'signed in');

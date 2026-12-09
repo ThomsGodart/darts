@@ -30,10 +30,10 @@ Future<void> submit(WidgetTester tester) async {
 void main() {
   testWidgets('signing in shows the account and its sync', (tester) async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
     await pumpAccount(tester, rig);
 
-    await fill(tester, 'ana@example.com', 'secret-123');
+    await fill(tester, 'ana@example.com', 'Secret-123');
     await submit(tester);
 
     expect(find.text('ana@example.com'), findsOneWidget);
@@ -43,7 +43,7 @@ void main() {
 
   testWidgets('a wrong password is said, in French', (tester) async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
     await pumpAccount(tester, rig);
 
     await fill(tester, 'ana@example.com', 'wrong-one');
@@ -65,7 +65,12 @@ void main() {
     await submit(tester);
 
     expect(find.text('Saisissez une adresse email.'), findsOneWidget);
-    expect(find.text('Au moins 8 caractères.'), findsOneWidget);
+    expect(
+      find.text(
+        '8 caractères minimum, avec une minuscule, une majuscule, un chiffre et un symbole.',
+      ),
+      findsOneWidget,
+    );
     expect(rig.gateway.exists('not-an-email'), isFalse);
   });
 
@@ -77,7 +82,7 @@ void main() {
     await tester.tap(find.text('Créer un compte'));
     await tester.pump();
 
-    await fill(tester, 'ana@example.com', 'secret-123');
+    await fill(tester, 'ana@example.com', 'Secret-123');
     await submit(tester);
 
     expect(
@@ -144,8 +149,8 @@ void main() {
 
   testWidgets('signing out returns to the sign-in form', (tester) async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await pumpAccount(tester, rig);
     await tester.pumpAndSettle();
 
@@ -158,8 +163,8 @@ void main() {
 
   testWidgets('signing out offline asks before losing changes', (tester) async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await pumpAccount(tester, rig);
     await tester.pumpAndSettle();
     rig.cloud.offline = true;
@@ -180,8 +185,8 @@ void main() {
 
   testWidgets('deleting the account asks first', (tester) async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await pumpAccount(tester, rig);
     await tester.pumpAndSettle();
 
@@ -204,8 +209,8 @@ void main() {
     tester,
   ) async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await tester.pumpWidget(
       screenApp(
         Builder(
@@ -221,14 +226,14 @@ void main() {
 
     await tester.enterText(
       find.byKey(const Key('new-password')),
-      'new-secret-1',
+      'New-secret-1',
     );
     await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
 
     expect(find.text('Nouveau mot de passe'), findsNothing);
     await rig.controller.signOut();
-    await rig.controller.signIn('ana@example.com', 'new-secret-1');
+    await rig.controller.signIn('ana@example.com', 'New-secret-1');
     expect(rig.controller.user, isNotNull);
   });
 
@@ -263,8 +268,8 @@ void main() {
 
   testWidgets('the own player is shown and can be renamed', (tester) async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await pumpAccount(tester, rig);
     await tester.pumpAndSettle();
 
@@ -281,8 +286,8 @@ void main() {
     tester,
   ) async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await pumpAccount(tester, rig);
     await tester.pumpAndSettle();
 
@@ -308,10 +313,10 @@ void main() {
     tester,
   ) async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
     rig.cloud.notReady = true;
     await pumpAccount(tester, rig);
-    await fill(tester, 'ana@example.com', 'secret-123');
+    await fill(tester, 'ana@example.com', 'Secret-123');
     await submit(tester);
 
     expect(find.textContaining('pas encore installé'), findsOneWidget);

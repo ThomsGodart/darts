@@ -24,6 +24,16 @@ class AccountUser {
   }
 }
 
+/// The password policy the server enforces on new passwords: at least 8
+/// characters, with a lowercase and an uppercase letter, a digit and a
+/// symbol.
+bool isStrongPassword(String password) =>
+    password.length >= 8 &&
+    password.contains(RegExp('[a-z]')) &&
+    password.contains(RegExp('[A-Z]')) &&
+    password.contains(RegExp('[0-9]')) &&
+    password.contains(RegExp('[^A-Za-z0-9]'));
+
 /// Why an account request failed.
 enum AccountProblem {
   wrongCredentials,
@@ -185,7 +195,7 @@ class InMemoryAccountGateway implements AccountGateway {
     if (_passwords.containsKey(email)) {
       throw const AccountException(AccountProblem.emailTaken);
     }
-    if (password.length < 8) {
+    if (!isStrongPassword(password)) {
       throw const AccountException(AccountProblem.weakPassword);
     }
     _passwords[email] = password;
@@ -212,7 +222,7 @@ class InMemoryAccountGateway implements AccountGateway {
   @override
   Future<void> setPassword(String password) async {
     _check();
-    if (password.length < 8) {
+    if (!isStrongPassword(password)) {
       throw const AccountException(AccountProblem.weakPassword);
     }
     if (_user?.email case final email?) _passwords[email] = password;

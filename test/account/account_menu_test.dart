@@ -26,8 +26,8 @@ void main() {
   Future<void> prepare({bool signedIn = true}) async {
     storage = AppStorage();
     rig = AccountRig(playerStorage: storage.players);
-    rig.gateway.register('ana@example.com', 'secret-123');
-    if (signedIn) await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    if (signedIn) await rig.controller.signIn('ana@example.com', 'Secret-123');
   }
 
   Future<void> openHome(WidgetTester tester, {String locale = 'fr'}) =>
@@ -206,7 +206,7 @@ void main() {
         rig.gateway.googleName = 'Ana Lopez';
         expect(rig.controller.displayName, isNull);
 
-        await rig.controller.signIn('ana@example.com', 'secret-123');
+        await rig.controller.signIn('ana@example.com', 'Secret-123');
         expect(rig.controller.displayName, 'ana');
 
         await rig.controller.signOut();
@@ -292,7 +292,7 @@ void main() {
     Future<void> signUp(WidgetTester tester, String email) async {
       await tester.tap(find.text('Créer un compte'));
       await tester.pump();
-      await fill(tester, email, 'secret-123');
+      await fill(tester, email, 'Secret-123');
       await submit(tester);
     }
 
@@ -324,7 +324,7 @@ void main() {
       final notices = <String?>[];
       for (final confirms in [true, false]) {
         final rig = AccountRig(confirmsEmail: confirms);
-        rig.gateway.register('ana@example.com', 'secret-123');
+        rig.gateway.register('ana@example.com', 'Secret-123');
         await pump(tester, rig);
         await signUp(tester, 'ana@example.com');
         expect(find.byKey(const Key('account-error')), findsNothing);

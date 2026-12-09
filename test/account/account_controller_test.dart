@@ -12,10 +12,19 @@ import 'fakes.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('a new password needs 8 characters, lower, upper, digit, symbol', () {
+    expect(isStrongPassword('Secret-123'), isTrue);
+    expect(isStrongPassword('Sec-12a'), isFalse);
+    expect(isStrongPassword('secret-123'), isFalse);
+    expect(isStrongPassword('SECRET-123'), isFalse);
+    expect(isStrongPassword('Secret-abc'), isFalse);
+    expect(isStrongPassword('Secret1234'), isFalse);
+  });
+
   test('signing in syncs at once: the device uploads what it played', () async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await pumpEventQueue();
 
     expect(rig.controller.user!.email, 'ana@example.com');
@@ -26,9 +35,9 @@ void main() {
 
   test('a failed sync is told, and signing out then asks first', () async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
     rig.cloud.offline = true;
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await pumpEventQueue();
     expect(rig.controller.status, SyncStatus.failed);
 
@@ -46,8 +55,8 @@ void main() {
 
   test('signing out syncs, then empties the device', () async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await pumpEventQueue();
 
     await rig.controller.signOut();
@@ -58,8 +67,8 @@ void main() {
 
   test('deleting the account keeps the device data, to upload again', () async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await pumpEventQueue();
 
     await rig.controller.deleteAccount();
@@ -72,8 +81,8 @@ void main() {
   test('the device stops counting its sessions as the account\'s before '
       'the account is deleted', () async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await pumpEventQueue();
 
     rig.gateway.failNext(AccountProblem.network);
@@ -89,8 +98,8 @@ void main() {
       cloud: cloud,
       syncTimeout: const Duration(milliseconds: 20),
     );
-    rig.gateway.register('ana@example.com', 'secret-123');
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await expectLater(rig.controller.sync(), throwsA(isA<TimeoutException>()));
     expect(rig.controller.status, SyncStatus.failed);
 
@@ -108,8 +117,8 @@ void main() {
     'if the device cannot be emptied, the account stays signed in',
     () async {
       final rig = AccountRig();
-      rig.gateway.register('ana@example.com', 'secret-123');
-      await rig.controller.signIn('ana@example.com', 'secret-123');
+      rig.gateway.register('ana@example.com', 'Secret-123');
+      await rig.controller.signIn('ana@example.com', 'Secret-123');
       await pumpEventQueue();
 
       rig.local.clearFails = true;
@@ -132,8 +141,8 @@ void main() {
   group('own player', () {
     Future<AccountRig> signedIn({String email = 'ana@example.com'}) async {
       final rig = AccountRig();
-      rig.gateway.register(email, 'secret-123');
-      await rig.controller.signIn(email, 'secret-123');
+      rig.gateway.register(email, 'Secret-123');
+      await rig.controller.signIn(email, 'Secret-123');
       await pumpEventQueue();
       return rig;
     }
@@ -150,8 +159,8 @@ void main() {
     test('a player of this device with that name becomes it', () async {
       final rig = AccountRig();
       final mine = await rig.players.add('Ana');
-      rig.gateway.register('ana@example.com', 'secret-123');
-      await rig.controller.signIn('ana@example.com', 'secret-123');
+      rig.gateway.register('ana@example.com', 'Secret-123');
+      await rig.controller.signIn('ana@example.com', 'Secret-123');
       await pumpEventQueue();
       expect(rig.controller.ownPlayer!.id, mine.id);
       expect(await rig.players.active(), hasLength(1));
@@ -162,7 +171,7 @@ void main() {
       final own = rig.controller.ownPlayer!;
       await rig.controller.signOut();
       expect(rig.controller.ownPlayer, isNull);
-      await rig.controller.signIn('ana@example.com', 'secret-123');
+      await rig.controller.signIn('ana@example.com', 'Secret-123');
       await pumpEventQueue();
       expect(rig.controller.ownPlayer!.id, own.id);
     });
@@ -193,9 +202,9 @@ void main() {
       // A device whose catalog is empty, the account out of reach.
       final rig = AccountRig()..cloud.offline = true;
       rig.gateway
-        ..register('ana@example.com', 'secret-123')
+        ..register('ana@example.com', 'Secret-123')
         ..linkPlayer('user-ana@example.com', 'p-from-another-device');
-      await rig.controller.signIn('ana@example.com', 'secret-123');
+      await rig.controller.signIn('ana@example.com', 'Secret-123');
       await pumpEventQueue();
       expect(rig.controller.ownPlayer, isNull);
       expect(await rig.players.active(), isEmpty);
@@ -212,8 +221,8 @@ void main() {
   group('own player on the server', () {
     Future<AccountRig> signedIn() async {
       final rig = AccountRig();
-      rig.gateway.register('ana@example.com', 'secret-123');
-      await rig.controller.signIn('ana@example.com', 'secret-123');
+      rig.gateway.register('ana@example.com', 'Secret-123');
+      await rig.controller.signIn('ana@example.com', 'Secret-123');
       await pumpEventQueue();
       return rig;
     }
@@ -270,8 +279,8 @@ void main() {
     test('a claim that fails otherwise is tried again', () async {
       final cloud = _FlakyClaimCloud();
       final rig = AccountRig(cloud: cloud);
-      rig.gateway.register('ana@example.com', 'secret-123');
-      await rig.controller.signIn('ana@example.com', 'secret-123');
+      rig.gateway.register('ana@example.com', 'Secret-123');
+      await rig.controller.signIn('ana@example.com', 'Secret-123');
       await pumpEventQueue();
       await push(rig);
 
@@ -295,8 +304,8 @@ void main() {
       final rig = AccountRig();
       final first = await rig.players.add('ana');
       final second = await rig.players.add('Ana');
-      rig.gateway.register('ana@example.com', 'secret-123');
-      await rig.controller.signIn('ana@example.com', 'secret-123');
+      rig.gateway.register('ana@example.com', 'Secret-123');
+      await rig.controller.signIn('ana@example.com', 'Secret-123');
       await pumpEventQueue();
 
       expect(rig.controller.ownPlayer!.id, isNot(first.id));
@@ -309,8 +318,8 @@ void main() {
       final rig = AccountRig();
       final friend = await rig.players.add('ana');
       rig.players.setFriend(friend, friend: true);
-      rig.gateway.register('ana@example.com', 'secret-123');
-      await rig.controller.signIn('ana@example.com', 'secret-123');
+      rig.gateway.register('ana@example.com', 'Secret-123');
+      await rig.controller.signIn('ana@example.com', 'Secret-123');
       await pumpEventQueue();
 
       expect(rig.controller.ownPlayer!.id, isNot(friend.id));
@@ -320,9 +329,9 @@ void main() {
 
   test('a server without the accounts\' tables is told apart', () async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
     rig.cloud.notReady = true;
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await pumpEventQueue();
     expect(rig.controller.status, SyncStatus.failed);
     expect(rig.controller.serverNotReady, isTrue);

@@ -118,8 +118,8 @@ void main() {
       testWidgets('is in the top bar of $tab', (tester) async {
         final storage = AppStorage();
         final rig = AccountRig(playerStorage: storage.players);
-        rig.gateway.register('ana@example.com', 'secret-123');
-        await rig.controller.signIn('ana@example.com', 'secret-123');
+        rig.gateway.register('ana@example.com', 'Secret-123');
+        await rig.controller.signIn('ana@example.com', 'Secret-123');
         await pumpApp(tester, storage, account: rig.controller);
 
         await tester.tap(find.descendant(of: _bar, matching: find.text(tab)));
@@ -131,8 +131,8 @@ void main() {
         final storage = await AppStorage.withTwoPlayers();
         await playedSession(storage);
         final rig = AccountRig(playerStorage: storage.players);
-        rig.gateway.register('ana@example.com', 'secret-123');
-        await rig.controller.signIn('ana@example.com', 'secret-123');
+        rig.gateway.register('ana@example.com', 'Secret-123');
+        await rig.controller.signIn('ana@example.com', 'Secret-123');
         await pumpApp(tester, storage, account: rig.controller);
 
         await tester.tap(find.descendant(of: _bar, matching: find.text(tab)));

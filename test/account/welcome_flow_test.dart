@@ -18,7 +18,7 @@ void main() {
   void prepare() {
     storage = AppStorage();
     rig = AccountRig(playerStorage: storage.players);
-    rig.gateway.register('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
     settings = InMemorySettingsStore();
   }
 
@@ -47,7 +47,7 @@ void main() {
       'player picked for a new session', (tester) async {
     prepare();
     await open(tester);
-    await fill(tester, 'ana@example.com', 'secret-123');
+    await fill(tester, 'ana@example.com', 'Secret-123');
     await submit(tester);
 
     expect(find.text('Nouvelle session'), findsOneWidget);
@@ -66,7 +66,7 @@ void main() {
 
   testWidgets('signing out leads back to the first screen', (tester) async {
     prepare();
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await open(tester);
     expect(find.text('Nouvelle session'), findsOneWidget);
 

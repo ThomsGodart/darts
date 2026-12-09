@@ -127,8 +127,8 @@ void main() {
       ['Compte', 'Se connecter', 'Créer un compte', 'Mot de passe oublié ?'],
     );
 
-    rig.gateway.register('ana@example.com', 'secret-123');
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await tester.pumpAndSettle();
     expectOnly(
       ['My account', 'Sign out', 'Delete my account'],

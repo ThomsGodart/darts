@@ -15,12 +15,12 @@ void main() {
     tester,
   ) async {
     final rig = AccountRig();
-    rig.gateway.register('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(screenApp(AccountScreen(account: rig.controller)));
-    await fill(tester, 'ana@example.com', 'secret-123');
+    await fill(tester, 'ana@example.com', 'Secret-123');
     await submit(tester);
 
     expect(
@@ -45,8 +45,8 @@ void main() {
       'signed in', (tester) async {
     final storage = AppStorage();
     final rig = AccountRig(playerStorage: storage.players);
-    rig.gateway.register('ana@example.com', 'secret-123');
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await rig.cloud.pushPlayers([const CloudPlayer(id: 'p1', name: 'Ana')]);
     await rig.cloud.claimOwnPlayer('p1');
     tester.view.physicalSize = const Size(1080, 2340);

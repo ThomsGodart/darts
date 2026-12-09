@@ -560,7 +560,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accountPasswordLabel => 'Mot de passe';
 
   @override
-  String get accountPasswordHelper => 'Au moins 8 caractères';
+  String get accountPasswordHelper =>
+      '8 caractères minimum, avec une minuscule, une majuscule, un chiffre et un symbole';
 
   @override
   String get accountPasswordShow => 'Afficher le mot de passe';
@@ -572,7 +573,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accountPasswordEmpty => 'Saisissez un mot de passe.';
 
   @override
-  String get accountPasswordTooShort => 'Au moins 8 caractères.';
+  String get accountPasswordWeak =>
+      '8 caractères minimum, avec une minuscule, une majuscule, un chiffre et un symbole.';
 
   @override
   String get accountForgotPassword => 'Mot de passe oublié ?';
@@ -612,7 +614,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountProblemWeakPassword =>
-      'Mot de passe trop faible : au moins 8 caractères.';
+      'Mot de passe trop faible : 8 caractères minimum, avec une minuscule, une majuscule, un chiffre et un symbole.';
 
   @override
   String get accountProblemInvalidEmail => 'Adresse email invalide.';

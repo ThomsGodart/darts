@@ -47,8 +47,8 @@ void main() {
       cloud: server.account('user-ana@example.com'),
       local: _FriendsLocal(catalog),
     );
-    rig.gateway.register('ana@example.com', 'secret-123');
-    await rig.controller.signIn('ana@example.com', 'secret-123');
+    rig.gateway.register('ana@example.com', 'Secret-123');
+    await rig.controller.signIn('ana@example.com', 'Secret-123');
     await tester.pump();
     final own = rig.controller.ownPlayer!;
     await rig.cloud.pushPlayers([CloudPlayer(id: own.id, name: own.name)]);

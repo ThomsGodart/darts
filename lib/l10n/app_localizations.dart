@@ -971,7 +971,7 @@ abstract class AppLocalizations {
   /// Account: helper under a new password field.
   ///
   /// In fr, this message translates to:
-  /// **'Au moins 8 caractères'**
+  /// **'8 caractères minimum, avec une minuscule, une majuscule, un chiffre et un symbole'**
   String get accountPasswordHelper;
 
   /// Account: tooltip showing the password.
@@ -992,11 +992,11 @@ abstract class AppLocalizations {
   /// **'Saisissez un mot de passe.'**
   String get accountPasswordEmpty;
 
-  /// Account: password field error when too short.
+  /// Account: password field error when the new password breaks the policy.
   ///
   /// In fr, this message translates to:
-  /// **'Au moins 8 caractères.'**
-  String get accountPasswordTooShort;
+  /// **'8 caractères minimum, avec une minuscule, une majuscule, un chiffre et un symbole.'**
+  String get accountPasswordWeak;
 
   /// Account: button opening the password reset dialog.
   ///
@@ -1061,7 +1061,7 @@ abstract class AppLocalizations {
   /// Account: the server refused the password.
   ///
   /// In fr, this message translates to:
-  /// **'Mot de passe trop faible : au moins 8 caractères.'**
+  /// **'Mot de passe trop faible : 8 caractères minimum, avec une minuscule, une majuscule, un chiffre et un symbole.'**
   String get accountProblemWeakPassword;
 
   /// Account: the server refused the address.

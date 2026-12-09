@@ -556,7 +556,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountPasswordLabel => 'Password';
 
   @override
-  String get accountPasswordHelper => 'At least 8 characters';
+  String get accountPasswordHelper =>
+      'At least 8 characters, with a lowercase letter, an uppercase letter, a digit and a symbol';
 
   @override
   String get accountPasswordShow => 'Show password';
@@ -568,7 +569,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountPasswordEmpty => 'Enter a password.';
 
   @override
-  String get accountPasswordTooShort => 'At least 8 characters.';
+  String get accountPasswordWeak =>
+      'At least 8 characters, with a lowercase letter, an uppercase letter, a digit and a symbol.';
 
   @override
   String get accountForgotPassword => 'Forgot your password?';
@@ -606,7 +608,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountProblemWeakPassword =>
-      'Password too weak: at least 8 characters.';
+      'Password too weak: at least 8 characters, with a lowercase letter, an uppercase letter, a digit and a symbol.';
 
   @override
   String get accountProblemInvalidEmail => 'Invalid email address.';

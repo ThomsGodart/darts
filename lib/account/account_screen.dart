@@ -249,7 +249,9 @@ class _SignInPanelState extends State<SignInPanel> {
                 TextFormField(
                   key: const Key('account-email'),
                   controller: _email,
-                  enabled: !_busy,
+                  // readOnly, not disabled: a disabled field loses focus and
+                  // the phone keyboard would not come back after an error.
+                  readOnly: _busy,
                   keyboardType: TextInputType.emailAddress,
                   autofillHints: const [AutofillHints.email],
                   autocorrect: false,
@@ -269,7 +271,7 @@ class _SignInPanelState extends State<SignInPanel> {
                 TextFormField(
                   key: const Key('account-password'),
                   controller: _password,
-                  enabled: !_busy,
+                  readOnly: _busy,
                   obscureText: _hidePassword,
                   autofillHints: [
                     signingUp
@@ -281,6 +283,8 @@ class _SignInPanelState extends State<SignInPanel> {
                   decoration: InputDecoration(
                     labelText: l10n.accountPasswordLabel,
                     helperText: signingUp ? l10n.accountPasswordHelper : null,
+                    helperMaxLines: 3,
+                    errorMaxLines: 3,
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
                       tooltip: _hidePassword
@@ -298,8 +302,8 @@ class _SignInPanelState extends State<SignInPanel> {
                   validator: (value) {
                     final password = value ?? '';
                     if (password.isEmpty) return l10n.accountPasswordEmpty;
-                    if (signingUp && password.length < 8) {
-                      return l10n.accountPasswordTooShort;
+                    if (signingUp && !isStrongPassword(password)) {
+                      return l10n.accountPasswordWeak;
                     }
                     return null;
                   },
@@ -414,20 +418,27 @@ class _ResetDialogState extends State<_ResetDialog> {
     title: Text(context.l10n.accountResetTitle),
     content: Form(
       key: _form,
-      child: TextFormField(
-        key: const Key('reset-email'),
-        controller: _email,
-        autofocus: true,
-        keyboardType: TextInputType.emailAddress,
-        autofillHints: const [AutofillHints.email],
-        decoration: InputDecoration(
-          labelText: context.l10n.accountEmailLabel,
-          helperText: context.l10n.accountResetHelper,
-        ),
-        onFieldSubmitted: (_) => _send(),
-        validator: (value) => (value?.contains('@') ?? false)
-            ? null
-            : context.l10n.accountEmailInvalid,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(context.l10n.accountResetHelper),
+          const SizedBox(height: DartsSpace.md),
+          TextFormField(
+            key: const Key('reset-email'),
+            controller: _email,
+            autofocus: true,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            decoration: InputDecoration(
+              labelText: context.l10n.accountEmailLabel,
+              errorMaxLines: 3,
+            ),
+            onFieldSubmitted: (_) => _send(),
+            validator: (value) => (value?.contains('@') ?? false)
+                ? null
+                : context.l10n.accountEmailInvalid,
+          ),
+        ],
       ),
     ),
     actions: [
@@ -756,11 +767,14 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
               decoration: InputDecoration(
                 labelText: l10n.accountPasswordLabel,
                 helperText: l10n.accountPasswordHelper,
+                helperMaxLines: 3,
+                errorMaxLines: 3,
               ),
+              readOnly: _busy,
               onFieldSubmitted: (_) => _save(),
-              validator: (value) => (value?.length ?? 0) >= 8
+              validator: (value) => isStrongPassword(value ?? '')
                   ? null
-                  : l10n.accountPasswordTooShort,
+                  : l10n.accountPasswordWeak,
             ),
             if (error != null) ...[
               const SizedBox(height: DartsSpace.md),
